@@ -4,8 +4,10 @@ use App\Http\Controllers\Submission\SubmissionController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Enrollment\EnrollmentController;
 use App\Http\Controllers\Progress\LessonProgressController;
+use App\Http\Controllers\Review\LearnerReviewController;
 
 Route::prefix('student')->name('student.')->group(function () {
+    Route::apiResource('courses.reviews', LearnerReviewController::class)->scoped();
     Route::get('courses/{course}/progress', [LessonProgressController::class, 'mine'])->name('courses.progress.index');
     Route::get('courses/{course}/lessons/{lesson}/progress', [LessonProgressController::class, 'show'])
         ->scopeBindings()->name('courses.lessons.progress.show');

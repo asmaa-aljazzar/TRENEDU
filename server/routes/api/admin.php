@@ -10,8 +10,12 @@ use App\Http\Controllers\Lesson\TaskController;
 use App\Http\Controllers\Submission\SubmissionController;
 use App\Http\Controllers\Enrollment\EnrollmentController;
 use App\Http\Controllers\Progress\LessonProgressController;
+use App\Http\Controllers\Review\ManageReviewController;
 
 Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
+    Route::apiResource('courses.reviews', ManageReviewController::class)->only('index');
+    Route::patch('courses/{course}/reviews/{review}/visibility', [ManageReviewController::class, 'moderate'])
+        ->scopeBindings()->name('courses.reviews.visibility');
     Route::get('courses/{course}/enrollments/{enrollment}/progress', [LessonProgressController::class, 'index'])
         ->scopeBindings()->name('courses.enrollments.progress.index');
     Route::apiResource('courses.enrollments', EnrollmentController::class)->only(['index', 'show', 'update'])->scoped();
