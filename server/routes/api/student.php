@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Submission\SubmissionController;
+use App\Http\Controllers\Dashboard\StudentDashboardController;
 use App\Http\Controllers\CourseContent\LearnerLessonController;
 use App\Http\Controllers\CourseContent\LearnerResourceController;
 use App\Http\Controllers\CourseContent\LearnerTaskController;
@@ -12,6 +13,8 @@ use App\Http\Controllers\Review\LearnerReviewController;
 use App\Http\Controllers\Review\ReviewReportController;
 
 Route::prefix('student')->name('student.')->group(function () {
+    Route::get('dashboard', [StudentDashboardController::class, 'show'])
+        ->middleware('cache.headers:private;no_store')->name('dashboard.show');
     Route::middleware('cache.headers:private;no_store')->group(function () {
         Route::apiResource('courses.lessons', LearnerLessonController::class)->only(['index', 'show'])->scoped();
         Route::apiResource('courses.lessons.resources', LearnerResourceController::class)->only(['index', 'show'])->scoped();

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -28,6 +29,11 @@ class Enrollment extends Model
             'completed_at' => 'datetime',
             'revoked_at' => 'datetime',
         ];
+    }
+
+    public function scopeAllowsContent(Builder $query): Builder
+    {
+        return $query->whereIn('enrollments.status', ['active', 'completed'])->whereNull('enrollments.revoked_at');
     }
 
     public function student(): BelongsTo
