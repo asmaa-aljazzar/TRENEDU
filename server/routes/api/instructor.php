@@ -14,8 +14,11 @@ use App\Http\Controllers\Review\ManageReviewController;
 use App\Http\Controllers\Review\ReviewReportController;
 use App\Http\Controllers\Subscription\SubscriptionController;
 use App\Http\Controllers\Instructor\InstructorProfileController;
+use App\Http\Controllers\Dashboard\InstructorDashboardController;
 
 Route::prefix('instructor')->name('instructor.')->group(function () {
+    Route::get('dashboard', [InstructorDashboardController::class, 'show'])
+        ->middleware('cache.headers:private;no_store')->name('dashboard.show');
     Route::get('profile', [InstructorProfileController::class, 'show'])->name('profile.show');
     Route::patch('profile', [InstructorProfileController::class, 'update'])->name('profile.update');
     Route::post('profile/submit', [InstructorProfileController::class, 'submit'])->name('profile.submit');
