@@ -11,7 +11,7 @@ class InstructorDashboardResource extends JsonResource
     {
         return [
             'totals' => $this->resource['totals'],
-            'courses' => InstructorDashboardCourseResource::collection($this->resource['courses']),
+            'courses' => DashboardCourseSummaryResource::collection($this->resource['courses']),
             'recent_enrollments' => InstructorDashboardEnrollmentResource::collection($this->resource['enrollments']),
             'pending_submissions' => PendingDashboardSubmissionResource::collection($this->resource['submissions']),
             'earnings' => DashboardEarningsResource::collection($this->resource['earnings']),

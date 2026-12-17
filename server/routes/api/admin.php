@@ -16,8 +16,11 @@ use App\Http\Controllers\Order\OrderController;
 use App\Http\Controllers\Review\ManageReviewController;
 use App\Http\Controllers\Review\ManageReviewReportController;
 use App\Http\Controllers\Subscription\SubscriptionController;
+use App\Http\Controllers\Dashboard\AdminDashboardController;
 
 Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
+    Route::get('dashboard', [AdminDashboardController::class, 'show'])
+        ->middleware('cache.headers:private;no_store')->name('dashboard.show');
     Route::apiResource('users', UserManagementController::class)->only(['index', 'show']);
     Route::patch('users/{user}/status', [UserManagementController::class, 'updateStatus'])->name('users.status');
     Route::apiResource('instructor-profiles', InstructorProfileReviewController::class)->only(['index', 'show']);
