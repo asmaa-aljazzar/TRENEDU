@@ -45,4 +45,24 @@ class UserFactory extends Factory
             'email_verified_at' => null,
         ]);
     }
+
+    public function admin(): static
+    {
+        return $this->state(['role' => 'admin']);
+    }
+
+    public function instructor(): static
+    {
+        return $this->state(['role' => 'instructor']);
+    }
+
+    public function approvedInstructor(): static
+    {
+        return $this->instructor()->has(InstructorProfileFactory::new()->approved(), 'instructorProfile');
+    }
+
+    public function suspended(): static
+    {
+        return $this->state(['status' => 'suspended']);
+    }
 }
