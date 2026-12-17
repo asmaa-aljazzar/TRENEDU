@@ -84,6 +84,11 @@ class LearnerReviewController extends Controller
             $review = $course->reviews()->lockForUpdate()->findOrFail($review->id);
             Gate::authorize('delete', [$review, $course]);
             abort_if($review->is_hidden, 409, 'An admin must restore this review before you can delete it.');
+            abort_if(
+                $review->reports()->where('status', 'pending')->exists(),
+                409,
+                'An admin must decide all pending reports before you can delete this review.'
+            );
             $review->delete();
         });
 

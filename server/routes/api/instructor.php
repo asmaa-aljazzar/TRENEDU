@@ -10,8 +10,10 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Enrollment\EnrollmentController;
 use App\Http\Controllers\Progress\LessonProgressController;
 use App\Http\Controllers\Review\ManageReviewController;
+use App\Http\Controllers\Review\ReviewReportController;
 
 Route::prefix('instructor')->name('instructor.')->can('teach', Course::class)->group(function () {
+    Route::apiResource('courses.reviews.reports', ReviewReportController::class)->only('store')->scoped();
     Route::apiResource('courses.reviews', ManageReviewController::class)->only('index');
     Route::get('courses/{course}/enrollments/{enrollment}/progress', [LessonProgressController::class, 'index'])
         ->scopeBindings()->name('courses.enrollments.progress.index');

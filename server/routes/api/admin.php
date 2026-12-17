@@ -11,8 +11,12 @@ use App\Http\Controllers\Submission\SubmissionController;
 use App\Http\Controllers\Enrollment\EnrollmentController;
 use App\Http\Controllers\Progress\LessonProgressController;
 use App\Http\Controllers\Review\ManageReviewController;
+use App\Http\Controllers\Review\ManageReviewReportController;
 
 Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
+    Route::apiResource('review-reports', ManageReviewReportController::class)->only(['index', 'show']);
+    Route::patch('review-reports/{review_report}', [ManageReviewReportController::class, 'update'])
+        ->name('review-reports.update');
     Route::apiResource('courses.reviews', ManageReviewController::class)->only('index');
     Route::patch('courses/{course}/reviews/{review}/visibility', [ManageReviewController::class, 'moderate'])
         ->scopeBindings()->name('courses.reviews.visibility');
