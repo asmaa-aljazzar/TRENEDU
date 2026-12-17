@@ -27,6 +27,9 @@ class UserFactory extends Factory
         return [
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
+            'role' => 'student',
+            'status' => 'active',
+            'locale' => 'en',
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
@@ -41,5 +44,25 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
         ]);
+    }
+
+    public function admin(): static
+    {
+        return $this->state(['role' => 'admin']);
+    }
+
+    public function instructor(): static
+    {
+        return $this->state(['role' => 'instructor']);
+    }
+
+    public function approvedInstructor(): static
+    {
+        return $this->instructor()->has(InstructorProfileFactory::new()->approved(), 'instructorProfile');
+    }
+
+    public function suspended(): static
+    {
+        return $this->state(['status' => 'suspended']);
     }
 }

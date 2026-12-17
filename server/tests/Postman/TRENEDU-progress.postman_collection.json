@@ -1,0 +1,48 @@
+{
+  "info": {
+    "name": "TRENEDU Lesson Progress",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run in order with a published course and active learner enrollment. Set credentials and IDs locally. Use an approved course owner or admin as reviewer. Not yet executed with Postman CLI."
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000" },
+    { "key": "frontend_url", "value": "http://localhost:5173" },
+    { "key": "course_id", "value": "1" },
+    { "key": "lesson_id", "value": "1" },
+    { "key": "enrollment_id", "value": "" },
+    { "key": "student_email", "value": "" },
+    { "key": "student_password", "value": "" },
+    { "key": "review_role", "value": "instructor" },
+    { "key": "review_email", "value": "" },
+    { "key": "review_password", "value": "" }
+  ],
+  "event": [
+    { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
+      "const token = pm.cookies.get('XSRF-TOKEN');",
+      "if (token && !['GET','HEAD'].includes(pm.request.method)) pm.request.headers.upsert({key:'X-XSRF-TOKEN',value:decodeURIComponent(token)});"
+    ] } }
+  ],
+  "item": [
+    {
+      "name": "Learner session",
+      "item": [
+        { "name": "CSRF cookies", "request": { "method": "GET", "url": "{{base_url}}/sanctum/csrf-cookie", "header": [ { "key": "Accept", "value": "application/json" }, { "key": "Origin", "value": "{{frontend_url}}" } ] } },
+        { "name": "Login learner", "request": { "method": "POST", "url": "{{base_url}}/login", "header": [ { "key": "Accept", "value": "application/json" }, { "key": "Origin", "value": "{{frontend_url}}" }, { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\"email\":\"{{student_email}}\",\"password\":\"{{student_password}}\"}", "options": { "raw": { "language": "json" } } } } },
+        { "name": "Read unrecorded lesson", "request": { "method": "GET", "url": "{{base_url}}/api/student/courses/{{course_id}}/lessons/{{lesson_id}}/progress", "header": [ { "key": "Accept", "value": "application/json" }, { "key": "Origin", "value": "{{frontend_url}}" } ] }, "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "if (pm.response.code === 200) pm.collectionVariables.set('enrollment_id', pm.response.json().data.enrollment_id);" ] } } ] },
+        { "name": "Mark lesson complete", "request": { "method": "PUT", "url": "{{base_url}}/api/student/courses/{{course_id}}/lessons/{{lesson_id}}/progress", "header": [ { "key": "Accept", "value": "application/json" }, { "key": "Origin", "value": "{{frontend_url}}" }, { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\"is_completed\":true}", "options": { "raw": { "language": "json" } } } }, "event": [ { "listen": "test", "script": { "type": "text/javascript", "exec": [ "if ([200,201].includes(pm.response.code)) pm.collectionVariables.set('enrollment_id', pm.response.json().data.enrollment_id);" ] } } ] },
+        { "name": "Repeat completion", "request": { "method": "PUT", "url": "{{base_url}}/api/student/courses/{{course_id}}/lessons/{{lesson_id}}/progress", "header": [ { "key": "Accept", "value": "application/json" }, { "key": "Origin", "value": "{{frontend_url}}" }, { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\"is_completed\":true}", "options": { "raw": { "language": "json" } } } } },
+        { "name": "Own progress summary", "request": { "method": "GET", "url": "{{base_url}}/api/student/courses/{{course_id}}/progress?per_page=15&page=1", "header": [ { "key": "Accept", "value": "application/json" }, { "key": "Origin", "value": "{{frontend_url}}" } ] } },
+        { "name": "Mark lesson incomplete (optional)", "request": { "method": "PUT", "url": "{{base_url}}/api/student/courses/{{course_id}}/lessons/{{lesson_id}}/progress", "header": [ { "key": "Accept", "value": "application/json" }, { "key": "Origin", "value": "{{frontend_url}}" }, { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\"is_completed\":false}", "options": { "raw": { "language": "json" } } } } },
+        { "name": "Logout learner", "request": { "method": "POST", "url": "{{base_url}}/logout", "header": [ { "key": "Accept", "value": "application/json" }, { "key": "Origin", "value": "{{frontend_url}}" } ] } }
+      ]
+    },
+    {
+      "name": "Reviewer session",
+      "item": [
+        { "name": "Refresh CSRF cookies", "request": { "method": "GET", "url": "{{base_url}}/sanctum/csrf-cookie", "header": [ { "key": "Accept", "value": "application/json" }, { "key": "Origin", "value": "{{frontend_url}}" } ] } },
+        { "name": "Login reviewer", "request": { "method": "POST", "url": "{{base_url}}/login", "header": [ { "key": "Accept", "value": "application/json" }, { "key": "Origin", "value": "{{frontend_url}}" }, { "key": "Content-Type", "value": "application/json" } ], "body": { "mode": "raw", "raw": "{\"email\":\"{{review_email}}\",\"password\":\"{{review_password}}\"}", "options": { "raw": { "language": "json" } } } } },
+        { "name": "Review learner progress", "request": { "method": "GET", "url": "{{base_url}}/api/{{review_role}}/courses/{{course_id}}/enrollments/{{enrollment_id}}/progress?per_page=15&page=1", "header": [ { "key": "Accept", "value": "application/json" }, { "key": "Origin", "value": "{{frontend_url}}" } ] } }
+      ]
+    }
+  ]
+}
