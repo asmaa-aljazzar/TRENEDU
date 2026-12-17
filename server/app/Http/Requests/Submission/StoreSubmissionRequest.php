@@ -26,6 +26,7 @@ class StoreSubmissionRequest extends FormRequest
             'grade' => ['prohibited'],
             'status' => ['prohibited'],
             'ai_feedback' => ['prohibited'],
+            'ai_suggested_grade' => ['prohibited'],
             'submitted_at' => ['prohibited'],
             'graded_at' => ['prohibited'],
         ];

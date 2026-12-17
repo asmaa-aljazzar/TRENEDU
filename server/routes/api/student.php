@@ -11,10 +11,13 @@ use App\Http\Controllers\Progress\LessonProgressController;
 use App\Http\Controllers\Order\OrderController;
 use App\Http\Controllers\Review\LearnerReviewController;
 use App\Http\Controllers\Review\ReviewReportController;
+use App\Http\Controllers\Catalog\CatalogCourseController;
 
 Route::prefix('student')->name('student.')->group(function () {
     Route::get('dashboard', [StudentDashboardController::class, 'show'])
         ->middleware('cache.headers:private;no_store')->name('dashboard.show');
+    Route::get('recommendations', [CatalogCourseController::class, 'recommend'])
+        ->middleware('cache.headers:private;no_store')->name('recommendations.index');
     Route::middleware('cache.headers:private;no_store')->group(function () {
         Route::apiResource('courses.lessons', LearnerLessonController::class)->only(['index', 'show'])->scoped();
         Route::apiResource('courses.lessons.resources', LearnerResourceController::class)->only(['index', 'show'])->scoped();

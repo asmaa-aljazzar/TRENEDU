@@ -15,6 +15,7 @@ use App\Http\Controllers\Review\ReviewReportController;
 use App\Http\Controllers\Subscription\SubscriptionController;
 use App\Http\Controllers\Instructor\InstructorProfileController;
 use App\Http\Controllers\Dashboard\InstructorDashboardController;
+use App\Http\Controllers\Billing\InstructorSettlementController;
 
 Route::prefix('instructor')->name('instructor.')->group(function () {
     Route::get('dashboard', [InstructorDashboardController::class, 'show'])
@@ -30,6 +31,12 @@ Route::prefix('instructor')->name('instructor.')->group(function () {
 });
 
 Route::prefix('instructor')->name('instructor.')->can('teach', Course::class)->group(function () {
+    Route::middleware('cache.headers:private;no_store')->group(function () {
+        Route::get('payout-account', [InstructorSettlementController::class, 'status'])->name('payout-account.show');
+        Route::post('payout-account/onboarding', [InstructorSettlementController::class, 'onboarding'])
+            ->middleware('throttle:6,1,payout-onboarding')->name('payout-account.onboarding');
+        Route::get('settlements', [InstructorSettlementController::class, 'index'])->name('settlements.index');
+    });
     Route::get('courses/{course}/orders', [OrderController::class, 'forCourse'])->name('courses.orders.index');
     Route::get('courses/{course}/orders/{order}', [OrderController::class, 'showForCourse'])
         ->scopeBindings()->name('courses.orders.show');
@@ -41,6 +48,10 @@ Route::prefix('instructor')->name('instructor.')->can('teach', Course::class)->g
     Route::apiResource('courses', CourseController::class);
     Route::apiResource('courses.lessons', LessonController::class)->scoped();
     Route::apiResource('courses.lessons.resources', ResourceController::class)->scoped();
+    Route::post('courses/{course}/lessons/{lesson}/tasks/generate-quiz', [TaskController::class, 'generate'])
+        ->scopeBindings()->middleware('throttle:6,1,learning-ai')->name('courses.lessons.tasks.generate-quiz');
+    Route::post('courses/{course}/lessons/{lesson}/tasks/{task}/submissions/{submission}/suggest-grade', [SubmissionController::class, 'suggestGrade'])
+        ->scopeBindings()->middleware('throttle:6,1,learning-ai')->name('courses.lessons.tasks.submissions.suggest-grade');
     Route::apiResource('courses.lessons.tasks', TaskController::class)->scoped();
     Route::apiResource('courses.lessons.tasks.submissions', SubmissionController::class)
         ->only(['index', 'show', 'update'])->scoped();

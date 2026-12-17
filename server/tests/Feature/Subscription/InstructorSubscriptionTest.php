@@ -37,13 +37,9 @@ class InstructorSubscriptionTest extends TestCase
         $this->postJson($url, ['plan' => 'premium_monthly', 'stripe_price_id' => 'price_injected'])
             ->assertUnprocessable()->assertJsonValidationErrors('stripe_price_id');
 
-        $price = Price::constructFrom([
-            'active' => true, 'type' => 'recurring', 'billing_scheme' => 'per_unit', 'unit_amount' => 1900,
-            'currency' => 'usd', 'recurring' => ['interval' => 'month', 'interval_count' => 1, 'usage_type' => 'licensed'],
-        ]);
         $session = Session::constructFrom(['id' => 'cs_premium', 'status' => 'open', 'url' => 'https://checkout.stripe.com/premium']);
         $mock = $this->mock(StripeBilling::class);
-        $mock->shouldReceive('price')->with('price_monthly')->twice()->andReturn($price);
+        $mock->shouldReceive('price')->with('price_monthly')->twice()->andReturn($this->monthlyPrice());
         $mock->shouldReceive('checkout')->once()->withArgs(
             fn (array $params, string $key) =>
             $params['mode'] === 'subscription' && $params['line_items'] === [['price' => 'price_monthly', 'quantity' => 1]]
@@ -62,13 +58,20 @@ class InstructorSubscriptionTest extends TestCase
 
     public function test_paid_invoice_renews_access_and_older_event_cannot_restore_cancelled_subscription(): void
     {
-        $local = $this->pending($this->instructor());
+        $instructor = $this->instructor();
+        $mock = $this->mock(StripeBilling::class);
+        $mock->shouldReceive('price')->with('price_monthly')->once()->andReturn($this->monthlyPrice());
+        $mock->shouldReceive('checkout')->once()->andReturn(Session::constructFrom([
+            'id' => 'cs_premium', 'status' => 'open', 'url' => 'https://checkout.stripe.com/premium',
+        ]));
+        $this->signInAs($instructor)->postJson('/api/instructor/subscriptions/checkout', ['plan' => 'premium_monthly'])
+            ->assertCreated()->assertJsonPath('data.is_premium', false);
+        $local = Subscription::query()->sole();
         $firstEnd = now()->addMonth()->timestamp;
         $renewedEnd = now()->addMonths(2)->timestamp;
         $open = $this->invoice($local, 'in_first', $firstEnd, 'open');
         $paid = $this->invoice($local, 'in_first', $firstEnd);
         $renewed = $this->invoice($local, 'in_renewal', $renewedEnd);
-        $mock = $this->mock(StripeBilling::class);
         $mock->shouldReceive('subscription')->with('sub_premium')->times(6)->andReturn(
             $this->remote($local, $open),
             $this->remote($local, $paid),
@@ -87,12 +90,30 @@ class InstructorSubscriptionTest extends TestCase
         $this->assertFalse($local->fresh()->grantsPremium());
         $this->webhook('invoice.paid', $renewed)->assertNoContent();
         $this->assertTrue($local->fresh()->grantsPremium());
+        $this->getJson("/api/instructor/subscriptions/{$local->id}")->assertOk()->assertJsonPath('data.is_premium', true);
         $this->assertTrue($local->fresh()->cancel_at_period_end);
         $this->assertSame($renewedEnd, $local->fresh()->paid_through_at->timestamp);
         $this->webhook('customer.subscription.deleted', ['id' => 'sub_premium'])->assertNoContent();
         $this->webhook('invoice.paid', $paid)->assertNoContent();
         $this->assertSame('cancelled', $local->fresh()->status);
         $this->assertFalse($local->fresh()->grantsPremium());
+        $this->getJson("/api/instructor/subscriptions/{$local->id}")->assertOk()->assertJsonPath('data.is_premium', false);
+    }
+
+    public function test_portal_cancellation_at_the_item_period_end_is_reported_as_scheduled(): void
+    {
+        $instructor = $this->instructor();
+        $local = $this->pending($instructor);
+        $end = now()->addMonth()->timestamp;
+        $remote = $this->remote($local, $this->invoice($local, 'in_paid', $end));
+        $remote->cancel_at = $end;
+        $this->mock(StripeBilling::class)->shouldReceive('subscription')->with('sub_premium')->once()->andReturn($remote);
+
+        $this->webhook('customer.subscription.updated', [
+            'id' => 'sub_premium', 'metadata' => ['trenedu_subscription' => $local->checkout_key],
+        ])->assertNoContent();
+        $this->signInAs($instructor)->getJson("/api/instructor/subscriptions/{$local->id}")
+            ->assertOk()->assertJsonPath('data.cancel_at_period_end', true)->assertJsonPath('data.is_premium', true);
     }
 
     public function test_paid_invoice_before_checkout_can_bind_subscription_and_full_refund_removes_premium(): void
@@ -154,6 +175,14 @@ class InstructorSubscriptionTest extends TestCase
         $this->webhook('checkout.session.expired', $session)->assertNoContent();
         $this->assertSame('expired', $local->fresh()->status);
         $this->assertFalse($local->fresh()->grantsPremium());
+    }
+
+    private function monthlyPrice(): Price
+    {
+        return Price::constructFrom([
+            'active' => true, 'type' => 'recurring', 'billing_scheme' => 'per_unit', 'unit_amount' => 1900,
+            'currency' => 'usd', 'recurring' => ['interval' => 'month', 'interval_count' => 1, 'usage_type' => 'licensed'],
+        ]);
     }
 
     private function webhook(string $type, array $object, bool $valid = true): TestResponse

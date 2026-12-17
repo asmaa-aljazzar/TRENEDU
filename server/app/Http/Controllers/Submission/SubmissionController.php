@@ -11,6 +11,7 @@ use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Submission;
 use App\Models\Task;
+use App\Services\LearningAi\GradingAssistant;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -102,6 +103,41 @@ class SubmissionController extends Controller
         });
 
         return new SubmissionResource($updated->refresh()->load('task'));
+    }
+
+    public function suggestGrade(Course $course, Lesson $lesson, Task $task, Submission $submission, GradingAssistant $assistant): SubmissionResource
+    {
+        $submission->setRelation('task', $task);
+        Gate::authorize('update', $submission);
+        $this->ensureNeedsGrading($submission);
+        if ($submission->ai_suggested_grade !== null) {
+            return new SubmissionResource($submission);
+        }
+
+        $suggestion = $assistant->suggest($submission);
+        $updated = DB::transaction(function () use ($course, $lesson, $task, $submission, $suggestion): Submission {
+            $parent = $this->lockTask($course, $lesson, $task);
+            $locked = $parent->submissions()->lockForUpdate()->findOrFail($submission->id);
+            $locked->setRelation('task', $parent);
+            Gate::authorize('update', $locked);
+            $this->ensureNeedsGrading($locked);
+            if ($locked->ai_suggested_grade === null) {
+                $locked->update($suggestion);
+            }
+
+            return $locked;
+        });
+
+        return new SubmissionResource($updated);
+    }
+
+    private function ensureNeedsGrading(Submission $submission): void
+    {
+        abort_if(
+            $submission->status !== 'submitted' || $submission->grade !== null || $this->isAutomaticQuiz($submission->task),
+            409,
+            'Grading assistance is available for submissions awaiting manual grading.'
+        );
     }
 
     private function isAutomaticQuiz(Task $task): bool

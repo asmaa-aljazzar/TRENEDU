@@ -19,6 +19,14 @@ return new class () extends Migration {
 
     public function down(): void
     {
+        // InnoDB can replace the foreign key's automatic index with the composite index.
+        if (in_array(Schema::getConnection()->getDriverName(), ['mysql', 'mariadb'], true)
+            && ! Schema::hasIndex('subscriptions', ['instructor_id'])) {
+            Schema::table('subscriptions', function (Blueprint $table) {
+                $table->index('instructor_id');
+            });
+        }
+
         Schema::table('subscriptions', function (Blueprint $table) {
             $table->dropUnique(['checkout_key']);
             $table->dropIndex(['instructor_id', 'status']);

@@ -17,8 +17,11 @@ use App\Http\Controllers\Review\ManageReviewController;
 use App\Http\Controllers\Review\ManageReviewReportController;
 use App\Http\Controllers\Subscription\SubscriptionController;
 use App\Http\Controllers\Dashboard\AdminDashboardController;
+use App\Http\Controllers\Billing\InstructorSettlementController;
 
 Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
+    Route::get('settlements', [InstructorSettlementController::class, 'index'])
+        ->middleware('cache.headers:private;no_store')->name('settlements.index');
     Route::get('dashboard', [AdminDashboardController::class, 'show'])
         ->middleware('cache.headers:private;no_store')->name('dashboard.show');
     Route::apiResource('users', UserManagementController::class)->only(['index', 'show']);
@@ -41,6 +44,10 @@ Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::apiResource('courses', CourseController::class);
     Route::apiResource('courses.lessons', LessonController::class)->scoped();
     Route::apiResource('courses.lessons.resources', ResourceController::class)->scoped();
+    Route::post('courses/{course}/lessons/{lesson}/tasks/generate-quiz', [TaskController::class, 'generate'])
+        ->scopeBindings()->middleware('throttle:6,1,learning-ai')->name('courses.lessons.tasks.generate-quiz');
+    Route::post('courses/{course}/lessons/{lesson}/tasks/{task}/submissions/{submission}/suggest-grade', [SubmissionController::class, 'suggestGrade'])
+        ->scopeBindings()->middleware('throttle:6,1,learning-ai')->name('courses.lessons.tasks.submissions.suggest-grade');
     Route::apiResource('courses.lessons.tasks', TaskController::class)->scoped();
     Route::apiResource('courses.lessons.tasks.submissions', SubmissionController::class)
         ->only(['index', 'show', 'update'])->scoped();

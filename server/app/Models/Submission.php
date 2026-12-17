@@ -17,6 +17,7 @@ class Submission extends Model
         'answers',
         'file_url',
         'ai_feedback',
+        'ai_suggested_grade',
         'grade',
         'status',
         'submitted_at',
@@ -29,6 +30,7 @@ class Submission extends Model
             'attempt_number' => 'integer',
             'answers' => 'array',
             'grade' => 'integer',
+            'ai_suggested_grade' => 'integer',
             'submitted_at' => 'datetime',
             'graded_at' => 'datetime',
         ];

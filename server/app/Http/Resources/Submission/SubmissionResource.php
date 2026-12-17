@@ -17,6 +17,8 @@ class SubmissionResource extends JsonResource
             'answers' => $this->answers,
             'file_url' => $this->file_url,
             'grade' => $this->grade,
+            'ai_suggested_grade' => $this->when(! $request->routeIs('student.*'), $this->ai_suggested_grade),
+            'ai_feedback' => $this->when(! $request->routeIs('student.*'), $this->ai_feedback),
             'status' => $this->status,
             'passed' => $this->grade === null ? null : $this->grade >= $this->task->pass_score,
             'submitted_at' => $this->submitted_at?->toISOString(),

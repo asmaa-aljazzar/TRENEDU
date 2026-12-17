@@ -4,6 +4,7 @@ namespace App\Services\Order;
 
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\InstructorSettlement;
 use App\Models\Order;
 use Illuminate\Support\Facades\DB;
 use Stripe\Event;
@@ -32,6 +33,13 @@ class StripeOrderEvents
                 if ($object->object === 'refund' && $object->status === 'succeeded'
                     && is_string($object->payment_intent)) {
                     $this->refund($object->payment_intent);
+                }
+                break;
+            case 'charge.dispute.created':
+            case 'charge.dispute.updated':
+            case 'charge.dispute.closed':
+                if (($object->object ?? null) === 'dispute' && is_string($object->payment_intent ?? null)) {
+                    $this->scheduleSettlementCheck($object->payment_intent);
                 }
                 break;
         }
@@ -85,6 +93,12 @@ class StripeOrderEvents
 
         $order->status = 'completed';
         $this->grantEnrollment($course, $order);
+        if (($order->checkout_parameters['metadata']['trenedu_settlement'] ?? null) === 'enabled') {
+            $release = now()->addHours(max(0, config('services.stripe.settlement_hold_hours')));
+            InstructorSettlement::query()->firstOrCreate(['order_id' => $order->id], [
+                'instructor_id' => $course->instructor_id, 'release_at' => $release, 'next_attempt_at' => $release,
+            ]);
+        }
     }
 
     private function grantEnrollment(Course $course, Order $order): void
@@ -121,7 +135,7 @@ class StripeOrderEvents
     {
         $payment = $this->stripe->refundedPayment($paymentId);
         $order = $this->findOrder($payment['checkout_key']);
-        if (! $order || $payment['amount_refunded'] < $this->amountInCents($order)) {
+        if (! $order) {
             return;
         }
 
@@ -135,6 +149,11 @@ class StripeOrderEvents
                 422,
                 'Refund does not match the order.'
             );
+
+            $this->scheduleSettlementCheck($paymentId);
+            if ($payment['amount_refunded'] < $this->amountInCents($order)) {
+                return;
+            }
 
             $order->stripe_payment_intent_id = $paymentId;
             $order->status = 'refunded';
@@ -150,6 +169,12 @@ class StripeOrderEvents
                 $enrollment->save();
             }
         });
+    }
+
+    private function scheduleSettlementCheck(string $paymentId): void
+    {
+        InstructorSettlement::query()->whereHas('order', fn ($query) => $query->where('stripe_payment_intent_id', $paymentId))
+            ->update(['next_attempt_at' => now()]);
     }
 
     private function findOrder(mixed $key): ?Order

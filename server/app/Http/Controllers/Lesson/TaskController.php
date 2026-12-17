@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Lesson;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Lesson\GenerateQuizRequest;
 use App\Http\Requests\Lesson\IndexTaskRequest;
 use App\Http\Requests\Lesson\StoreTaskRequest;
 use App\Http\Requests\Lesson\UpdateTaskRequest;
@@ -10,11 +11,13 @@ use App\Http\Resources\Lesson\TaskResource;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Task;
+use App\Services\LearningAi\QuizGenerator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 class TaskController extends Controller
 {
@@ -34,7 +37,41 @@ class TaskController extends Controller
 
             return $parent->tasks()->create($request->safe()->only(['title', 'type', 'instructions', 'questions', 'due_at', 'pass_score']));
         });
-        $prefix = $request->user()->role === 'admin' ? 'admin' : 'instructor';
+        return $this->createdResponse($request->user()->role, $course, $lesson, $task);
+    }
+
+    public function generate(GenerateQuizRequest $request, Course $course, Lesson $lesson, QuizGenerator $generator): JsonResponse
+    {
+        abort_unless(in_array($course->status, ['draft', 'rejected'], true), 409, 'Generate quizzes while the course is editable and unpublished.');
+        $source = $request->validated('source_text');
+        $text = trim((string) ($source ?? $lesson->content));
+        if ($text === '' || mb_strlen($text) > 12000) {
+            throw ValidationException::withMessages(['source_text' => 'Provide between 1 and 12,000 characters of lesson text.']);
+        }
+        $questions = $generator->generate($text, $course->language, $request->integer('question_count'));
+
+        $task = DB::transaction(function () use ($request, $course, $lesson, $source, $questions): Task {
+            $parent = $this->lockLesson($course, $lesson);
+            Gate::authorize('create', [Task::class, $parent]);
+            abort_unless(in_array($parent->course->status, ['draft', 'rejected'], true), 409, 'The course is no longer editable and unpublished.');
+            abort_if(
+                $parent->course->language !== $course->language || ($source === null && $parent->content !== $lesson->content),
+                409,
+                'The source lesson changed. Generate the quiz again.'
+            );
+
+            return $parent->tasks()->create([
+                ...$request->safe()->only(['title', 'due_at', 'pass_score']),
+                'type' => 'quiz', 'questions' => $questions, 'is_ai_generated' => true,
+            ]);
+        });
+
+        return $this->createdResponse($request->user()->role, $course, $lesson, $task);
+    }
+
+    private function createdResponse(string $role, Course $course, Lesson $lesson, Task $task): JsonResponse
+    {
+        $prefix = $role === 'admin' ? 'admin' : 'instructor';
 
         return (new TaskResource($task->refresh()))->response()->setStatusCode(201)
             ->header('Location', route($prefix.'.courses.lessons.tasks.show', [$course, $lesson, $task]));

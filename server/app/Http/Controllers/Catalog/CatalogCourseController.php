@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Catalog;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Catalog\IndexCatalogCourseRequest;
+use App\Http\Requests\Catalog\RecommendCoursesRequest;
 use App\Http\Resources\Catalog\CatalogCourseResource;
 use App\Models\Course;
 use Illuminate\Database\Eloquent\Builder;
@@ -52,6 +53,30 @@ class CatalogCourseController extends Controller
         return CatalogCourseResource::collection(
             $courses->paginate($request->integer('per_page', 15))->withQueryString()
         );
+    }
+
+    public function recommend(RecommendCoursesRequest $request): AnonymousResourceCollection
+    {
+        $learner = $request->user();
+        $history = Course::query()->where('status', 'published')->whereHas(
+            'enrollments',
+            fn (Builder $query) => $query->where('student_id', $learner->id)->allowsContent()
+        );
+        $categories = (clone $history)->whereNotNull('category_id')->select('category_id');
+        $languages = $history->select('language');
+        $courses = $this->publishedCourses()->where('instructor_id', '<>', $learner->id)
+            ->whereHas('instructor', fn (Builder $query) => $query->withoutTrashed()->where('status', 'active'))
+            ->whereDoesntHave('enrollments', fn (Builder $query) => $query->where('student_id', $learner->id))
+            ->withCount(['enrollments as popularity' => fn (Builder $query) => $query->allowsContent()]);
+
+        $courses->orderByRaw('CASE WHEN category_id IN ('.$categories->toSql().') THEN 1 ELSE 0 END DESC', $categories->getBindings())
+            ->orderByRaw(
+                'CASE WHEN language = ? THEN 2 WHEN language IN ('.$languages->toSql().') THEN 1 ELSE 0 END DESC',
+                [$learner->locale, ...$languages->getBindings()]
+            )
+            ->orderByDesc('popularity')->orderByDesc('published_at')->orderByDesc('id');
+
+        return CatalogCourseResource::collection($courses->limit($request->integer('limit', 10))->get());
     }
 
     public function show(string $slug): CatalogCourseResource

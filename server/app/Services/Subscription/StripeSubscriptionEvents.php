@@ -130,12 +130,15 @@ class StripeSubscriptionEvents
             };
             $local->starts_at = $this->timestamp($remote->start_date);
             $local->ends_at = $this->timestamp($remote->ended_at ?? $remote->cancel_at ?? null);
-            $local->cancel_at_period_end = (bool) $remote->cancel_at_period_end;
 
             $items = $remote->items->data ?? [];
             $item = count($items) === 1 && ($items[0]->price->id ?? null) === $local->stripe_price_id
                 && $local->stripe_price_id !== null && ($items[0]->quantity ?? null) === 1 ? $items[0] : null;
             $local->current_period_ends_at = $this->timestamp($item?->current_period_end);
+            // Portal cancellation can set an explicit timestamp while leaving Stripe's boolean false.
+            $local->cancel_at_period_end = (bool) $remote->cancel_at_period_end
+                || ($remote->status !== 'canceled' && isset($remote->cancel_at, $item->current_period_end)
+                    && $remote->cancel_at === $item->current_period_end);
             if (! $item) {
                 $local->paid_through_at = null;
                 $local->paid_invoice_id = null;

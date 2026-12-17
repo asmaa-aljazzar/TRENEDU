@@ -36,7 +36,7 @@ class CourseOrderTest extends TestCase
         $mock->shouldReceive('create')->once()->withArgs(function (array $params, string $key): bool {
             return $params['line_items'][0]['price_data']['unit_amount'] === 2499
                 && $params['payment_intent_data']['metadata']['trenedu_checkout'] === $key
-                && $params['success_url'] === 'http://localhost:5173/checkout/success?order_id=1';
+                && $params['success_url'] === 'http://localhost:5173/checkout/success?order_id='.Order::query()->sole()->id;
         })->andThrow(ApiConnectionException::factory('Simulated timeout'));
         $this->postJson($url)->assertServiceUnavailable();
         $order = Order::query()->sole();
@@ -88,6 +88,39 @@ class CourseOrderTest extends TestCase
         $this->postJson($url)->assertCreated()
             ->assertHeader('Location', route('student.orders.show', Order::query()->sole()))
             ->assertJsonPath('data.status', 'pending');
+    }
+
+    public function test_paying_through_checkout_unlocks_content_and_a_full_refund_blocks_it_again(): void
+    {
+        [$course, $student] = $this->scenario();
+        $lesson = $course->lessons()->create(['title' => 'First lesson', 'position' => 1, 'content' => 'Paid content']);
+        $base = "/api/student/courses/{$course->id}";
+        $lessonUrl = "$base/lessons/{$lesson->id}";
+        $stripe = $this->mock(StripeCheckout::class);
+        $stripe->shouldReceive('create')->once()->andReturn(Session::constructFrom([
+            'id' => 'cs_paid_fixture', 'status' => 'open', 'url' => 'https://checkout.stripe.com/example',
+        ]));
+        $this->signInAs($student)->postJson("$base/checkout")->assertCreated()->assertJsonPath('data.status', 'pending');
+        $this->getJson($lessonUrl)->assertForbidden();
+
+        $order = Order::query()->sole();
+        $this->webhook('checkout.session.completed', $this->checkoutSession($order))->assertNoContent();
+        $enrollment = $order->enrollment()->sole();
+        $this->getJson("/api/student/orders/{$order->id}")->assertOk()->assertJsonPath('data.enrollment_id', $enrollment->id);
+        $this->getJson($lessonUrl)->assertOk()->assertJsonPath('data.content', 'Paid content');
+        $this->putJson("$lessonUrl/progress", ['is_completed' => true])->assertCreated();
+
+        $stripe->shouldReceive('refundedPayment')->once()->with('pi_paid_fixture')->andReturn([
+            'checkout_key' => $order->checkout_key,
+            'amount_received' => 2499,
+            'amount_refunded' => 2499,
+            'currency' => 'usd',
+        ]);
+        $this->webhook('refund.updated', ['object' => 'refund', 'status' => 'succeeded', 'payment_intent' => 'pi_paid_fixture'])
+            ->assertNoContent();
+        $this->getJson($lessonUrl)->assertForbidden();
+        $this->getJson("/api/student/enrollments/{$enrollment->id}")->assertOk()->assertJsonPath('data.status', 'revoked');
+        $this->assertDatabaseHas('lesson_progress', ['enrollment_id' => $enrollment->id, 'lesson_id' => $lesson->id]);
     }
 
     public function test_expiry_failure_and_ineligible_fulfillment_do_not_grant_access(): void

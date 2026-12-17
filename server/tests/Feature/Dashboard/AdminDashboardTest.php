@@ -56,10 +56,15 @@ class AdminDashboardTest extends TestCase
         $second = $this->course($category, $secondOwner, 'second', 'draft');
         $deleted = $this->course($category, $firstOwner, 'deleted', 'archived');
 
-        $first->enrollments()->create(['student_id' => $student->id, 'status' => 'active']);
-        $second->enrollments()->create(['student_id' => $student->id, 'status' => 'completed']);
+        $enrolledAt = now();
+        $first->enrollments()->create([
+            'student_id' => $student->id, 'status' => 'active', 'enrolled_at' => $enrolledAt,
+        ]);
+        $second->enrollments()->create([
+            'student_id' => $student->id, 'status' => 'completed', 'enrolled_at' => $enrolledAt,
+        ]);
         $recentEnrollment = $deleted->enrollments()->create([
-            'student_id' => $deletedStudent->id, 'status' => 'revoked', 'enrolled_at' => now()->addMinute(),
+            'student_id' => $deletedStudent->id, 'status' => 'revoked', 'enrolled_at' => $enrolledAt->copy()->addMinute(),
         ]);
 
         $this->order($first, $student, ['status' => 'failed']);

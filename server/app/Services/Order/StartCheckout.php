@@ -57,6 +57,8 @@ class StartCheckout
             logger()->warning('Stripe Checkout request failed.', [
                 'order_id' => $order->id,
                 'stripe_request_id' => $exception->getRequestId(),
+                'stripe_error_code' => $exception->getStripeCode(),
+                'stripe_error_param' => $exception->getError()?->param,
             ]);
             abort(503, 'Checkout is temporarily unavailable. Try again.');
         }
@@ -105,6 +107,13 @@ class StartCheckout
     {
         $key = (string) Str::uuid();
         $metadata = ['trenedu_checkout' => $key];
+        $paymentIntent = [];
+        $paymentMethods = [];
+        if (config('services.stripe.connect_enabled')) {
+            $metadata['trenedu_settlement'] = 'enabled';
+            $paymentIntent['transfer_group'] = 'trenedu-settlement-'.$key;
+            $paymentMethods['allowed_payment_method_types'] = ['card'];
+        }
         $frontend = rtrim(config('app.frontend_url'), '/');
         $fee = intdiv($amount * 20 + 50, 100);
         $order = $course->orders()->create([
@@ -126,7 +135,8 @@ class StartCheckout
             'success_url' => $frontend.'/checkout/success?order_id='.$order->id,
             'cancel_url' => $frontend.'/checkout/cancel?order_id='.$order->id,
             'metadata' => $metadata,
-            'payment_intent_data' => ['metadata' => $metadata],
+            'payment_intent_data' => ['metadata' => $metadata, ...$paymentIntent],
+            ...$paymentMethods,
             'line_items' => [[
                 'quantity' => 1,
                 'price_data' => [
