@@ -9,8 +9,11 @@ use App\Http\Controllers\Lesson\ResourceController;
 use App\Http\Controllers\Lesson\TaskController;
 use App\Http\Controllers\Submission\SubmissionController;
 use App\Http\Controllers\Enrollment\EnrollmentController;
+use App\Http\Controllers\Progress\LessonProgressController;
 
 Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
+    Route::get('courses/{course}/enrollments/{enrollment}/progress', [LessonProgressController::class, 'index'])
+        ->scopeBindings()->name('courses.enrollments.progress.index');
     Route::apiResource('courses.enrollments', EnrollmentController::class)->only(['index', 'show', 'update'])->scoped();
     Route::apiResource('categories', CategoryController::class);
     Route::apiResource('courses', CourseController::class);

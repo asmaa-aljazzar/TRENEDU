@@ -3,8 +3,14 @@
 use App\Http\Controllers\Submission\SubmissionController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Enrollment\EnrollmentController;
+use App\Http\Controllers\Progress\LessonProgressController;
 
 Route::prefix('student')->name('student.')->group(function () {
+    Route::get('courses/{course}/progress', [LessonProgressController::class, 'mine'])->name('courses.progress.index');
+    Route::get('courses/{course}/lessons/{lesson}/progress', [LessonProgressController::class, 'show'])
+        ->scopeBindings()->name('courses.lessons.progress.show');
+    Route::put('courses/{course}/lessons/{lesson}/progress', [LessonProgressController::class, 'update'])
+        ->scopeBindings()->name('courses.lessons.progress.update');
     Route::get('enrollments', [EnrollmentController::class, 'mine'])->name('enrollments.index');
     Route::get('enrollments/{enrollment}', [EnrollmentController::class, 'showMine'])->name('enrollments.show');
     Route::post('courses/{course}/enrollments', [EnrollmentController::class, 'store'])->name('courses.enrollments.store');

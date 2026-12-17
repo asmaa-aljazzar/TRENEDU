@@ -8,8 +8,11 @@ use App\Models\Course;
 use App\Http\Controllers\Submission\SubmissionController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Enrollment\EnrollmentController;
+use App\Http\Controllers\Progress\LessonProgressController;
 
 Route::prefix('instructor')->name('instructor.')->can('teach', Course::class)->group(function () {
+    Route::get('courses/{course}/enrollments/{enrollment}/progress', [LessonProgressController::class, 'index'])
+        ->scopeBindings()->name('courses.enrollments.progress.index');
     Route::apiResource('courses.enrollments', EnrollmentController::class)->only(['index', 'show'])->scoped();
     Route::apiResource('courses', CourseController::class);
     Route::apiResource('courses.lessons', LessonController::class)->scoped();
