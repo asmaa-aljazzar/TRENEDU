@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Http\Controllers\Course;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Course\IndexCourseRequest;
+use App\Http\Requests\Course\StoreCourseRequest;
+use App\Http\Requests\Course\UpdateCourseRequest;
+use App\Http\Resources\Course\CourseResource;
+use App\Models\Course;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+
+class CourseController extends Controller
+{
+    public function index(IndexCourseRequest $request): AnonymousResourceCollection
+    {
+        $query = Course::query()->with(['category', 'instructor'])->orderBy('id');
+
+        if ($request->user()->role !== 'admin') {
+            $query->where('instructor_id', $request->user()->id);
+        }
+
+        foreach ($request->safe()->only(['status', 'category_id']) as $field => $value) {
+            $query->where($field, $value);
+        }
+
+        return CourseResource::collection($query->paginate($request->integer('per_page', 15))->withQueryString());
+    }
+
+    public function store(StoreCourseRequest $request): JsonResponse
+    {
+        $course = new Course($request->validated());
+        $course->instructor_id = $request->user()->role === 'admin'
+            ? $request->integer('instructor_id') : $request->user()->id;
+        $course->status = 'draft';
+        $course->save();
+        $course->refresh()->load(['category', 'instructor']);
+        $route = $request->user()->role === 'admin' ? 'admin.courses.show' : 'instructor.courses.show';
+
+        return (new CourseResource($course))->response()->setStatusCode(201)
+            ->header('Location', route($route, $course));
+    }
+
+    public function show(Course $course): CourseResource
+    {
+        Gate::authorize('view', $course);
+
+        return new CourseResource($course->load(['category', 'instructor']));
+    }
+
+    public function update(UpdateCourseRequest $request, Course $course): CourseResource
+    {
+        DB::transaction(function () use ($request, $course): void {
+            $locked = Course::query()->lockForUpdate()->findOrFail($course->id);
+            Gate::authorize('update', $locked);
+            $locked->fill($request->validated());
+
+            if ($locked->status === 'published' && $locked->published_at === null) {
+                $locked->published_at = now();
+            }
+
+            $locked->save();
+        });
+
+        return new CourseResource($course->refresh()->load(['category', 'instructor']));
+    }
+
+    public function destroy(Course $course): Response
+    {
+        Gate::authorize('delete', $course);
+
+        DB::transaction(function () use ($course): void {
+            $locked = Course::query()->lockForUpdate()->findOrFail($course->id);
+            Gate::authorize('delete', $locked);
+            $locked->status = 'archived';
+            $locked->save();
+            $locked->delete();
+        });
+
+        return response()->noContent();
+    }
+}

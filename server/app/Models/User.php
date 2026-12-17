@@ -2,15 +2,21 @@
 
 namespace App\Models;
 
+use App\Notifications\Auth\InstructorPasswordSetup;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
+    use HasApiTokens;
     use HasFactory;
     use Notifiable;
     use SoftDeletes;
@@ -34,6 +40,27 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function requiresEmailVerification(): bool
+    {
+        return $this->role === 'student';
+    }
+
+    public function sendEmailVerificationNotification(): void
+    {
+        if ($this->requiresEmailVerification()) {
+            $this->notify(new VerifyEmail());
+        }
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        $notification = $this->role === 'instructor' && ! $this->hasVerifiedEmail()
+            ? new InstructorPasswordSetup($token)
+            : new ResetPassword($token);
+
+        $this->notify($notification);
     }
 
     public function instructorProfile(): HasOne
