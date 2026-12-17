@@ -97,6 +97,7 @@ class EnrollmentController extends Controller
                 }
             }
             $locked->status = $status;
+            $locked->revocation_reason = $status === 'revoked' ? 'admin' : null;
             $locked->revoked_at = $status === 'revoked' ? ($locked->revoked_at ?? now()) : null;
             if ($status === 'completed') {
                 $locked->completed_at ??= now();

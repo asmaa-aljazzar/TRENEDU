@@ -29,6 +29,7 @@ class Order extends Model
     protected function casts(): array
     {
         return [
+            'checkout_parameters' => 'array',
             'amount' => 'decimal:2',
             'commission_rate' => 'decimal:2',
             'platform_fee' => 'decimal:2',

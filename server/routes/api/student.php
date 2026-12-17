@@ -4,10 +4,14 @@ use App\Http\Controllers\Submission\SubmissionController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Enrollment\EnrollmentController;
 use App\Http\Controllers\Progress\LessonProgressController;
+use App\Http\Controllers\Order\OrderController;
 use App\Http\Controllers\Review\LearnerReviewController;
 use App\Http\Controllers\Review\ReviewReportController;
 
 Route::prefix('student')->name('student.')->group(function () {
+    Route::post('courses/{course}/checkout', [OrderController::class, 'checkout'])->name('courses.checkout');
+    Route::get('orders', [OrderController::class, 'mine'])->name('orders.index');
+    Route::get('orders/{order}', [OrderController::class, 'showMine'])->name('orders.show');
     Route::apiResource('courses.reviews.reports', ReviewReportController::class)->only('store')->scoped();
     Route::apiResource('courses.reviews', LearnerReviewController::class)->scoped();
     Route::get('courses/{course}/progress', [LessonProgressController::class, 'mine'])->name('courses.progress.index');

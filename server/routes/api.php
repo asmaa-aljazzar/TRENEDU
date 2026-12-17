@@ -1,7 +1,12 @@
 <?php
 
 use App\Http\Controllers\Auth\CurrentUserController;
+use App\Http\Controllers\Order\StripeWebhookController;
 use Illuminate\Support\Facades\Route;
+use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
+
+Route::post('stripe/webhook', StripeWebhookController::class)
+    ->withoutMiddleware(EnsureFrontendRequestsAreStateful::class)->name('stripe.webhook');
 
 Route::middleware(['auth:sanctum', 'active', 'verified'])->group(function () {
     Route::get('/user', CurrentUserController::class)->name('user.show');
