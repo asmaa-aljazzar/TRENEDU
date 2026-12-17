@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\InstructorController;
 use App\Http\Controllers\Admin\InstructorProfileReviewController;
+use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\Admin\CategoryController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Course\CourseController;
@@ -17,6 +18,8 @@ use App\Http\Controllers\Review\ManageReviewReportController;
 use App\Http\Controllers\Subscription\SubscriptionController;
 
 Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
+    Route::apiResource('users', UserManagementController::class)->only(['index', 'show']);
+    Route::patch('users/{user}/status', [UserManagementController::class, 'updateStatus'])->name('users.status');
     Route::apiResource('instructor-profiles', InstructorProfileReviewController::class)->only(['index', 'show']);
     Route::patch('instructor-profiles/{instructor_profile}/approval', [InstructorProfileReviewController::class, 'decide'])
         ->name('instructor-profiles.approval');
