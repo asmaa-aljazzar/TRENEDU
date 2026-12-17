@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\CurrentUserController;
-use App\Http\Controllers\Order\StripeWebhookController;
+use App\Http\Controllers\Billing\StripeWebhookController;
 use Illuminate\Support\Facades\Route;
 use Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful;
 

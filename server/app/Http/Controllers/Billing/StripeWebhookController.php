@@ -1,9 +1,10 @@
 <?php
 
-namespace App\Http\Controllers\Order;
+namespace App\Http\Controllers\Billing;
 
 use App\Http\Controllers\Controller;
 use App\Services\Order\StripeOrderEvents;
+use App\Services\Subscription\StripeSubscriptionEvents;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Stripe\Exception\ApiErrorException;
@@ -13,7 +14,7 @@ use UnexpectedValueException;
 
 class StripeWebhookController extends Controller
 {
-    public function __invoke(Request $request, StripeOrderEvents $events): Response
+    public function __invoke(Request $request, StripeOrderEvents $orders, StripeSubscriptionEvents $subscriptions): Response
     {
         $secret = config('services.stripe.webhook_secret');
         abort_unless(is_string($secret) && $secret !== '', 503, 'Stripe webhook is not configured.');
@@ -25,7 +26,8 @@ class StripeWebhookController extends Controller
         }
 
         try {
-            $events->handle($event);
+            $orders->handle($event);
+            $subscriptions->handle($event);
         } catch (ApiErrorException $exception) {
             logger()->warning('Stripe webhook lookup failed.', [
                 'event_id' => $event->id,

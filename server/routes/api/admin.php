@@ -13,8 +13,10 @@ use App\Http\Controllers\Progress\LessonProgressController;
 use App\Http\Controllers\Order\OrderController;
 use App\Http\Controllers\Review\ManageReviewController;
 use App\Http\Controllers\Review\ManageReviewReportController;
+use App\Http\Controllers\Subscription\SubscriptionController;
 
 Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
+    Route::apiResource('subscriptions', SubscriptionController::class)->only(['index', 'show']);
     Route::apiResource('orders', OrderController::class)->only(['index', 'show']);
     Route::apiResource('review-reports', ManageReviewReportController::class)->only(['index', 'show']);
     Route::patch('review-reports/{review_report}', [ManageReviewReportController::class, 'update'])

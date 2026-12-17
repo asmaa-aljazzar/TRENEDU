@@ -12,6 +12,15 @@ use App\Http\Controllers\Progress\LessonProgressController;
 use App\Http\Controllers\Order\OrderController;
 use App\Http\Controllers\Review\ManageReviewController;
 use App\Http\Controllers\Review\ReviewReportController;
+use App\Http\Controllers\Subscription\SubscriptionController;
+
+Route::prefix('instructor')->name('instructor.')->group(function () {
+    Route::get('subscription-plans', [SubscriptionController::class, 'plans'])->name('subscription-plans.index');
+    Route::post('subscriptions/checkout', [SubscriptionController::class, 'checkout'])->name('subscriptions.checkout');
+    Route::post('subscriptions/portal', [SubscriptionController::class, 'portal'])->name('subscriptions.portal');
+    Route::get('subscriptions', [SubscriptionController::class, 'mine'])->name('subscriptions.index');
+    Route::get('subscriptions/{subscription}', [SubscriptionController::class, 'showMine'])->name('subscriptions.show');
+});
 
 Route::prefix('instructor')->name('instructor.')->can('teach', Course::class)->group(function () {
     Route::get('courses/{course}/orders', [OrderController::class, 'forCourse'])->name('courses.orders.index');

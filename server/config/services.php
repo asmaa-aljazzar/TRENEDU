@@ -17,6 +17,10 @@ return [
     'stripe' => [
         'key' => env('STRIPE_KEY'),
         'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+        'premium_prices' => [
+            'premium_monthly' => env('STRIPE_PREMIUM_MONTHLY_PRICE'),
+            'premium_yearly' => env('STRIPE_PREMIUM_YEARLY_PRICE'),
+        ],
     ],
 
     'postmark' => [
