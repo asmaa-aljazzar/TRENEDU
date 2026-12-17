@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\Submission\SubmissionController;
+use App\Http\Controllers\CourseContent\LearnerLessonController;
+use App\Http\Controllers\CourseContent\LearnerResourceController;
+use App\Http\Controllers\CourseContent\LearnerTaskController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Enrollment\EnrollmentController;
 use App\Http\Controllers\Progress\LessonProgressController;
@@ -9,6 +12,11 @@ use App\Http\Controllers\Review\LearnerReviewController;
 use App\Http\Controllers\Review\ReviewReportController;
 
 Route::prefix('student')->name('student.')->group(function () {
+    Route::middleware('cache.headers:private;no_store')->group(function () {
+        Route::apiResource('courses.lessons', LearnerLessonController::class)->only(['index', 'show'])->scoped();
+        Route::apiResource('courses.lessons.resources', LearnerResourceController::class)->only(['index', 'show'])->scoped();
+        Route::apiResource('courses.lessons.tasks', LearnerTaskController::class)->only(['index', 'show'])->scoped();
+    });
     Route::post('courses/{course}/checkout', [OrderController::class, 'checkout'])->name('courses.checkout');
     Route::get('orders', [OrderController::class, 'mine'])->name('orders.index');
     Route::get('orders/{order}', [OrderController::class, 'showMine'])->name('orders.show');

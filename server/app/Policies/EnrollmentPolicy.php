@@ -24,6 +24,13 @@ class EnrollmentPolicy
         return ! $course->trashed() && $user->can('view', $course);
     }
 
+    public function accessContent(User $user, Course $course): bool
+    {
+        return $this->create($user, $course)
+            && $course->enrollments()->where('student_id', $user->id)
+                ->whereIn('status', ['active', 'completed'])->whereNull('revoked_at')->exists();
+    }
+
     public function view(User $user, Enrollment $enrollment): bool
     {
         return ($this->learn($user) && $enrollment->student_id === $user->id)
