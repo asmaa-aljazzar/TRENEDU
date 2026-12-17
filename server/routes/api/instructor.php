@@ -3,11 +3,16 @@
 use App\Http\Controllers\Course\CourseController;
 use App\Http\Controllers\Lesson\LessonController;
 use App\Http\Controllers\Lesson\ResourceController;
+use App\Http\Controllers\Lesson\TaskController;
 use App\Models\Course;
+use App\Http\Controllers\Submission\SubmissionController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('instructor')->name('instructor.')->can('teach', Course::class)->group(function () {
     Route::apiResource('courses', CourseController::class);
     Route::apiResource('courses.lessons', LessonController::class)->scoped();
     Route::apiResource('courses.lessons.resources', ResourceController::class)->scoped();
+    Route::apiResource('courses.lessons.tasks', TaskController::class)->scoped();
+    Route::apiResource('courses.lessons.tasks.submissions', SubmissionController::class)
+        ->only(['index', 'show', 'update'])->scoped();
 });

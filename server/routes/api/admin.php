@@ -6,11 +6,16 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Course\CourseController;
 use App\Http\Controllers\Lesson\LessonController;
 use App\Http\Controllers\Lesson\ResourceController;
+use App\Http\Controllers\Lesson\TaskController;
+use App\Http\Controllers\Submission\SubmissionController;
 
 Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::apiResource('categories', CategoryController::class);
     Route::apiResource('courses', CourseController::class);
     Route::apiResource('courses.lessons', LessonController::class)->scoped();
     Route::apiResource('courses.lessons.resources', ResourceController::class)->scoped();
+    Route::apiResource('courses.lessons.tasks', TaskController::class)->scoped();
+    Route::apiResource('courses.lessons.tasks.submissions', SubmissionController::class)
+        ->only(['index', 'show', 'update'])->scoped();
     Route::apiResource('instructors', InstructorController::class)->only('store');
 });

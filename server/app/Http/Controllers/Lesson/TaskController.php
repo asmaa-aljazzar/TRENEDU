@@ -1,0 +1,90 @@
+<?php
+
+namespace App\Http\Controllers\Lesson;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Lesson\IndexTaskRequest;
+use App\Http\Requests\Lesson\StoreTaskRequest;
+use App\Http\Requests\Lesson\UpdateTaskRequest;
+use App\Http\Resources\Lesson\TaskResource;
+use App\Models\Course;
+use App\Models\Lesson;
+use App\Models\Task;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+
+class TaskController extends Controller
+{
+    public function index(IndexTaskRequest $request, Course $course, Lesson $lesson): AnonymousResourceCollection
+    {
+        $tasks = $lesson->tasks()->orderBy('id')
+            ->paginate($request->integer('per_page', 15))->withQueryString();
+
+        return TaskResource::collection($tasks);
+    }
+
+    public function store(StoreTaskRequest $request, Course $course, Lesson $lesson): JsonResponse
+    {
+        $task = DB::transaction(function () use ($request, $course, $lesson): Task {
+            $parent = $this->lockLesson($course, $lesson);
+            Gate::authorize('create', [Task::class, $parent]);
+
+            return $parent->tasks()->create($request->safe()->only(['title', 'type', 'instructions', 'questions', 'due_at', 'pass_score']));
+        });
+        $prefix = $request->user()->role === 'admin' ? 'admin' : 'instructor';
+
+        return (new TaskResource($task->refresh()))->response()->setStatusCode(201)
+            ->header('Location', route($prefix.'.courses.lessons.tasks.show', [$course, $lesson, $task]));
+    }
+
+    public function show(Course $course, Lesson $lesson, Task $task): TaskResource
+    {
+        Gate::authorize('view', $task);
+
+        return new TaskResource($task);
+    }
+
+    public function update(UpdateTaskRequest $request, Course $course, Lesson $lesson, Task $task): TaskResource
+    {
+        $updated = DB::transaction(function () use ($request, $course, $lesson, $task): Task {
+            $parent = $this->lockLesson($course, $lesson);
+            $locked = $parent->tasks()->lockForUpdate()->findOrFail($task->id);
+            $locked->setRelation('lesson', $parent);
+            Gate::authorize('update', $locked);
+            abort_if($locked->submissions()->exists(), 409, 'Tasks with submissions cannot be edited.');
+            $locked->fill($request->safe()->only(['title', 'type', 'instructions', 'questions', 'due_at', 'pass_score']));
+            $locked->save();
+
+            return $locked;
+        });
+
+        return new TaskResource($updated->refresh());
+    }
+
+    public function destroy(Course $course, Lesson $lesson, Task $task): Response
+    {
+        Gate::authorize('delete', $task);
+
+        DB::transaction(function () use ($course, $lesson, $task): void {
+            $parent = $this->lockLesson($course, $lesson);
+            $locked = $parent->tasks()->lockForUpdate()->findOrFail($task->id);
+            $locked->setRelation('lesson', $parent);
+            Gate::authorize('delete', $locked);
+            $locked->delete();
+        });
+
+        return response()->noContent();
+    }
+
+    private function lockLesson(Course $course, Lesson $lesson): Lesson
+    {
+        $lockedCourse = Course::query()->lockForUpdate()->findOrFail($course->id);
+        $lockedLesson = $lockedCourse->lessons()->lockForUpdate()->findOrFail($lesson->id);
+        $lockedLesson->setRelation('course', $lockedCourse);
+
+        return $lockedLesson;
+    }
+}

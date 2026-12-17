@@ -1,0 +1,373 @@
+{
+  "info": {
+    "name": "TRENEDU Task Submissions",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Choose either assignment or quiz submission and set task_id accordingly. Use a published course and enrolled verified learner. Set reviewer credentials and review_role instructor/admin locally. The collection has not been executed with Postman CLI."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "frontend_url",
+      "value": "http://localhost:5173"
+    },
+    {
+      "key": "course_id",
+      "value": "1"
+    },
+    {
+      "key": "lesson_id",
+      "value": "2"
+    },
+    {
+      "key": "task_id",
+      "value": "3"
+    },
+    {
+      "key": "submission_id",
+      "value": ""
+    },
+    {
+      "key": "student_email",
+      "value": ""
+    },
+    {
+      "key": "student_password",
+      "value": ""
+    },
+    {
+      "key": "review_role",
+      "value": "instructor"
+    },
+    {
+      "key": "review_email",
+      "value": ""
+    },
+    {
+      "key": "review_password",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const token = pm.cookies.get(\"XSRF-TOKEN\");",
+          "if (token && ![\"GET\",\"HEAD\"].includes(pm.request.method)) pm.request.headers.upsert({key:\"X-XSRF-TOKEN\",value:decodeURIComponent(token)});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "CSRF cookies",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/sanctum/csrf-cookie",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{frontend_url}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Login learner",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/login",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{frontend_url}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{student_email}}\",\n  \"password\": \"{{student_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Submit assignment",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/student/courses/{{course_id}}/lessons/{{lesson_id}}/tasks/{{task_id}}/submissions",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{frontend_url}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"answers\": {\n    \"text\": \"My assignment work.\"\n  },\n  \"file_url\": \"https://example.com/assignment.pdf\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Created\",()=>pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"submission_id\", pm.response.json().data.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Submit quiz (use quiz task_id)",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/student/courses/{{course_id}}/lessons/{{lesson_id}}/tasks/{{task_id}}/submissions",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{frontend_url}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"answers\": {\n    \"q1\": \"b\",\n    \"q2\": \"a\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Created\",()=>pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"submission_id\", pm.response.json().data.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "List own attempts",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/student/courses/{{course_id}}/lessons/{{lesson_id}}/tasks/{{task_id}}/submissions?per_page=15&page=1",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{frontend_url}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Show own attempt",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/student/courses/{{course_id}}/lessons/{{lesson_id}}/tasks/{{task_id}}/submissions/{{submission_id}}",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{frontend_url}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Logout",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/logout",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{frontend_url}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Fresh CSRF cookies",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/sanctum/csrf-cookie",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{frontend_url}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Login reviewer",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/login",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{frontend_url}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{review_email}}\",\n  \"password\": \"{{review_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "List attempts as reviewer",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/{{review_role}}/courses/{{course_id}}/lessons/{{lesson_id}}/tasks/{{task_id}}/submissions",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{frontend_url}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Show attempt as reviewer",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/{{review_role}}/courses/{{course_id}}/lessons/{{lesson_id}}/tasks/{{task_id}}/submissions/{{submission_id}}",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{frontend_url}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Grade manual attempt",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base_url}}/api/{{review_role}}/courses/{{course_id}}/lessons/{{lesson_id}}/tasks/{{task_id}}/submissions/{{submission_id}}",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{frontend_url}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"grade\": 85\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
