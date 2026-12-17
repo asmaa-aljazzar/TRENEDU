@@ -14,6 +14,23 @@ return [
     |
     */
 
+    'openrouter' => [
+        'key' => env('OPENROUTER_API_KEY'),
+        'model' => env('OPENROUTER_MODEL', 'openai/gpt-5.4-mini'),
+    ],
+
+    'stripe' => [
+        'key' => env('STRIPE_KEY'),
+        'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+        'connect_enabled' => env('STRIPE_CONNECT_ENABLED', false),
+        'connect_country' => env('STRIPE_CONNECT_COUNTRY'),
+        'settlement_hold_hours' => (int) env('STRIPE_SETTLEMENT_HOLD_HOURS', 24),
+        'premium_prices' => [
+            'premium_monthly' => env('STRIPE_PREMIUM_MONTHLY_PRICE'),
+            'premium_yearly' => env('STRIPE_PREMIUM_YEARLY_PRICE'),
+        ],
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

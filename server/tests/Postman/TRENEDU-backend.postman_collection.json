@@ -1,0 +1,2351 @@
+﻿{
+    "info":  {
+                 "name":  "TRENEDU | Backend API tests",
+                 "description":  "Run on a local database prepared with DemoDataSeeder. Select the TRENEDU | Local demo environment. Start with 01 Core smoke in the Collection Runner. Run other folders separately. Use the server hostname consistently and clear any existing Postman session cookies before running if you are already signed in. No Stripe or AI keys belong in this environment.",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+             },
+    "auth":  {
+                 "type":  "noauth"
+             },
+    "variable":  [
+                     {
+                         "key":  "base_url",
+                         "value":  "http://localhost:8000",
+                         "type":  "string"
+                     },
+                     {
+                         "key":  "frontend_url",
+                         "value":  "http://localhost:5173",
+                         "type":  "string"
+                     },
+                     {
+                         "key":  "demo_password",
+                         "value":  "DemoAccess2026!",
+                         "type":  "string"
+                     },
+                     {
+                         "key":  "student_email",
+                         "value":  "student@trenedu.test",
+                         "type":  "string"
+                     },
+                     {
+                         "key":  "new_student_email",
+                         "value":  "student.new@trenedu.test",
+                         "type":  "string"
+                     },
+                     {
+                         "key":  "instructor_email",
+                         "value":  "instructor@trenedu.test",
+                         "type":  "string"
+                     },
+                     {
+                         "key":  "billing_instructor_email",
+                         "value":  "instructor.sandbox@trenedu.test",
+                         "type":  "string"
+                     },
+                     {
+                         "key":  "admin_email",
+                         "value":  "admin@trenedu.test",
+                         "type":  "string"
+                     },
+                     {
+                         "key":  "free_course_slug",
+                         "value":  "demo-laravel-api-foundations",
+                         "type":  "string"
+                     },
+                     {
+                         "key":  "paid_course_slug",
+                         "value":  "demo-practical-mysql-for-laravel",
+                         "type":  "string"
+                     },
+                     {
+                         "key":  "premium_plan",
+                         "value":  "premium_monthly",
+                         "type":  "string"
+                     },
+                     {
+                         "key":  "run_ai",
+                         "value":  "false",
+                         "type":  "string"
+                     },
+                     {
+                         "key":  "run_stripe_checkout",
+                         "value":  "false",
+                         "type":  "string"
+                     },
+                     {
+                         "key":  "run_stripe_portal",
+                         "value":  "false",
+                         "type":  "string"
+                     },
+                     {
+                         "key":  "run_stripe_connect",
+                         "value":  "false",
+                         "type":  "string"
+                     }
+                 ],
+    "event":  [
+                  {
+                      "listen":  "prerequest",
+                      "script":  {
+                                     "type":  "text/javascript",
+                                     "exec":  [
+                                                  "pm.request.headers.upsert({ key: \"Accept\", value: \"application/json\" });",
+                                                  "pm.request.headers.upsert({ key: \"Origin\", value: pm.variables.get(\"frontend_url\") });",
+                                                  "if ([\"POST\", \"PUT\", \"PATCH\", \"DELETE\"].includes(pm.request.method)) {",
+                                                  "  const token = pm.collectionVariables.get(\"csrf_token\") || pm.cookies.get(\"XSRF-TOKEN\");",
+                                                  "  if (token) pm.request.headers.upsert({ key: \"X-XSRF-TOKEN\", value: decodeURIComponent(token) });",
+                                                  "}"
+                                              ]
+                                 }
+                  },
+                  {
+                      "listen":  "test",
+                      "script":  {
+                                     "type":  "text/javascript",
+                                     "exec":  [
+                                                  "const endpoint = pm.request.url.toString();",
+                                                  "if (endpoint.endsWith(\"/logout\") \u0026\u0026 pm.response.code === 204) {",
+                                                  "  pm.collectionVariables.unset(\"csrf_token\");",
+                                                  "}",
+                                                  "if ((endpoint.endsWith(\"/sanctum/csrf-cookie\") \u0026\u0026 pm.response.code === 204) ||",
+                                                  "    (endpoint.endsWith(\"/login\") \u0026\u0026 pm.response.code === 200)) {",
+                                                  "  const xsrf = pm.response.headers.all().filter(header =\u003e header.key.toLowerCase() === \"set-cookie\")",
+                                                  "    .map(header =\u003e header.value.match(/(?:^|[, ]+)XSRF-TOKEN=([^;]+)/))",
+                                                  "    .find(Boolean);",
+                                                  "  pm.test(\"Laravel issued a CSRF cookie\", () =\u003e pm.expect(Boolean(xsrf)).to.eql(true));",
+                                                  "  if (xsrf) pm.collectionVariables.set(\"csrf_token\", xsrf[1]);",
+                                                  "}"
+                                              ]
+                                 }
+                  }
+              ],
+    "item":  [
+                 {
+                     "name":  "01 Core smoke - Run this first",
+                     "description":  "Runs on DemoDataSeeder without Stripe or OpenRouter credentials. Steps sign in with Sanctum cookies, capture fixture IDs, and sign out between roles.",
+                     "item":  [
+                                  {
+                                      "name":  "Public catalog",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/courses"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Response includes data\", () =\u003e pm.expect(pm.response.json()).to.have.property(\"data\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Find free demo course",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/courses/{{free_course_slug}}"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  const value = pm.response.json().data.id;",
+                                                                                    "  pm.test(\"Discovered free_course_id\", () =\u003e pm.expect(value).to.be.a(\"number\"));",
+                                                                                    "  if (Number.isInteger(value)) pm.collectionVariables.set(\"free_course_id\", value);",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Find paid demo course",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/courses/{{paid_course_slug}}"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  const value = pm.response.json().data.id;",
+                                                                                    "  pm.test(\"Discovered paid_course_id\", () =\u003e pm.expect(value).to.be.a(\"number\"));",
+                                                                                    "  if (Number.isInteger(value)) pm.collectionVariables.set(\"paid_course_id\", value);",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Guest cannot open student dashboard",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/student/dashboard"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 401\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([401]));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Initialize CSRF",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/sanctum/csrf-cookie"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 204\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([204]));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Sign in as student",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{base_url}}/login",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"email\": \"{{student_email}}\",\n  \"password\": \"{{demo_password}}\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Expected role\", () =\u003e pm.expect(pm.response.json().data.role).to.eql(\"student\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "My account",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/user"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Response includes data\", () =\u003e pm.expect(pm.response.json()).to.have.property(\"data\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Student dashboard",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/student/dashboard"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Response includes data\", () =\u003e pm.expect(pm.response.json()).to.have.property(\"data\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Course recommendations",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/student/recommendations?limit=5"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Response includes data\", () =\u003e pm.expect(pm.response.json()).to.have.property(\"data\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "My enrollments",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/student/enrollments"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Response includes data\", () =\u003e pm.expect(pm.response.json()).to.have.property(\"data\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "My orders",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/student/orders"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Response includes data\", () =\u003e pm.expect(pm.response.json()).to.have.property(\"data\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Find lesson IDs",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/student/courses/{{free_course_id}}/lessons"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.eql(200));",
+                                                                                    "if (pm.response.code === 200) {",
+                                                                                    "  const lessons = pm.response.json().data;",
+                                                                                    "  pm.test(\"Demo lessons exist\", () =\u003e pm.expect(lessons.length).to.be.at.least(2));",
+                                                                                    "  if (lessons.length \u003e= 2) {",
+                                                                                    "    pm.collectionVariables.set(\"first_lesson_id\", lessons[0].id);",
+                                                                                    "    pm.collectionVariables.set(\"assignment_lesson_id\", lessons[1].id);",
+                                                                                    "  }",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "View lesson",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/student/courses/{{free_course_id}}/lessons/{{first_lesson_id}}"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Response includes data\", () =\u003e pm.expect(pm.response.json()).to.have.property(\"data\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "View lesson resources",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/student/courses/{{free_course_id}}/lessons/{{first_lesson_id}}/resources"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Response includes data\", () =\u003e pm.expect(pm.response.json()).to.have.property(\"data\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Quiz answer key stays private",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/student/courses/{{free_course_id}}/lessons/{{first_lesson_id}}/tasks"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.eql(200));",
+                                                                                    "if (pm.response.code === 200) {",
+                                                                                    "  const quiz = pm.response.json().data.find(task =\u003e task.type === \"quiz\");",
+                                                                                    "  pm.test(\"Demo quiz is present\", () =\u003e pm.expect(quiz).to.exist);",
+                                                                                    "  if (quiz) pm.collectionVariables.set(\"demo_quiz_id\", quiz.id);",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Quiz answer key stays private",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/student/courses/{{free_course_id}}/lessons/{{first_lesson_id}}/tasks/{{demo_quiz_id}}"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.eql(200));",
+                                                                                    "if (pm.response.code === 200) {",
+                                                                                    "  const questions = pm.response.json().data.questions ?? [];",
+                                                                                    "  pm.test(\"Quiz questions are visible without answer keys\", () =\u003e {",
+                                                                                    "    pm.expect(questions.length).to.be.greaterThan(0);",
+                                                                                    "    questions.forEach(question =\u003e pm.expect(question).not.to.have.property(\"correct_option_id\");",
+                                                                                    "  });",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Course progress",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/student/courses/{{free_course_id}}/progress"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Response includes data\", () =\u003e pm.expect(pm.response.json()).to.have.property(\"data\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Course reviews",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/student/courses/{{free_course_id}}/reviews"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Response includes data\", () =\u003e pm.expect(pm.response.json()).to.have.property(\"data\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Student cannot open admin dashboard",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/admin/dashboard"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 403\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([403]));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Sign out",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{base_url}}/logout",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 204\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([204]));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Initialize CSRF",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/sanctum/csrf-cookie"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 204\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([204]));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Sign in as instructor",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{base_url}}/login",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"email\": \"{{instructor_email}}\",\n  \"password\": \"{{demo_password}}\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Expected role\", () =\u003e pm.expect(pm.response.json().data.role).to.eql(\"instructor\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Instructor dashboard",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/instructor/dashboard"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Response includes data\", () =\u003e pm.expect(pm.response.json()).to.have.property(\"data\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Instructor profile",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/instructor/profile"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Response includes data\", () =\u003e pm.expect(pm.response.json()).to.have.property(\"data\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Instructor courses",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/instructor/courses"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Response includes data\", () =\u003e pm.expect(pm.response.json()).to.have.property(\"data\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Course roster",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/instructor/courses/{{free_course_id}}/enrollments"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Response includes data\", () =\u003e pm.expect(pm.response.json()).to.have.property(\"data\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Instructor course orders",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/instructor/courses/{{free_course_id}}/orders"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Response includes data\", () =\u003e pm.expect(pm.response.json()).to.have.property(\"data\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Payout account status",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/instructor/payout-account"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Response includes data\", () =\u003e pm.expect(pm.response.json()).to.have.property(\"data\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Instructor settlements",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/instructor/settlements"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Response includes data\", () =\u003e pm.expect(pm.response.json()).to.have.property(\"data\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Instructor subscriptions",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/instructor/subscriptions"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Response includes data\", () =\u003e pm.expect(pm.response.json()).to.have.property(\"data\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Sign out",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{base_url}}/logout",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 204\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([204]));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Initialize CSRF",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/sanctum/csrf-cookie"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 204\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([204]));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Sign in as admin",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{base_url}}/login",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"email\": \"{{admin_email}}\",\n  \"password\": \"{{demo_password}}\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Expected role\", () =\u003e pm.expect(pm.response.json().data.role).to.eql(\"admin\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Admin dashboard",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/admin/dashboard"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Response includes data\", () =\u003e pm.expect(pm.response.json()).to.have.property(\"data\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Admin users",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/admin/users"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Response includes data\", () =\u003e pm.expect(pm.response.json()).to.have.property(\"data\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Admin instructor-profiles",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/admin/instructor-profiles"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Response includes data\", () =\u003e pm.expect(pm.response.json()).to.have.property(\"data\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Admin categories",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/admin/categories"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Response includes data\", () =\u003e pm.expect(pm.response.json()).to.have.property(\"data\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Admin courses",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/admin/courses"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Response includes data\", () =\u003e pm.expect(pm.response.json()).to.have.property(\"data\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Admin review-reports",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/admin/review-reports"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Response includes data\", () =\u003e pm.expect(pm.response.json()).to.have.property(\"data\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Admin orders",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/admin/orders"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Response includes data\", () =\u003e pm.expect(pm.response.json()).to.have.property(\"data\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Admin subscriptions",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/admin/subscriptions"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Response includes data\", () =\u003e pm.expect(pm.response.json()).to.have.property(\"data\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Admin settlements",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/admin/settlements"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Response includes data\", () =\u003e pm.expect(pm.response.json()).to.have.property(\"data\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Sign out",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{base_url}}/logout",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 204\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([204]));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "02 Local demo writes",
+                     "description":  "Writes demo enrollment and progress on your local server. Safe to rerun for the same demo student.",
+                     "item":  [
+                                  {
+                                      "name":  "Find the free demo course",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/courses/{{free_course_slug}}"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  const value = pm.response.json().data.id;",
+                                                                                    "  pm.test(\"Discovered free_course_id\", () =\u003e pm.expect(value).to.be.a(\"number\"));",
+                                                                                    "  if (Number.isInteger(value)) pm.collectionVariables.set(\"free_course_id\", value);",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Initialize CSRF",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/sanctum/csrf-cookie"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 204\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([204]));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Sign in as new_student",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{base_url}}/login",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"email\": \"{{new_student_email}}\",\n  \"password\": \"{{demo_password}}\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Expected role\", () =\u003e pm.expect(pm.response.json().data.role).to.eql(\"student\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Enroll in the free course",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/student/courses/{{free_course_id}}/enrollments",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200 or 201\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                                                                                    "if ([200,201].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Enrollment is active\", () =\u003e pm.expect(pm.response.json().data.status).to.eql(\"active\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Find first enrolled lesson",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/student/courses/{{free_course_id}}/lessons"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  const value = pm.response.json().data[0]?.id;",
+                                                                                    "  pm.test(\"Discovered first_lesson_id\", () =\u003e pm.expect(value).to.be.a(\"number\"));",
+                                                                                    "  if (Number.isInteger(value)) pm.collectionVariables.set(\"first_lesson_id\", value);",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Mark first lesson complete",
+                                      "request":  {
+                                                      "method":  "PUT",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/student/courses/{{free_course_id}}/lessons/{{first_lesson_id}}/progress",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"is_completed\": true\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200 or 201\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                                                                                    "if ([200,201].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Lesson marked complete\", () =\u003e pm.expect(pm.response.json().data.is_completed).to.eql(true));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Read updated lesson progress",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/student/courses/{{free_course_id}}/lessons/{{first_lesson_id}}/progress"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Saved progress is complete\", () =\u003e pm.expect(pm.response.json().data.is_completed).to.eql(true));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Sign out",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{base_url}}/logout",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 204\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([204]));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "03 OpenRouter - Opt in",
+                     "description":  "Set run_ai=true to send the two AI requests through Laravel. Uses the OpenRouter key on the local server and may consume credits. Generated quizzes are stored in a draft demo course.",
+                     "item":  [
+                                  {
+                                      "name":  "Initialize CSRF",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/sanctum/csrf-cookie"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 204\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([204]));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Sign in as instructor",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{base_url}}/login",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"email\": \"{{instructor_email}}\",\n  \"password\": \"{{demo_password}}\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Expected role\", () =\u003e pm.expect(pm.response.json().data.role).to.eql(\"instructor\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Find draft course",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/instructor/courses?per_page=50"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  const value = pm.response.json().data.find(course =\u003e course.slug === \"demo-testing-laravel-policies\")?.id;",
+                                                                                    "  pm.test(\"Discovered draft_course_id\", () =\u003e pm.expect(value).to.be.a(\"number\"));",
+                                                                                    "  if (Number.isInteger(value)) pm.collectionVariables.set(\"draft_course_id\", value);",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Find draft lesson",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/instructor/courses/{{draft_course_id}}/lessons"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  const value = pm.response.json().data[0]?.id;",
+                                                                                    "  pm.test(\"Discovered draft_lesson_id\", () =\u003e pm.expect(value).to.be.a(\"number\"));",
+                                                                                    "  if (Number.isInteger(value)) pm.collectionVariables.set(\"draft_lesson_id\", value);",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Generate one test quiz",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/instructor/courses/{{draft_course_id}}/lessons/{{draft_lesson_id}}/tasks/generate-quiz",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"title\": \"Postman sample quiz\",\n  \"question_count\": 1,\n  \"source_text\": \"HTTP 201 indicates that a request succeeded and created a resource.\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "prerequest",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "if (pm.variables.get(\"run_ai\") !== \"true\") pm.execution.skipRequest();"
+                                                                                ]
+                                                                   }
+                                                    },
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 201\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([201]));",
+                                                                                    "if ([201].includes(pm.response.code)) {",
+                                                                                    "  const quiz = pm.response.json().data;",
+                                                                                    "  pm.test(\"Generated quiz has an answer key for the manager\", () =\u003e {",
+                                                                                    "    pm.expect(quiz.is_ai_generated).to.eql(true);",
+                                                                                    "    pm.expect(quiz.questions).to.have.lengthOf(1);",
+                                                                                    "    pm.expect(quiz.questions[0].correct_option_id).to.be.a(\"string\");",
+                                                                                    "  });",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Find free demo course for grading",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/courses/{{free_course_slug}}"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  const value = pm.response.json().data.id;",
+                                                                                    "  pm.test(\"Discovered free_course_id\", () =\u003e pm.expect(value).to.be.a(\"number\"));",
+                                                                                    "  if (Number.isInteger(value)) pm.collectionVariables.set(\"free_course_id\", value);",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Find the assignment lesson",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/instructor/courses/{{free_course_id}}/lessons"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  const value = pm.response.json().data.find(lesson =\u003e lesson.title === \"Validate and test a request\")?.id;",
+                                                                                    "  pm.test(\"Discovered assignment_lesson_id\", () =\u003e pm.expect(value).to.be.a(\"number\"));",
+                                                                                    "  if (Number.isInteger(value)) pm.collectionVariables.set(\"assignment_lesson_id\", value);",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Find the demo assignment",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/instructor/courses/{{free_course_id}}/lessons/{{assignment_lesson_id}}/tasks"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  const value = pm.response.json().data.find(task =\u003e task.title === \"Test a validation error\")?.id;",
+                                                                                    "  pm.test(\"Discovered assignment_task_id\", () =\u003e pm.expect(value).to.be.a(\"number\"));",
+                                                                                    "  if (Number.isInteger(value)) pm.collectionVariables.set(\"assignment_task_id\", value);",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Find a pending submission",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/instructor/courses/{{free_course_id}}/lessons/{{assignment_lesson_id}}/tasks/{{assignment_task_id}}/submissions"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  const value = pm.response.json().data.find(submission =\u003e submission.status === \"submitted\")?.id;",
+                                                                                    "  pm.test(\"Discovered submission_id\", () =\u003e pm.expect(value).to.be.a(\"number\"));",
+                                                                                    "  if (Number.isInteger(value)) pm.collectionVariables.set(\"submission_id\", value);",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Suggest a grade",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/instructor/courses/{{free_course_id}}/lessons/{{assignment_lesson_id}}/tasks/{{assignment_task_id}}/submissions/{{submission_id}}/suggest-grade",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "prerequest",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "if (pm.variables.get(\"run_ai\") !== \"true\") pm.execution.skipRequest();"
+                                                                                ]
+                                                                   }
+                                                    },
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  const submission = pm.response.json().data;",
+                                                                                    "  pm.test(\"Suggestion is saved without assigning a final grade\", () =\u003e {",
+                                                                                    "    pm.expect(submission.ai_suggested_grade).to.be.within(0, 100);",
+                                                                                    "    pm.expect(submission.ai_feedback).to.be.a(\"string\").and.not.empty;",
+                                                                                    "    pm.expect(submission.grade).to.eql(null);",
+                                                                                    "  });",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Sign out",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{base_url}}/logout",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 204\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([204]));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "04 Stripe Sandbox - Opt in",
+                     "description":  "External Stripe requests are skipped by default. Enable the specific flags only when the server uses a Stripe Sandbox key. Checkout and portal actions are completed in the browser; signed events are forwarded by Stripe CLI.",
+                     "item":  [
+                                  {
+                                      "name":  "Find the paid demo course",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/courses/{{paid_course_slug}}"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  const value = pm.response.json().data.id;",
+                                                                                    "  pm.test(\"Discovered paid_course_id\", () =\u003e pm.expect(value).to.be.a(\"number\"));",
+                                                                                    "  if (Number.isInteger(value)) pm.collectionVariables.set(\"paid_course_id\", value);",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Initialize CSRF",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/sanctum/csrf-cookie"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 204\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([204]));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Sign in as new_student",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{base_url}}/login",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"email\": \"{{new_student_email}}\",\n  \"password\": \"{{demo_password}}\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Expected role\", () =\u003e pm.expect(pm.response.json().data.role).to.eql(\"student\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Start paid course Checkout",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/student/courses/{{paid_course_id}}/checkout",
+                                                      "description":  "Uses the Stripe key configured in Laravel. Enable only with a Sandbox key. Open checkout_url in a browser to pay with a test card. Use Stripe CLI to forward signed webhooks.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "prerequest",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "if (pm.variables.get(\"run_stripe_checkout\") !== \"true\") pm.execution.skipRequest();"
+                                                                                ]
+                                                                   }
+                                                    },
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200 or 201\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                                                                                    "if ([200,201].includes(pm.response.code)) {",
+                                                                                    "  const url = pm.response.json().checkout_url;",
+                                                                                    "  pm.test(\"Returns a Stripe-hosted URL\", () =\u003e pm.expect(url).to.match(/^https:\\/\\/checkout\\.stripe\\.com\\//));",
+                                                                                    "  if (typeof url === \"string\") pm.collectionVariables.set(\"checkout_url\", url);",
+                                                                                    "  pm.collectionVariables.set(\"order_id\", pm.response.json().data.id);",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Inspect paid order",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/student/orders/{{order_id}}"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "prerequest",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "if (pm.variables.get(\"run_stripe_checkout\") !== \"true\") pm.execution.skipRequest();"
+                                                                                ]
+                                                                   }
+                                                    },
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Response includes data\", () =\u003e pm.expect(pm.response.json()).to.have.property(\"data\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Sign out",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{base_url}}/logout",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 204\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([204]));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Initialize CSRF",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/sanctum/csrf-cookie"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 204\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([204]));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Sign in as billing_instructor",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{base_url}}/login",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"email\": \"{{billing_instructor_email}}\",\n  \"password\": \"{{demo_password}}\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Expected role\", () =\u003e pm.expect(pm.response.json().data.role).to.eql(\"instructor\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Get both Premium plans",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/instructor/subscription-plans"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "prerequest",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "if (pm.variables.get(\"run_stripe_checkout\") !== \"true\") pm.execution.skipRequest();"
+                                                                                ]
+                                                                   }
+                                                    },
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Monthly and yearly plans configured\", () =\u003e pm.expect(pm.response.json().data.map(plan =\u003e plan.interval)).to.have.members([\"month\",\"year\"]));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Start Premium Checkout",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/instructor/subscriptions/checkout",
+                                                      "description":  "Open checkout_url in a browser. The demo billing instructor must not already have a nonterminal paid subscription.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"plan\": \"{{premium_plan}}\"\n}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "prerequest",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "if (pm.variables.get(\"run_stripe_checkout\") !== \"true\") pm.execution.skipRequest();"
+                                                                                ]
+                                                                   }
+                                                    },
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200 or 201\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+                                                                                    "if ([200,201].includes(pm.response.code)) {",
+                                                                                    "  const url = pm.response.json().checkout_url;",
+                                                                                    "  pm.test(\"Returns a Stripe-hosted URL\", () =\u003e pm.expect(url).to.match(/^https:\\/\\/checkout\\.stripe\\.com\\//));",
+                                                                                    "  if (typeof url === \"string\") pm.collectionVariables.set(\"checkout_url\", url);",
+                                                                                    "  pm.collectionVariables.set(\"subscription_id\", pm.response.json().data.id);",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Inspect Premium subscription",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/instructor/subscriptions/{{subscription_id}}"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "prerequest",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "if (pm.variables.get(\"run_stripe_checkout\") !== \"true\") pm.execution.skipRequest();"
+                                                                                ]
+                                                                   }
+                                                    },
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Response includes data\", () =\u003e pm.expect(pm.response.json()).to.have.property(\"data\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Open Premium billing portal",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/instructor/subscriptions/portal",
+                                                      "description":  "Enable run_stripe_portal after completing Premium Checkout. Open portal_url to manage or cancel the test subscription.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "prerequest",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "if (pm.variables.get(\"run_stripe_portal\") !== \"true\") pm.execution.skipRequest();"
+                                                                                ]
+                                                                   }
+                                                    },
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  const url = pm.response.json().portal_url;",
+                                                                                    "  pm.test(\"Returns a Stripe-hosted URL\", () =\u003e pm.expect(url).to.match(/^https:\\/\\/billing\\.stripe\\.com\\//));",
+                                                                                    "  if (typeof url === \"string\") pm.collectionVariables.set(\"portal_url\", url);",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Create instructor onboarding link",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/instructor/payout-account/onboarding",
+                                                      "description":  "Requires Connect enabled on the local Laravel server with a Stripe Sandbox key and connected-account country.",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "prerequest",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "if (pm.variables.get(\"run_stripe_connect\") !== \"true\") pm.execution.skipRequest();"
+                                                                                ]
+                                                                   }
+                                                    },
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  const url = pm.response.json().data.url;",
+                                                                                    "  pm.test(\"Returns a Stripe-hosted URL\", () =\u003e pm.expect(url).to.match(/^https:\\/\\/connect\\.stripe\\.com\\//));",
+                                                                                    "  if (typeof url === \"string\") pm.collectionVariables.set(\"data.url\", url);",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Read settlements",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "header":  [
+
+                                                                 ],
+                                                      "url":  "{{base_url}}/api/instructor/settlements"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 200\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([200]));",
+                                                                                    "if ([200].includes(pm.response.code)) {",
+                                                                                    "  pm.test(\"Response includes data\", () =\u003e pm.expect(pm.response.json()).to.have.property(\"data\"));",
+                                                                                    "}"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Sign out",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "url":  "{{base_url}}/logout",
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               }
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "type":  "text/javascript",
+                                                                       "exec":  [
+                                                                                    "pm.test(\"HTTP 204\", () =\u003e pm.expect(pm.response.code).to.be.oneOf([204]));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 }
+             ]
+}
