@@ -13,8 +13,12 @@ use App\Http\Controllers\Order\OrderController;
 use App\Http\Controllers\Review\ManageReviewController;
 use App\Http\Controllers\Review\ReviewReportController;
 use App\Http\Controllers\Subscription\SubscriptionController;
+use App\Http\Controllers\Instructor\InstructorProfileController;
 
 Route::prefix('instructor')->name('instructor.')->group(function () {
+    Route::get('profile', [InstructorProfileController::class, 'show'])->name('profile.show');
+    Route::patch('profile', [InstructorProfileController::class, 'update'])->name('profile.update');
+    Route::post('profile/submit', [InstructorProfileController::class, 'submit'])->name('profile.submit');
     Route::get('subscription-plans', [SubscriptionController::class, 'plans'])->name('subscription-plans.index');
     Route::post('subscriptions/checkout', [SubscriptionController::class, 'checkout'])->name('subscriptions.checkout');
     Route::post('subscriptions/portal', [SubscriptionController::class, 'portal'])->name('subscriptions.portal');

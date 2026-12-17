@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\InstructorController;
+use App\Http\Controllers\Admin\InstructorProfileReviewController;
 use App\Http\Controllers\Admin\CategoryController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Course\CourseController;
@@ -16,6 +17,9 @@ use App\Http\Controllers\Review\ManageReviewReportController;
 use App\Http\Controllers\Subscription\SubscriptionController;
 
 Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
+    Route::apiResource('instructor-profiles', InstructorProfileReviewController::class)->only(['index', 'show']);
+    Route::patch('instructor-profiles/{instructor_profile}/approval', [InstructorProfileReviewController::class, 'decide'])
+        ->name('instructor-profiles.approval');
     Route::apiResource('subscriptions', SubscriptionController::class)->only(['index', 'show']);
     Route::apiResource('orders', OrderController::class)->only(['index', 'show']);
     Route::apiResource('review-reports', ManageReviewReportController::class)->only(['index', 'show']);

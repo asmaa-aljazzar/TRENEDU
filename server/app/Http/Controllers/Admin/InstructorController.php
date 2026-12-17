@@ -23,11 +23,12 @@ class InstructorController extends Controller
             $user->status = 'active';
             $user->save();
 
+            $requiresApproval = $request->boolean('requires_approval');
             $user->instructorProfile()->create([
                 ...$request->safe()->only(['headline', 'bio', 'portfolio_url']),
-                'approval_status' => 'approved',
-                'approved_by' => $request->user()->id,
-                'approved_at' => now(),
+                'approval_status' => $requiresApproval ? 'pending' : 'approved',
+                'approved_by' => $requiresApproval ? null : $request->user()->id,
+                'approved_at' => $requiresApproval ? null : now(),
             ]);
 
             if (Password::sendResetLink(['email' => $user->email]) !== Password::RESET_LINK_SENT) {
