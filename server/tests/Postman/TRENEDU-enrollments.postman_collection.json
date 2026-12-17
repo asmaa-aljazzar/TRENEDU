@@ -1,0 +1,353 @@
+{
+  "info": {
+    "name": "TRENEDU Course Enrollments",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Use a published free course or a qualifying completed order. Set credentials locally. Choose review_role instructor/admin. Only admins may run revoke/restore. The collection has not been run with Postman CLI."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "frontend_url",
+      "value": "http://localhost:5173"
+    },
+    {
+      "key": "course_id",
+      "value": "1"
+    },
+    {
+      "key": "enrollment_id",
+      "value": ""
+    },
+    {
+      "key": "student_email",
+      "value": ""
+    },
+    {
+      "key": "student_password",
+      "value": ""
+    },
+    {
+      "key": "review_role",
+      "value": "instructor"
+    },
+    {
+      "key": "review_email",
+      "value": ""
+    },
+    {
+      "key": "review_password",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const token = pm.cookies.get(\"XSRF-TOKEN\");",
+          "if (token && ![\"GET\",\"HEAD\"].includes(pm.request.method)) pm.request.headers.upsert({key:\"X-XSRF-TOKEN\",value:decodeURIComponent(token)});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "CSRF cookies",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/sanctum/csrf-cookie",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{frontend_url}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Login learner",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/login",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{frontend_url}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{student_email}}\",\n  \"password\": \"{{student_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Join course",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/student/courses/{{course_id}}/enrollments",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{frontend_url}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Enrollment created or existing\",()=>pm.expect(pm.response.code).to.be.oneOf([200,201]));",
+              "if ([200,201].includes(pm.response.code)) pm.collectionVariables.set(\"enrollment_id\", pm.response.json().data.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "My enrollments",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/student/enrollments?per_page=15&page=1",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{frontend_url}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "My enrollment",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/student/enrollments/{{enrollment_id}}",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{frontend_url}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Logout",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/logout",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{frontend_url}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Fresh CSRF cookies",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/sanctum/csrf-cookie",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{frontend_url}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Login reviewer",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/login",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{frontend_url}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{review_email}}\",\n  \"password\": \"{{review_password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Course roster",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/{{review_role}}/courses/{{course_id}}/enrollments",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{frontend_url}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Course enrollment",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/{{review_role}}/courses/{{course_id}}/enrollments/{{enrollment_id}}",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{frontend_url}}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Revoke (admin only)",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base_url}}/api/admin/courses/{{course_id}}/enrollments/{{enrollment_id}}",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{frontend_url}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"revoked\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Restore (admin only)",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base_url}}/api/admin/courses/{{course_id}}/enrollments/{{enrollment_id}}",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "{{frontend_url}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"active\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

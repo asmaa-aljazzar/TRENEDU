@@ -7,8 +7,10 @@ use App\Http\Controllers\Lesson\TaskController;
 use App\Models\Course;
 use App\Http\Controllers\Submission\SubmissionController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Enrollment\EnrollmentController;
 
 Route::prefix('instructor')->name('instructor.')->can('teach', Course::class)->group(function () {
+    Route::apiResource('courses.enrollments', EnrollmentController::class)->only(['index', 'show'])->scoped();
     Route::apiResource('courses', CourseController::class);
     Route::apiResource('courses.lessons', LessonController::class)->scoped();
     Route::apiResource('courses.lessons.resources', ResourceController::class)->scoped();

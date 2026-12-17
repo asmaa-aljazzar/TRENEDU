@@ -8,8 +8,10 @@ use App\Http\Controllers\Lesson\LessonController;
 use App\Http\Controllers\Lesson\ResourceController;
 use App\Http\Controllers\Lesson\TaskController;
 use App\Http\Controllers\Submission\SubmissionController;
+use App\Http\Controllers\Enrollment\EnrollmentController;
 
 Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
+    Route::apiResource('courses.enrollments', EnrollmentController::class)->only(['index', 'show', 'update'])->scoped();
     Route::apiResource('categories', CategoryController::class);
     Route::apiResource('courses', CourseController::class);
     Route::apiResource('courses.lessons', LessonController::class)->scoped();
