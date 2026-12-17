@@ -4,9 +4,13 @@ use App\Http\Controllers\Admin\InstructorController;
 use App\Http\Controllers\Admin\CategoryController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Course\CourseController;
+use App\Http\Controllers\Lesson\LessonController;
+use App\Http\Controllers\Lesson\ResourceController;
 
 Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
     Route::apiResource('categories', CategoryController::class);
     Route::apiResource('courses', CourseController::class);
+    Route::apiResource('courses.lessons', LessonController::class)->scoped();
+    Route::apiResource('courses.lessons.resources', ResourceController::class)->scoped();
     Route::apiResource('instructors', InstructorController::class)->only('store');
 });
