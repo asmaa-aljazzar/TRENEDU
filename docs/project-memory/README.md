@@ -11,6 +11,8 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Frontend handoff notes
 
+- [Instructor Enrolled Students](../frontend-instructor-enrolled-students.md) covers the course roster, placeholder controls, and seeded test cases.
+
 - [Instructor Course Performance Reports](../frontend-instructor-course-performance.md) covers the protected report, seeded verification, and manual test cases.
 
 - [Browse Courses](../frontend-browse-courses.md) covers the public catalog and course card.

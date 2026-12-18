@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import api from "../../api";
 import CoursePerformanceReport from "../../components/instructor/CoursePerformance/CoursePerformanceReport";
 import "./CoursePerformance.css";
@@ -93,7 +94,13 @@ export default function CoursePerformance() {
           <button type="button" onClick={() => setStatus("loading")}>Try again</button>
         </div>
       )}
-      {status === "ready" && <CoursePerformanceReport report={report} />}
+      {status === "ready" && (
+        <>
+          {/* Placeholder for shared instructor navigation. */}
+          <Link to="/instructor/enrolled-students">View enrolled students</Link>
+          <CoursePerformanceReport report={report} />
+        </>
+      )}
     </main>
   );
 }
