@@ -118,7 +118,15 @@ function Checkout({ slug }) {
       <h1>{course.title}</h1>
       <p className={styles.muted}>Review your one-time purchase before continuing to Stripe.</p>
       <div className={styles.columns}>
-        <section className={styles.panel} aria-labelledby="billing-heading">
+        <section className={`${styles.panel} ${styles.summary}`} aria-labelledby="order-summary">
+          <h2 id="order-summary">Order summary</h2>
+          <p>{course.title}</p>
+          <p className={styles.total}>
+            <span>Total</span>
+            <strong>{course.is_free ? "Free" : isValidQuote(course) ? formatAmount(course.price, course.currency) : "Unavailable"}</strong>
+          </p>
+        </section>
+        <section className={`${styles.panel} ${styles.billing}`} aria-labelledby="billing-heading">
           <h2 id="billing-heading">Billing information</h2>
           <dl className={styles.identity}>
             <dt>Full name</dt><dd>{user.name}</dd>
@@ -140,14 +148,6 @@ function Checkout({ slug }) {
             {notice && !preparing && <button className={styles.secondary} onClick={retry}>Refresh quote</button>}
             <Link className={styles.secondary} to={coursePath}>{enrolled ? "Open course" : "Back to course"}</Link>
           </div>
-        </section>
-        <section className={styles.panel} aria-labelledby="order-summary">
-          <h2 id="order-summary">Order summary</h2>
-          <p>{course.title}</p>
-          <p className={styles.total}>
-            <span>Total</span>
-            <strong>{course.is_free ? "Free" : isValidQuote(course) ? formatAmount(course.price, course.currency) : "Unavailable"}</strong>
-          </p>
         </section>
       </div>
     </>

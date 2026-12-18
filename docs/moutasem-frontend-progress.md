@@ -79,4 +79,6 @@ Local commit subject — `docs(reporting): record Insights scope blocker (#156)`
 
 ## Cross-task browser verification
 
+Final mentor review requested readable mobile tables and the checkout total before the payment action. The [review fixes handoff](frontend-payment-review-fixes.md) records the changes and remaining verification.
+
 An isolated checkout of the frontend used a temporary test-only Axios adapter. **18 of 18 browser checks passed** at 390px and 1000px. They covered checkout column layout, guest, free and enrolled states, price reconfirmation and a mismatched order, confirmed and pending return states, history data, empty and error states, admin role denial and status-preserving pagination, detail links, foreign instructor course rejection, and opening the actual learner progress and assessment panels. These checks did not contact Laravel or Stripe. No fixture code was added to the repository.
