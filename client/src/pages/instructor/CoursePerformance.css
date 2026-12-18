@@ -1,0 +1,57 @@
+.course-performance {
+  max-width: 1120px;
+  margin: 40px auto;
+  padding: 0 4%;
+  color: #172846;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+.performance-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.performance-header h1 {
+  margin: 0;
+  font-size: clamp(1.8rem, 5vw, 2.8rem);
+}
+
+.performance-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 16px;
+}
+
+.performance-metrics div {
+  padding: 16px;
+  background: #edf6f4;
+  border-radius: 10px;
+}
+
+.performance-metrics dd {
+  margin: 4px 0 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.course-performance section { margin-top: 28px; }
+.performance-table { overflow-x: auto; }
+.performance-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.performance-table :is(th, td) { border-bottom: 1px solid #dae3ea; padding: 12px; }
+.performance-table thead { background: #edf6f4; }
+.performance-status { text-transform: capitalize; }
+
+.course-performance form {
+  display: grid;
+  gap: 14px;
+  max-width: 26rem;
+  justify-items: start;
+}
+
+.course-performance label { display: grid; gap: 4px; width: 100%; }
+.course-performance :is(input, button) { font: inherit; padding: 8px 12px; border-radius: 6px; border: 1px solid #718a95; }
+.course-performance button { background: #e0f6ef; color: inherit; cursor: pointer; }
+.course-performance button:disabled { cursor: wait; opacity: .65; }

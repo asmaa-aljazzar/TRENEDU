@@ -1,11 +1,21 @@
 import { createBrowserRouter } from "react-router-dom";
 import App from "../App";
+import ShowAllCourses from "../pages/student/ShowAllCourses";
+import CoursePerformance from "../pages/instructor/CoursePerformance";
 
 export const router = createBrowserRouter([
     {
         path: "/",
         element: <App />,
         children: [
+            {
+                path: "instructor/course-performance",
+                element: <CoursePerformance />,
+            },
+            {
+                path: "courses",
+                element: <ShowAllCourses />,
+            },
             {
                 index: true,
                 element: <h1>TRENEDU</h1>,

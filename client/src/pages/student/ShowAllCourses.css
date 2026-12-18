@@ -1,0 +1,85 @@
+.course-catalog {
+  max-width: 1120px;
+  margin: 48px auto;
+  padding: 0 4%;
+  font: 1rem/1.55 system-ui, sans-serif;
+  color: #172846;
+}
+
+.course-catalog header, .course-catalog nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.course-catalog h1 {
+  margin: 4px 0;
+  font-size: clamp(2rem, 5vw, 3rem);
+  letter-spacing: -0.04em;
+}
+
+.course-catalog strong {
+  color: #006956;
+  letter-spacing: 0.06em;
+}
+
+.course-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
+  gap: 20px;
+  margin: 28px 0;
+}
+
+.course-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #dae3ea;
+  border-radius: 16px;
+  padding: 22px;
+  overflow-wrap: anywhere;
+  box-shadow: 0 5px 16px #17284608;
+}
+
+.course-card header {
+  background: #e0f6ef;
+  padding: 14px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+}
+
+.course-card h2 {
+  margin: 18px 0 4px;
+  line-height: 1.25;
+}
+
+.course-card p, .course-card small {
+  color: #50617a;
+}
+
+.course-card footer {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid #dae3ea;
+  text-transform: capitalize;
+}
+
+.course-catalog :is(button, select) {
+  font: inherit;
+  border: 1px solid #abc1cb;
+  border-radius: 8px;
+  padding: 8px 14px;
+  background: white;
+  color: inherit;
+  cursor: pointer;
+}
+
+.course-catalog button:enabled:hover {
+  background: #e0f6ef;
+}
+
+.course-catalog :disabled {
+  opacity: 0.55;
+  cursor: default;
+}

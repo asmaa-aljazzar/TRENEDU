@@ -11,6 +11,10 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Frontend handoff notes
 
+- [Instructor Course Performance Reports](../frontend-instructor-course-performance.md) covers the protected report, seeded verification, and manual test cases.
+
+- [Browse Courses](../frontend-browse-courses.md) covers the public catalog and course card.
+
 - [Payment route walkthrough](../frontend-payment-route.md) records the proposed `/payment` route, the component export issue found during review, and the current implementation status.
 
 ## Database diagram overview
