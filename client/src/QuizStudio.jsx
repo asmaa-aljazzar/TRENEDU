@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api, useMutation, useResource } from './api'
 import { Heading, MutationState, RequestState } from './ui'
 
-const coursePath = '/api/instructor/courses'
+const coursePath = '/instructor/courses'
 const quizPath = '/instructor/quizzes'
 const canEdit = course => ['draft', 'rejected'].includes(course?.status)
 const option = () => ({ id: crypto.randomUUID(), text: '' })

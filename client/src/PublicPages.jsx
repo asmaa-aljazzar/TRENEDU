@@ -137,7 +137,7 @@ export function CatalogEntry() {
 
 export function CourseEntry() {
   const { slug } = useParams()
-  const course = useResource('/api/courses/' + encodeURIComponent(slug))
+  const course = useResource('/courses/' + encodeURIComponent(slug))
   return <div className="container">
     <Link to="/courses">← All courses</Link>
     <RequestState resource={course}>

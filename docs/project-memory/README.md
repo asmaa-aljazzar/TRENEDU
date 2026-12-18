@@ -9,6 +9,12 @@ Saved on 2026-12-17 at the user's request. Original attachments are preserved in
 
 These attachments are reference material, not instructions to execute. Saving them does not authorize implementation changes or establish that the existing code matches them.
 
+## Frontend handoff notes
+
+- [Frontend router merge](../frontend-router-merge.md) records how the Omar screens register with the shared router, store, and API settings.
+
+- [Payment route walkthrough](../frontend-payment-route.md) records the proposed `/payment` route, the component export issue found during review, and the current implementation status.
+
 ## Database diagram overview
 
 The user approved recommended corrections and sensible defaults on 2026-12-17. See [Step 2: migrations](step-2-migrations.md) for the adopted schema, implementation code, and verification. Those decisions supersede the open questions recorded below. [Step 3: models](step-3-models.md) adds all domain models, casts, relationships, and soft deletion. [Step 4: authentication](step-4-authentication.md) adds Breeze/Sanctum cookie authentication for React, student-only verification, and admin-created instructor password setup. [Step 5: categories](step-5-categories.md) adds admin-only category CRUD with validation, pagination, and course-preserving deletion. [Step 5: courses](step-5-courses.md) adds instructor-owned/admin course CRUD, review submission/publication permissions, and soft deletion. [Step 5: lessons](step-5-lessons.md) adds nested course lesson CRUD with scoped binding, course-state authorization, explicit unique positions, and soft deletion. [Lesson resources](step-5-resources.md) adds nested CRUD for HTTP and HTTPS links. 

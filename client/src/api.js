@@ -1,12 +1,23 @@
 import axios from 'axios'
 import { useCallback, useEffect, useState } from 'react'
 
-export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000',
+const baseURL = import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/$/, '') + '/api'
+
+const requestOptions = {
+  timeout: 15000,
   withCredentials: true,
   withXSRFToken: true,
-  headers: { Accept: 'application/json' },
+  headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+}
+
+export const api = axios.create({ ...requestOptions, baseURL })
+export const authApi = axios.create({
+  ...requestOptions,
+  baseURL: baseURL.replace(/\/api\/?$/, ''),
 })
+
+export default api
 
 export function errorText(error) {
   const body = error.response?.data

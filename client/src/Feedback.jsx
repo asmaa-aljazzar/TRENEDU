@@ -4,14 +4,14 @@ import { api, useMutation, useResource } from './api'
 import { Heading, MutationState, Pagination, RequestState } from './ui'
 
 const base = '/instructor/submissions'
-const taskPath = (course, lesson, task) => '/api/instructor/courses/' + course + '/lessons/' + lesson + '/tasks/' + task
+const taskPath = (course, lesson, task) => '/instructor/courses/' + course + '/lessons/' + lesson + '/tasks/' + task
 
 export function SubmissionQueue() {
   const { course, lesson, task } = useParams()
   const [page, setPage] = useState(1)
   const scoped = Boolean(task)
   const resource = useResource(scoped ? taskPath(course, lesson, task) + '/submissions?page=' + page
-    : '/api/instructor/dashboard')
+    : '/instructor/dashboard')
   const rows = scoped ? resource.data?.data : resource.data?.pending_submissions
   return <>
     <Heading label="Creator’s Studio / Instructor" title="Review student submissions">

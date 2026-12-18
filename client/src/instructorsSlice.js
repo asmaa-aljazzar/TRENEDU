@@ -1,8 +1,8 @@
-import { configureStore, createAsyncThunk, createSlice } from '@reduxjs/toolkit'
+import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import { allPages } from './api'
 
 export const loadDirectory = createAsyncThunk('instructors/load', async () => {
-  const courses = await allPages('/api/courses')
+  const courses = await allPages('/courses')
   const profiles = {}
   for (const course of courses) {
     if (!course.instructor) continue
@@ -28,4 +28,4 @@ const instructorsSlice = createSlice({
     }),
 })
 
-export const store = configureStore({ reducer: { instructors: instructorsSlice.reducer } })
+export default instructorsSlice.reducer

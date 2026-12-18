@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { api, useMutation, useResource } from './api'
+import { api, authApi, useMutation, useResource } from './api'
 import { Brand, Heading, MutationState, RequestState } from './ui'
 
 export function Studio() {
-  const session = useResource('/api/user')
+  const session = useResource('/user')
   const logout = useMutation()
   const location = useLocation()
   const navigate = useNavigate()
@@ -12,7 +12,7 @@ export function Studio() {
     return <Navigate replace to="/login" state={{ from: location.pathname + location.search }} />
   }
   async function signOut() {
-    const done = await logout.run(async () => { await api.post('/logout'); return true })
+    const done = await logout.run(async () => { await authApi.post('/logout'); return true })
     if (done) navigate('/', { replace: true })
   }
   return <div className="studio">
@@ -37,7 +37,7 @@ export function Studio() {
   </div>
 }
 
-const path = '/api/instructor/profile'
+const path = '/instructor/profile'
 export function InstructorProfile() {
   const profile = useResource(path)
   return <>
@@ -84,8 +84,8 @@ export function Login() {
     event.preventDefault()
     const values = new FormData(event.currentTarget)
     const loggedIn = await mutation.run(async () => {
-      await api.get('/sanctum/csrf-cookie')
-      await api.post('/login', Object.fromEntries(values))
+      await authApi.get('/sanctum/csrf-cookie')
+      await authApi.post('/login', Object.fromEntries(values))
       return true
     })
     if (loggedIn) navigate(location.state?.from || '/instructor/profile', { replace: true })
