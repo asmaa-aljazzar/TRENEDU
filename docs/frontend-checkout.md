@@ -6,4 +6,6 @@
 
 The catalog and course-player links depend on the team's course routes, and the team sign-in flow must return the learner to checkout. The catalog has no approved thumbnail field. A reused pending order can keep an old amount even after the catalog refresh. The page blocks that redirect. The API owner needs to define how to replace a stale session. Configure the Laravel origin in the ignored local Vite environment as described in the [payment handoff](frontend-payments-slice.md).
 
+The [mentor review fixes](frontend-payment-review-fixes.md) put the total before the payment action on narrow screens and make an initially invalid quote recoverable. An isolated browser check intercepted a matching Stripe handoff successfully.
+
 `npm run lint` and `npm run build` passed from `client/`. Node assertions passed for paid, free, invalid, out-of-range and unsupported-currency quotes, order amount and course mismatch, and Stripe redirect URL validation. Test the complete course-to-checkout path with the shared sign-in and catalog routes after integration. Verify enrollment states, price changes, mobile layout, and the redirect using Laravel and Stripe sandbox data.

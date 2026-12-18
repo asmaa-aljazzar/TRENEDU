@@ -81,4 +81,6 @@ Local commit subject — `docs(reporting): record Insights scope blocker (#156)`
 
 Final mentor review requested readable mobile tables and the checkout total before the payment action. The [review fixes handoff](frontend-payment-review-fixes.md) records the changes and remaining verification.
 
+The responsive fix is in `7f9d4ed`. The follow-up commit, `fix(payments): handle invalid quote recovery and verify checkout handoff`, adds initial quote recovery. Lint and build passed, and the final replay passed 21/21 Node and 26/26 browser checks. Live authentication, logout reset, course and dashboard navigation, Laravel/Stripe verification and previously documented backend dependencies remain pending.
+
 An isolated checkout of the frontend used a temporary test-only Axios adapter. **18 of 18 browser checks passed** at 390px and 1000px. They covered checkout column layout, guest, free and enrolled states, price reconfirmation and a mismatched order, confirmed and pending return states, history data, empty and error states, admin role denial and status-preserving pagination, detail links, foreign instructor course rejection, and opening the actual learner progress and assessment panels. These checks did not contact Laravel or Stripe. No fixture code was added to the repository.

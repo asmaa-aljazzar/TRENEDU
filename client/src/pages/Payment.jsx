@@ -111,7 +111,9 @@ function Checkout({ slug }) {
   const { user, enrollment } = resource.data;
   const enrolled = ["active", "completed"].includes(enrollment?.status) && !enrollment.revoked_at;
   const eligible = ["student", "instructor"].includes(user.role) && user.id !== course.instructor?.id;
-  const purchasable = eligible && !enrolled && !course.is_free && isValidQuote(course);
+  const requiresQuote = eligible && !enrolled && !course.is_free;
+  const invalidQuote = requiresQuote && !isValidQuote(course);
+  const purchasable = requiresQuote && !invalidQuote;
 
   return (
     <>
@@ -136,7 +138,7 @@ function Checkout({ slug }) {
           {notice && <p className={styles.notice} role="alert">{notice}</p>}
           {!eligible && <p role="alert">This account cannot purchase this course.</p>}
           {eligible && course.is_free && !enrolled && <p>This course is free. Return to the course to enroll.</p>}
-          {eligible && !enrolled && !course.is_free && !isValidQuote(course) && (
+          {invalidQuote && (
             <p role="alert">This course has an unavailable payment quote.</p>
           )}
           <div className={styles.actions}>
@@ -145,7 +147,9 @@ function Checkout({ slug }) {
                 {preparing || checkoutPending ? "Preparing checkout…" : "Continue to Stripe"}
               </button>
             )}
-            {notice && !preparing && <button className={styles.secondary} onClick={retry}>Refresh quote</button>}
+            {(notice || invalidQuote) && !preparing && (
+              <button className={styles.secondary} onClick={retry}>Refresh quote</button>
+            )}
             <Link className={styles.secondary} to={coursePath}>{enrolled ? "Open course" : "Back to course"}</Link>
           </div>
         </section>
