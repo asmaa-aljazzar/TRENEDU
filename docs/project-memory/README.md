@@ -11,6 +11,18 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Frontend handoff notes
 
+- [Public Course Details](../frontend-public-course-details.md) records catalog navigation, slug-based details, and seeded test cases.
+
+- [Public Browse Courses completion](../frontend-public-browse-courses.md) records the finished catalog controls and seeded test cases.
+
+- [Instructor route restoration](../frontend-instructor-route-restoration.md) records the restored index and named route.
+
+- [Instructor landing page](../frontend-instructor-landing.md) records how both instructor roster URLs render the same page.
+
+- [Nested instructor routes](../frontend-instructor-route-index.md) records the instructor route grouping and the index fallback.
+
+- [Public Browse Categories](../frontend-public-browse-categories.md) covers the public category list, course filtering, and seeded test cases.
+
 - [Instructor Enrolled Students](../frontend-instructor-enrolled-students.md) covers the course roster, placeholder controls, and seeded test cases.
 
 - [Instructor Course Performance Reports](../frontend-instructor-course-performance.md) covers the protected report, seeded verification, and manual test cases.

@@ -1,0 +1,38 @@
+import { Link, useLoaderData, useLocation, useRevalidator } from "react-router-dom";
+import CourseOverview from "../../components/public/CourseDetails/CourseOverview";
+import "./CourseDetails.css";
+
+export default function CourseDetails() {
+  const { course, notFound, failed } = useLoaderData();
+  const { state } = useLocation();
+  const revalidator = useRevalidator();
+  const loading = revalidator.state !== "idle";
+  const catalogSearch = typeof state?.catalogSearch === "string" ? state.catalogSearch : "";
+
+  return (
+    <main className="course-details" aria-busy={loading}>
+      {/* Placeholder for shared catalog navigation. */}
+      <Link to={{ pathname: "/courses", search: catalogSearch }}>Back to courses</Link>
+      {/* Placeholder for shared loading, error, and not-found feedback. */}
+      {loading && <p role="status">Loading course details…</p>}
+      {notFound && (
+        <>
+          <h1>Course not found</h1>
+          <p>This course is unavailable in the public catalog.</p>
+        </>
+      )}
+      {failed && (
+        <>
+          <h1>Course details</h1>
+          {!loading && (
+            <div>
+              <p role="alert">The course details couldn’t load.</p>
+              <button type="button" onClick={() => revalidator.revalidate()}>Try again</button>
+            </div>
+          )}
+        </>
+      )}
+      {course && <CourseOverview course={course} />}
+    </main>
+  );
+}

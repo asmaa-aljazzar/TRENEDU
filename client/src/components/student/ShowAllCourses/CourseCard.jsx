@@ -1,14 +1,23 @@
+import { Link, useLocation } from "react-router-dom";
+
 export default function CourseCard({ course }) {
+  const { search } = useLocation();
+
   return (
     <article className="course-card">
+      {/* Placeholder for the shared course card. */}
       <header>
         <span>{course.category?.name || "General"}</span>
         <strong>{course.is_free ? "Free" : `${course.price} ${course.currency}`}</strong>
       </header>
-      <h2>{course.title}</h2>
+      <h2>
+        <Link to={`/courses/${encodeURIComponent(course.slug)}`} state={{ catalogSearch: search }}>
+          {course.title}
+        </Link>
+      </h2>
       {course.instructor && <small>By {course.instructor.name}</small>}
       <p>{course.excerpt}</p>
-      <footer>{course.level?.replaceAll("_", " ")} · {course.language?.toUpperCase()}</footer>
+      <footer>{[course.level?.replaceAll("_", " "), course.language?.toUpperCase()].filter(Boolean).join(" · ")}</footer>
     </article>
   );
 }

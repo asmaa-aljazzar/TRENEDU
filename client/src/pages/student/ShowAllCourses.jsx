@@ -1,80 +1,79 @@
-import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import api from "../../api";
+import { Link, useLoaderData, useNavigation, useRevalidator, useSearchParams } from "react-router-dom";
 import CourseCard from "../../components/student/ShowAllCourses/CourseCard";
+import { courseFilters } from "./loadBrowseCourses";
 import "./ShowAllCourses.css";
 
+const filterLabels = { pricing: "Filter by price", level: "Filter by level", sort: "Sort by" };
+
 export default function ShowAllCourses() {
-  const [query] = useSearchParams();
-  const categoryId = query.get("category_id") || "";
-  return <CourseCatalog key={categoryId} categoryId={categoryId} />;
-}
+  const { filters, result, failed } = useLoaderData();
+  const [query, setQuery] = useSearchParams();
+  const navigation = useNavigation();
+  const revalidator = useRevalidator();
+  const loading = navigation.state !== "idle" || revalidator.state !== "idle";
 
-function CourseCatalog({ categoryId }) {
-  const [page, setPage] = useState(1);
-  const [pricing, setPricing] = useState("");
-  const [result, setResult] = useState(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    if (failed) return;
-    const controller = new AbortController();
-    const { signal } = controller;
-    api.get("/courses", {
-      params: { page, pricing: pricing || undefined, per_page: 9, category_id: categoryId || undefined },
-      signal,
-    }).then(({ data }) => {
-      if (!Array.isArray(data.data) || !data.meta) throw new Error("Invalid catalog");
-      if (!signal.aborted) setResult(data);
-    }).catch(() => {
-      if (!signal.aborted) setFailed(true);
-    });
-    return () => controller.abort();
-  }, [page, pricing, categoryId, failed]);
-
-  function changePage(number) {
-    setResult(null);
-    setPage(number);
+  function updateQuery(key, value) {
+    const next = new URLSearchParams(query);
+    if (key !== "page") next.delete("page");
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setQuery(next);
   }
 
+  const meta = result?.meta;
   return (
-    <main className="course-catalog">
+    <main className="course-catalog" aria-busy={loading}>
       <header>
         <div>
-          <strong>TRENEDU</strong>
           <h1>Browse courses</h1>
           {/* Placeholder for shared catalog navigation. */}
           <Link to="/categories">Browse categories</Link>
-          {categoryId && <> · <Link to="/courses">Clear category filter</Link></>}
+          {filters.category_id && (
+            <> · <button type="button" disabled={loading} onClick={() => updateQuery("category_id", "")}>
+              Clear category filter
+            </button></>
+          )}
         </div>
-        <select aria-label="Filter by price" value={pricing} disabled={!result}
-          onChange={(event) => {
-            setPricing(event.target.value);
-            changePage(1);
-          }}>
-          <option value="">All prices</option>
-          <option value="free">Free</option>
-          <option value="paid">Paid</option>
-        </select>
       </header>
-      {failed && (
-        <div role="alert">
-          <p>We couldn’t load the courses.</p>
-          <button onClick={() => setFailed(false)}>Try again</button>
+      {/* Placeholder for shared filter controls. */}
+      <div className="catalog-filters">
+        {Object.entries(courseFilters).map(([key, options]) => (
+          <div key={key}>
+            <label htmlFor={`catalog-${key}`}>{filterLabels[key]}</label>
+            <select id={`catalog-${key}`} value={filters[key]} disabled={loading}
+              onChange={event => updateQuery(key, event.target.value)}>
+              {Object.entries(options).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </div>
+        ))}
+      </div>
+      {/* Placeholder for shared loading, error, and empty states. */}
+      {loading && <p role="status">Loading courses…</p>}
+      {failed && !loading && (
+        <div>
+          <p role="alert">We couldn’t load the courses.</p>
+          <button type="button" onClick={() => revalidator.revalidate()}>Try again</button>
         </div>
       )}
-      {!failed && !result && <p role="status">Loading courses…</p>}
       {result && (
         <>
-          {!result.data.length && <p role="status">No courses found.</p>}
-          <div className="course-grid">
-            {result.data.map(course => <CourseCard key={course.id} course={course} />)}
-          </div>
-          {result.meta.last_page > 1 && (
+          <p role="status">
+            {meta.total === 0 ? "No courses found." : `${meta.total} course${meta.total === 1 ? "" : "s"} found`}
+          </p>
+          {meta.total > 0 && result.data.length === 0 && <p>No courses on this page.</p>}
+          {result.data.length > 0 && (
+            <div className="course-grid">
+              {result.data.map(course => <CourseCard key={course.id} course={course} />)}
+            </div>
+          )}
+          {/* Placeholder for shared pagination. */}
+          {(meta.last_page > 1 || meta.current_page > 1) && (
             <nav aria-label="Course pages">
-              <button disabled={page === 1} onClick={() => changePage(page - 1)}>Previous</button>
-              Page {page} of {result.meta.last_page}
-              <button disabled={page === result.meta.last_page} onClick={() => changePage(page + 1)}>Next</button>
+              <button type="button" disabled={loading || meta.current_page <= 1}
+                onClick={() => updateQuery("page", Math.min(meta.current_page - 1, meta.last_page))}>Previous</button>
+              <span>Page {meta.current_page} of {meta.last_page}</span>
+              <button type="button" disabled={loading || meta.current_page >= meta.last_page}
+                onClick={() => updateQuery("page", meta.current_page + 1)}>Next</button>
             </nav>
           )}
         </>

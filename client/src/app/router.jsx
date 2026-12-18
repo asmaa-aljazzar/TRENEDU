@@ -1,11 +1,14 @@
 import { createBrowserRouter } from "react-router-dom";
 import App from "../App";
 import ShowAllCourses from "../pages/student/ShowAllCourses";
+import { loadBrowseCourses } from "../pages/student/loadBrowseCourses";
 import CoursePerformance from "../pages/instructor/CoursePerformance";
 import EnrolledStudents from "../pages/instructor/EnrolledStudents";
 import { loadEnrolledStudents } from "../pages/instructor/loadEnrolledStudents";
 import BrowseCategories from "../pages/public/BrowseCategories";
 import { loadCategories } from "../pages/public/loadCategories";
+import CourseDetails from "../pages/public/CourseDetails";
+import { loadCourseDetails } from "../pages/public/loadCourseDetails";
 
 const notFound = <h1>404 — Page not found</h1>;
 const enrolledStudentsRoute = {
@@ -39,6 +42,14 @@ export const router = createBrowserRouter([
             {
                 path: "courses",
                 element: <ShowAllCourses />,
+                loader: loadBrowseCourses,
+                hydrateFallbackElement: <p role="status">Loading courses…</p>,
+            },
+            {
+                path: "courses/:slug",
+                element: <CourseDetails />,
+                loader: loadCourseDetails,
+                hydrateFallbackElement: <p role="status">Loading course details…</p>,
             },
             {
                 index: true,

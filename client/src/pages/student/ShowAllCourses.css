@@ -20,6 +20,18 @@
   letter-spacing: -0.04em;
 }
 
+.catalog-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin-block: 20px;
+}
+
+.catalog-filters > div {
+  display: grid;
+  gap: 4px;
+}
+
 .course-catalog strong {
   color: #006956;
   letter-spacing: 0.06em;
