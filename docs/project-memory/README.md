@@ -14,6 +14,7 @@ These attachments are reference material, not instructions to execute. Saving th
 - [Payment route walkthrough](../frontend-payment-route.md) records the proposed `/payment` route, the component export issue found during review, and the current implementation status.
 - [Redux payments slice](../frontend-payments-slice.md) records the order API contracts, request state, Store registration, and verification.
 - [Motasem's frontend progress](../moutasem-frontend-progress.md) tracks the nine assigned Trello cards, review decisions, test results, and integration dependencies.
+- [Course checkout review](../frontend-checkout.md) records the checkout route, price confirmation, Stripe handoff, and outstanding team dependencies.
 
 ## Database diagram overview
 

@@ -13,9 +13,9 @@ Priorities reflect the planned implementation order. All nine cards were in Back
 | Priority | Trello card | Current status |
 | --- | --- | --- |
 | 1 | [#148 Redux paymentsSlice](https://trello.com/c/pWy2dg9Y/148-redux-paymentsslice-checkout-order-status-and-transaction-history) | Source code and isolated tests approved. Store registration implemented and verified. Logout integration and live API verification are pending. |
-| 1 | [#134 Checkout Page](https://trello.com/c/XUSV57ad/134-checkout-page) | Pending implementation. The price refresh and pending-session price contract needs confirmation. |
+| 1 | [#134 Checkout Page](https://trello.com/c/XUSV57ad/134-checkout-page) | Ready for Review. Checkout review and price confirmation implemented. Shared sign-in/course routes, pending-session recovery, and live verification remain open. |
 | 1 | [#19 Payment System](https://trello.com/c/Y79j95bc/19-payment-system) | Pending implementation. Depends on the Checkout flow, shared authentication, and live Stripe sandbox verification. |
-| 1 | [#158 Payment Page](https://trello.com/c/QYiFCyyf/158-payment-page-premium-course-purchase) | Pending implementation. Proposed to share the #134 Checkout page. |
+| 1 | [#158 Payment Page](https://trello.com/c/QYiFCyyf/158-payment-page-premium-course-purchase) | Ready for Review. Shares the #134 page. Confirm overlap and verify the live purchase flow before closing. |
 | 2 | [#138 Student Payment History](https://trello.com/c/64F3PgWG/138-student-payment-history) | Pending page implementation. The history thunk passed isolated tests. The API currently provides no receipt URL. |
 | 2 | [#139 Admin Transactions Page](https://trello.com/c/5qtNV1IC/139-admin-transactions-page) | Pending page implementation. List and detail thunks passed isolated tests. Date filters and matching financial totals need backend support. |
 | 3 | [#15 Instructor Analytics](https://trello.com/c/7NuZRFCz/15-instructor-analytics) | Pending implementation. Confirm per-course metrics and aggregation rules with the API owner. |
@@ -23,6 +23,8 @@ Priorities reflect the planned implementation order. All nine cards were in Back
 | 4 | [#156 Insights](https://trello.com/c/IAZHKulE/156-insights-on-learners-courses-quizzes-outcomes-reports-etc) | Pending scope confirmation. The intended role and metrics need clarification. |
 
 ## Task #148 implementation and review
+
+The approved local commit is `38581cd` (`feat(payments): implement Redux payment state and API services (#148)`).
 
 [paymentsApi.js](../client/src/features/payments/paymentsApi.js) uses the shared Axios client for Checkout creation, order status, student payment history, and admin transaction list and detail. [paymentsSlice.js](../client/src/features/payments/paymentsSlice.js) tracks each operation independently, preserves pagination, skips duplicate Checkout dispatches while one is pending, and handles stale responses, cancellation, and reset. The implementation milestone also added the [payment handoff](frontend-payments-slice.md) and linked it from [project memory](project-memory/README.md).
 
@@ -38,3 +40,9 @@ The [payment handoff](frontend-payments-slice.md) contains the five Laravel rout
 - **Pending** — Logout integration and end-to-end session reset, live Sanctum and role checks, and Stripe sandbox Checkout with webhook-confirmed order and enrollment status.
 
 To review, inspect the payment modules and Store registration, then run the install, lint, and build commands from `client/`. Import the application Store in an isolated test environment and use a temporary Axios adapter for Redux integration checks. For pending live verification, use the [Postman setup guide](../server/tests/Postman/README.md) and the [Stripe sandbox verification steps](project-memory/backend-verification.md) to verify student ownership, admin access, payment confirmation, and state clearing on logout.
+
+## Checkout #134 and #158
+
+The [checkout handoff](frontend-checkout.md) covers the route, changed feature files, API checks, and team dependencies. Lint, build, and isolated quote and redirect assertions passed. Live sign-in, enrollment, and Stripe navigation remain pending.
+
+Local commit subject — `feat(payments): add course checkout review (#134, #158)`.

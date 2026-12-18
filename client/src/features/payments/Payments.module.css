@@ -1,0 +1,90 @@
+.page {
+  --payment-paper: #faf6ed;
+  --payment-ink: #291821;
+  --payment-muted: #635854;
+  --payment-wine: #862641;
+  --payment-line: #dcd1bf;
+  box-sizing: border-box;
+  min-height: 100dvh;
+  padding: clamp(1rem, 4vw, 3rem);
+  background: #f3ede0;
+  color: var(--payment-ink);
+  font: 1rem/1.5 Manrope, system-ui, sans-serif;
+}
+
+.content {
+  max-width: 72rem;
+  margin-inline: auto;
+}
+
+.page h1 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.9rem, 5vw, 3.5rem);
+  line-height: 1.1;
+}
+
+.page h2 { margin-top: 0; font-size: 1.2rem; }
+.muted { color: var(--payment-muted); }
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 1.25rem;
+  margin-block: 1.75rem;
+}
+
+.panel {
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--payment-line);
+  background: var(--payment-paper);
+  overflow-wrap: anywhere;
+}
+
+.actions, .total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.total {
+  justify-content: space-between;
+  border-top: 1px solid var(--payment-line);
+  padding-top: 1rem;
+}
+
+.total strong { font-size: 1.55rem; }
+.actions { margin-top: 1rem; }
+
+.button, .secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--payment-wine);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button { background: var(--payment-wine); color: white; }
+.secondary { background: transparent; color: var(--payment-wine); }
+.button:disabled, .secondary:disabled { opacity: 0.65; cursor: default; }
+.page :focus-visible { outline: 2px solid var(--payment-wine); outline-offset: 3px; }
+
+.notice {
+  padding: 0.75rem 1rem;
+  border-inline-start: 0.25rem solid var(--payment-wine);
+  background: #f9eaf0;
+}
+
+.identity dt { font-weight: 600; }
+.identity dd { margin: 0 0 1rem; }
+
+@media (max-width: 44rem) {
+  .columns { grid-template-columns: minmax(0, 1fr); }
+}
