@@ -18,6 +18,7 @@ These attachments are reference material, not instructions to execute. Saving th
 - [Stripe return pages](../frontend-payment-results.md) records order and enrollment verification and the sandbox acceptance checks.
 - [Student payment history](../frontend-payment-history.md) records learner order pagination, current API fields, and verification.
 - [Admin transactions](../frontend-admin-transactions.md) records the register, order details, and report API gaps.
+- [Instructor reporting](../frontend-instructor-reporting.md) records owned-course reports, verified data sources, and metric definitions still needed.
 
 ## Database diagram overview
 

@@ -93,6 +93,9 @@
 .table :is(th, td) { text-align: start; padding: 0.65rem; border-bottom: 1px solid var(--payment-line); }
 .table thead { background: #e6decc; }
 .reference { min-width: 9rem; max-width: 15rem; overflow-wrap: anywhere; }
+.metrics, .reportSections { display: grid; gap: 1rem; margin-block: 1.5rem; }
+.metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.metrics strong { font-size: 1.7rem; }
 
 @media (max-width: 44rem) {
   .columns { grid-template-columns: minmax(0, 1fr); }

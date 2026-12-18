@@ -18,8 +18,8 @@ Priorities reflect the planned implementation order. All nine cards were in Back
 | 1 | [#158 Payment Page](https://trello.com/c/QYiFCyyf/158-payment-page-premium-course-purchase) | Ready for Review. Shares the #134 page. Confirm overlap and verify the live purchase flow before closing. |
 | 2 | [#138 Student Payment History](https://trello.com/c/64F3PgWG/138-student-payment-history) | Ready for Review. History, status filters and pagination implemented. Live ownership verification is pending. The API supplies no receipt URL. |
 | 2 | [#139 Admin Transactions Page](https://trello.com/c/5qtNV1IC/139-admin-transactions-page) | Blocked for full acceptance. Register, detail, status filtering and pagination implemented. Date filters and matching financial totals need backend support. Live role verification is pending. |
-| 3 | [#15 Instructor Analytics](https://trello.com/c/7NuZRFCz/15-instructor-analytics) | Pending implementation. Confirm per-course metrics and aggregation rules with the API owner. |
-| 3 | [#163 Instructor Dashboard](https://trello.com/c/IXd3Jhkf/163-instructor-dashboard-student-performance-course-ratings) | Pending implementation. Proposed to share the reporting UI with #15 and use the team's instructor layout. |
+| 3 | [#15 Instructor Analytics](https://trello.com/c/7NuZRFCz/15-instructor-analytics) | Blocked for full acceptance. Owned-course switching and source reports implemented. Aggregate metric definitions and live verification are pending. |
+| 3 | [#163 Instructor Dashboard](https://trello.com/c/IXd3Jhkf/163-instructor-dashboard-student-performance-course-ratings) | Ready for Review. Shares the teaching overview and course reports with #15. Confirm overlap and the team’s layout integration. |
 | 4 | [#156 Insights](https://trello.com/c/IAZHKulE/156-insights-on-learners-courses-quizzes-outcomes-reports-etc) | Pending scope confirmation. The intended role and metrics need clarification. |
 
 ## Task #148 implementation and review
@@ -64,3 +64,9 @@ Local commit subject — `feat(payments): add student payment history (#138)`.
 The [admin transaction handoff](frontend-admin-transactions.md) records the role-gated list and detail routes, list-filter preservation and API limitations. Lint, build and isolated filter round-trip assertions passed.
 
 Local commit subject — `feat(payments): add admin transaction register (#139)`.
+
+## Instructor reporting #15 and #163
+
+The [reporting handoff](frontend-instructor-reporting.md) describes the route, API data, course ownership, verification, and pending metric definitions. Lint, build and the isolated ownership and course pagination checks passed.
+
+Local commit subject — `feat(reporting): add instructor course reports (#15, #163)`.
