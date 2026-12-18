@@ -46,6 +46,7 @@ function VerifyOrder({ orderId, cancelled }) {
           <Link className={styles.button} to={`/courses/${encodeURIComponent(enrollment.course.slug)}`}>Open course</Link>
         )}
         {!confirmed && <button className={styles.secondary} onClick={resource.retry}>Check status</button>}
+        <Link className={styles.secondary} to="/student/payment-history">Payment history</Link>
       </div>
     </>
   );

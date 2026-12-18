@@ -85,6 +85,13 @@
 .identity dt { font-weight: 600; }
 .identity dd { margin: 0 0 1rem; }
 .result { max-width: 36rem; margin: clamp(0rem, 8vh, 5rem) auto; }
+.listPanel { margin-top: 1.5rem; }
+.filter { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; }
+.filter select { min-height: 2.75rem; border: 1px solid var(--payment-line); padding: 0.4rem 0.65rem; font: inherit; }
+.tableScroll { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; text-align: start; }
+.table :is(th, td) { text-align: start; padding: 0.65rem; border-bottom: 1px solid var(--payment-line); }
+.table thead { background: #e6decc; }
 
 @media (max-width: 44rem) {
   .columns { grid-template-columns: minmax(0, 1fr); }

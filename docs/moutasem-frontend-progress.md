@@ -16,7 +16,7 @@ Priorities reflect the planned implementation order. All nine cards were in Back
 | 1 | [#134 Checkout Page](https://trello.com/c/XUSV57ad/134-checkout-page) | Ready for Review. Checkout review and price confirmation implemented. Shared sign-in/course routes, pending-session recovery, and live verification remain open. |
 | 1 | [#19 Payment System](https://trello.com/c/Y79j95bc/19-payment-system) | Ready for Review. Return pages verify Laravel order and enrollment state. Sandbox outcomes and shared navigation remain pending. |
 | 1 | [#158 Payment Page](https://trello.com/c/QYiFCyyf/158-payment-page-premium-course-purchase) | Ready for Review. Shares the #134 page. Confirm overlap and verify the live purchase flow before closing. |
-| 2 | [#138 Student Payment History](https://trello.com/c/64F3PgWG/138-student-payment-history) | Pending page implementation. The history thunk passed isolated tests. The API currently provides no receipt URL. |
+| 2 | [#138 Student Payment History](https://trello.com/c/64F3PgWG/138-student-payment-history) | Ready for Review. History, status filters and pagination implemented. Live ownership verification is pending. The API supplies no receipt URL. |
 | 2 | [#139 Admin Transactions Page](https://trello.com/c/5qtNV1IC/139-admin-transactions-page) | Pending page implementation. List and detail thunks passed isolated tests. Date filters and matching financial totals need backend support. |
 | 3 | [#15 Instructor Analytics](https://trello.com/c/7NuZRFCz/15-instructor-analytics) | Pending implementation. Confirm per-course metrics and aggregation rules with the API owner. |
 | 3 | [#163 Instructor Dashboard](https://trello.com/c/IXd3Jhkf/163-instructor-dashboard-student-performance-course-ratings) | Pending implementation. Proposed to share the reporting UI with #15 and use the team's instructor layout. |
@@ -52,3 +52,9 @@ Local commit subject — `feat(payments): add course checkout review (#134, #158
 The [payment results handoff](frontend-payment-results.md) records the success and cancel routes, the Laravel confirmation checks, and the sandbox acceptance tests. Lint, build and isolated outcome assertions passed.
 
 Local commit subject — `feat(payments): verify Stripe return outcomes (#19)`.
+
+## Student payment history #138
+
+The [history handoff](frontend-payment-history.md) records the new page, verified pagination behavior and learner test steps. Lint, build and isolated filter and pagination assertions passed.
+
+Local commit subject — `feat(payments): add student payment history (#138)`.
