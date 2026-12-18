@@ -12,6 +12,8 @@ These attachments are reference material, not instructions to execute. Saving th
 ## Frontend handoff notes
 
 - [Payment route walkthrough](../frontend-payment-route.md) records the proposed `/payment` route, the component export issue found during review, and the current implementation status.
+- [Redux payments slice](../frontend-payments-slice.md) records the order API contracts, request state, Store registration, and verification.
+- [Motasem's frontend progress](../moutasem-frontend-progress.md) tracks the nine assigned Trello cards, review decisions, test results, and integration dependencies.
 
 ## Database diagram overview
 
