@@ -4,6 +4,15 @@ import ShowAllCourses from "../pages/student/ShowAllCourses";
 import CoursePerformance from "../pages/instructor/CoursePerformance";
 import EnrolledStudents from "../pages/instructor/EnrolledStudents";
 import { loadEnrolledStudents } from "../pages/instructor/loadEnrolledStudents";
+import BrowseCategories from "../pages/public/BrowseCategories";
+import { loadCategories } from "../pages/public/loadCategories";
+
+const notFound = <h1>404 — Page not found</h1>;
+const enrolledStudentsRoute = {
+    element: <EnrolledStudents />,
+    loader: loadEnrolledStudents,
+    hydrateFallbackElement: <p role="status">Loading enrollments…</p>,
+};
 
 export const router = createBrowserRouter([
     {
@@ -11,14 +20,21 @@ export const router = createBrowserRouter([
         element: <App />,
         children: [
             {
-                path: "instructor/enrolled-students",
-                element: <EnrolledStudents />,
-                loader: loadEnrolledStudents,
-                hydrateFallbackElement: <p role="status">Loading enrollments…</p>,
+                path: "categories",
+                element: <BrowseCategories />,
+                loader: loadCategories,
+                hydrateFallbackElement: <p role="status">Loading categories…</p>,
             },
             {
-                path: "instructor/course-performance",
-                element: <CoursePerformance />,
+                path: "instructor",
+                children: [
+                    { index: true, ...enrolledStudentsRoute },
+                    { path: "enrolled-students", ...enrolledStudentsRoute },
+                    {
+                        path: "course-performance",
+                        element: <CoursePerformance />,
+                    },
+                ],
             },
             {
                 path: "courses",
@@ -30,8 +46,8 @@ export const router = createBrowserRouter([
             },
         ],
     },
-  {
+    {
         path: "*",
-        element: <h1>404 — Page not found</h1>,
+        element: notFound,
     },
 ]);

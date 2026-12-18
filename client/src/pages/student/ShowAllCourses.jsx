@@ -1,9 +1,16 @@
 import { useEffect, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import api from "../../api";
 import CourseCard from "../../components/student/ShowAllCourses/CourseCard";
 import "./ShowAllCourses.css";
 
 export default function ShowAllCourses() {
+  const [query] = useSearchParams();
+  const categoryId = query.get("category_id") || "";
+  return <CourseCatalog key={categoryId} categoryId={categoryId} />;
+}
+
+function CourseCatalog({ categoryId }) {
   const [page, setPage] = useState(1);
   const [pricing, setPricing] = useState("");
   const [result, setResult] = useState(null);
@@ -14,7 +21,7 @@ export default function ShowAllCourses() {
     const controller = new AbortController();
     const { signal } = controller;
     api.get("/courses", {
-      params: { page, pricing: pricing || undefined, per_page: 9 },
+      params: { page, pricing: pricing || undefined, per_page: 9, category_id: categoryId || undefined },
       signal,
     }).then(({ data }) => {
       if (!Array.isArray(data.data) || !data.meta) throw new Error("Invalid catalog");
@@ -23,7 +30,7 @@ export default function ShowAllCourses() {
       if (!signal.aborted) setFailed(true);
     });
     return () => controller.abort();
-  }, [page, pricing, failed]);
+  }, [page, pricing, categoryId, failed]);
 
   function changePage(number) {
     setResult(null);
@@ -36,6 +43,9 @@ export default function ShowAllCourses() {
         <div>
           <strong>TRENEDU</strong>
           <h1>Browse courses</h1>
+          {/* Placeholder for shared catalog navigation. */}
+          <Link to="/categories">Browse categories</Link>
+          {categoryId && <> · <Link to="/courses">Clear category filter</Link></>}
         </div>
         <select aria-label="Filter by price" value={pricing} disabled={!result}
           onChange={(event) => {
