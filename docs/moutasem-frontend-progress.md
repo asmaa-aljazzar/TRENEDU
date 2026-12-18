@@ -20,7 +20,7 @@ Priorities reflect the planned implementation order. All nine cards were in Back
 | 2 | [#139 Admin Transactions Page](https://trello.com/c/5qtNV1IC/139-admin-transactions-page) | Blocked for full acceptance. Register, detail, status filtering and pagination implemented. Date filters and matching financial totals need backend support. Live role verification is pending. |
 | 3 | [#15 Instructor Analytics](https://trello.com/c/7NuZRFCz/15-instructor-analytics) | Blocked for full acceptance. Owned-course switching and source reports implemented. Aggregate metric definitions and live verification are pending. |
 | 3 | [#163 Instructor Dashboard](https://trello.com/c/IXd3Jhkf/163-instructor-dashboard-student-performance-course-ratings) | Ready for Review. Shares the teaching overview and course reports with #15. Confirm overlap and the team’s layout integration. |
-| 4 | [#156 Insights](https://trello.com/c/IAZHKulE/156-insights-on-learners-courses-quizzes-outcomes-reports-etc) | Pending scope confirmation. The intended role and metrics need clarification. |
+| 4 | [#156 Insights](https://trello.com/c/IAZHKulE/156-insights-on-learners-courses-quizzes-outcomes-reports-etc) | Blocked. The intended role, metrics, route, and acceptance criteria need confirmation. |
 
 ## Task #148 implementation and review
 
@@ -45,28 +45,38 @@ To review, inspect the payment modules and Store registration, then run the inst
 
 The [checkout handoff](frontend-checkout.md) covers the route, changed feature files, API checks, and team dependencies. Lint, build, and isolated quote and redirect assertions passed. Live sign-in, enrollment, and Stripe navigation remain pending.
 
-Local commit subject — `feat(payments): add course checkout review (#134, #158)`.
+Local commit — `f4f3b0d` (`feat(payments): add course checkout review (#134, #158)`).
 
 ## Payment results #19
 
 The [payment results handoff](frontend-payment-results.md) records the success and cancel routes, the Laravel confirmation checks, and the sandbox acceptance tests. Lint, build and isolated outcome assertions passed.
 
-Local commit subject — `feat(payments): verify Stripe return outcomes (#19)`.
+Local commit — `c44a430` (`feat(payments): verify Stripe return outcomes (#19)`).
 
 ## Student payment history #138
 
 The [history handoff](frontend-payment-history.md) records the new page, verified pagination behavior and learner test steps. Lint, build and isolated filter and pagination assertions passed.
 
-Local commit subject — `feat(payments): add student payment history (#138)`.
+Local commit — `287148d` (`feat(payments): add student payment history (#138)`).
 
 ## Admin transactions #139
 
 The [admin transaction handoff](frontend-admin-transactions.md) records the role-gated list and detail routes, list-filter preservation and API limitations. Lint, build and isolated filter round-trip assertions passed.
 
-Local commit subject — `feat(payments): add admin transaction register (#139)`.
+Local commit — `492ab58` (`feat(payments): add admin transaction register (#139)`).
 
 ## Instructor reporting #15 and #163
 
 The [reporting handoff](frontend-instructor-reporting.md) describes the route, API data, course ownership, verification, and pending metric definitions. Lint, build and the isolated ownership and course pagination checks passed.
 
-Local commit subject — `feat(reporting): add instructor course reports (#15, #163)`.
+Local commit — `2a424d5` (`feat(reporting): add instructor course reports (#15, #163)`).
+
+## Insights #156
+
+The [Insights scope note](frontend-insights-scope.md) records the available role-specific API contracts and the decisions needed before starting implementation.
+
+Local commit subject — `docs(reporting): record Insights scope blocker (#156)`.
+
+## Cross-task browser verification
+
+An isolated checkout of the frontend used a temporary test-only Axios adapter. **18 of 18 browser checks passed** at 390px and 1000px. They covered checkout column layout, guest, free and enrolled states, price reconfirmation and a mismatched order, confirmed and pending return states, history data, empty and error states, admin role denial and status-preserving pagination, detail links, foreign instructor course rejection, and opening the actual learner progress and assessment panels. These checks did not contact Laravel or Stripe. No fixture code was added to the repository.
