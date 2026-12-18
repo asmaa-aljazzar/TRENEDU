@@ -8,11 +8,14 @@ export default function CourseDetails() {
   const revalidator = useRevalidator();
   const loading = revalidator.state !== "idle";
   const catalogSearch = typeof state?.catalogSearch === "string" ? state.catalogSearch : "";
+  const fromSearch = ["/courses/search", "/courses/search/"].includes(state?.catalogPath);
 
   return (
     <main className="course-details" aria-busy={loading}>
       {/* Placeholder for shared catalog navigation. */}
-      <Link to={{ pathname: "/courses", search: catalogSearch }}>Back to courses</Link>
+      <Link to={{ pathname: fromSearch ? "/courses/search" : "/courses", search: catalogSearch }}>
+        {fromSearch ? "Back to search results" : "Back to courses"}
+      </Link>
       {/* Placeholder for shared loading, error, and not-found feedback. */}
       {loading && <p role="status">Loading course details…</p>}
       {notFound && (

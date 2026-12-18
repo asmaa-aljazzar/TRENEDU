@@ -9,6 +9,8 @@ import BrowseCategories from "../pages/public/BrowseCategories";
 import { loadCategories } from "../pages/public/loadCategories";
 import CourseDetails from "../pages/public/CourseDetails";
 import { loadCourseDetails } from "../pages/public/loadCourseDetails";
+import CourseSearchResults from "../pages/public/CourseSearchResults";
+import { loadCourseSearch } from "../pages/public/loadCourseSearch";
 
 const notFound = <h1>404 — Page not found</h1>;
 const enrolledStudentsRoute = {
@@ -44,6 +46,12 @@ export const router = createBrowserRouter([
                 element: <ShowAllCourses />,
                 loader: loadBrowseCourses,
                 hydrateFallbackElement: <p role="status">Loading courses…</p>,
+            },
+            {
+                path: "courses/search",
+                element: <CourseSearchResults />,
+                loader: loadCourseSearch,
+                hydrateFallbackElement: <p role="status">Searching courses…</p>,
             },
             {
                 path: "courses/:slug",

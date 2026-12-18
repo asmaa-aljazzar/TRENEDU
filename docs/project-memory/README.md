@@ -11,6 +11,8 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Frontend handoff notes
 
+- [Public Course Search Results](../frontend-public-course-search.md) records guest search, result navigation, and seeded test cases.
+
 - [Public Course Details](../frontend-public-course-details.md) records catalog navigation, slug-based details, and seeded test cases.
 
 - [Public Browse Courses completion](../frontend-public-browse-courses.md) records the finished catalog controls and seeded test cases.

@@ -1,5 +1,6 @@
 import { Link, useLoaderData, useNavigation, useRevalidator, useSearchParams } from "react-router-dom";
 import CourseCard from "../../components/student/ShowAllCourses/CourseCard";
+import CourseSearchForm from "../../components/public/CourseSearchResults/CourseSearchForm";
 import { courseFilters } from "./loadBrowseCourses";
 import "./ShowAllCourses.css";
 
@@ -35,6 +36,7 @@ export default function ShowAllCourses() {
           )}
         </div>
       </header>
+      <CourseSearchForm />
       {/* Placeholder for shared filter controls. */}
       <div className="catalog-filters">
         {Object.entries(courseFilters).map(([key, options]) => (
