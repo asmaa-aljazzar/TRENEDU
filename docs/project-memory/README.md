@@ -11,6 +11,8 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Frontend handoff notes
 
+- [Omar merge from main](../frontend-omar-main-merge.md) records the conflict resolutions and shared confirmation and toast checks.
+
 - [Omar instructor save verification](../frontend-omar-save-verification.md) records live Laravel save checks, assessment deletion, and the AI request timeout change.
 
 - [Omar frontend delivery review](../frontend-omar-delivery-review.md) records the current checks, open browser flows, and integration handoffs.

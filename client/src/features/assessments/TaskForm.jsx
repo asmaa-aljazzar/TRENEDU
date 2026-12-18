@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { api } from '../../services/api'
 import { useMutation } from '../../hooks/useApi'
 import { MutationState } from '../../components/shared/ui'
+import { useConfirmation } from '../../components/shared/confirmation/confirmationContext'
 
 const option = () => ({ id: crypto.randomUUID(), text: '' })
 
@@ -17,7 +18,7 @@ export function TaskForm({ path, task, readOnly, onSaved, onDeleted }) {
   const [formVersion, setFormVersion] = useState(0)
   const mutation = useMutation()
   const deletion = useMutation()
-  const [confirmDelete, setConfirmDelete] = useState(false)
+  const confirm = useConfirmation()
   const prefix = task ? 'edit-' + task.id : 'new-task'
   function updateQuestion(id, change) {
     setQuestions(current => current.map(question => question.id === id ? { ...question, ...change } : question))
@@ -33,7 +34,7 @@ export function TaskForm({ path, task, readOnly, onSaved, onDeleted }) {
       }) : null }
     const saved = await mutation.run(async () => (await (task
       ? api.patch(path + '/' + task.id, payload)
-      : api.post(path, payload))).data.data)
+      : api.post(path, payload))).data.data, 'Assessment saved.')
     if (saved && !task) {
       setType('quiz')
       setQuestions([newQuestion()])
@@ -42,13 +43,19 @@ export function TaskForm({ path, task, readOnly, onSaved, onDeleted }) {
     }
   }
   async function deleteAssessment() {
-    const response = await deletion.run(() => api.delete(path + '/' + task.id))
+    const accepted = await confirm({
+      title: 'Delete this assessment?',
+      message: task.title,
+      confirmLabel: 'Delete assessment',
+    })
+    if (!accepted) return
+    const response = await deletion.run(() => api.delete(path + '/' + task.id), 'Assessment deleted.')
     if (response) onDeleted()
   }
   return <form className="panel" onSubmit={save}>
     <h2>{task ? 'Assessment details' : 'Create a quiz or assignment'}</h2>
     {task?.is_ai_generated && <p className="badge draft">AI-generated · Review questions and answer keys</p>}
-    <fieldset key={formVersion} disabled={readOnly || mutation.pending || confirmDelete}>
+    <fieldset key={formVersion} disabled={readOnly || mutation.pending || deletion.pending}>
       <div className="form-grid">
         <label>Title<input name="title" defaultValue={task?.title} required maxLength={255} /></label>
         <label>Type<select value={type} onChange={event => setType(event.target.value)}>
@@ -66,17 +73,12 @@ export function TaskForm({ path, task, readOnly, onSaved, onDeleted }) {
       </>}
       {!readOnly && <div className="actions"><button>{task ? 'Save reviewed assessment' : 'Save assessment'}</button></div>}
     </fieldset>
-    <MutationState mutation={mutation} success="Assessment saved." />
-    {task && !readOnly && (confirmDelete ? <>
-      <p>Delete this assessment?</p>
-      <div className="actions">
-        <button type="button" className="secondary" disabled={deletion.pending}
-          onClick={() => setConfirmDelete(false)}>Cancel</button>
-        <button type="button" disabled={deletion.pending} onClick={deleteAssessment}>Confirm deletion</button>
-      </div>
+    <MutationState mutation={mutation} />
+    {task && !readOnly && <>
+      <button type="button" className="secondary" disabled={mutation.pending || deletion.pending}
+        onClick={deleteAssessment}>Delete assessment</button>
       <MutationState mutation={deletion} />
-    </> : <button type="button" className="secondary" disabled={mutation.pending}
-      onClick={() => setConfirmDelete(true)}>Delete assessment</button>)}
+    </>}
   </form>
 }
 

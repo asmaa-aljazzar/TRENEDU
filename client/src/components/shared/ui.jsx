@@ -21,10 +21,10 @@ export function RequestState({ resource, children }) {
   return resource.loading ? <p role="status">Loading…</p> : children
 }
 
-export function MutationState({ mutation, success }) {
+export function MutationState({ mutation }) {
   if (mutation.error) return <p role="alert" className="error">{errorText(mutation.error)}</p>
   if (mutation.pending) return <p role="status">Working…</p>
-  return mutation.success && success ? <p role="status" className="badge">{success}</p> : null
+  return null
 }
 
 export function Pagination({ page, pageCount, setPage }) {

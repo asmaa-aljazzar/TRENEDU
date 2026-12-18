@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
+import { nanoid } from '@reduxjs/toolkit'
+import { useDispatch } from 'react-redux'
+import { showToast } from '../features/ui/uiSlice'
 import { allPages, api } from '../services/api'
 
 export function useResource(path, collection = false) {
@@ -26,12 +29,14 @@ export function useResource(path, collection = false) {
 }
 
 export function useMutation() {
+  const dispatch = useDispatch()
   const [status, setStatus] = useState({})
-  async function run(action) {
+  async function run(action, successMessage) {
     setStatus({ pending: true })
     try {
       const value = await action()
-      setStatus({ success: true })
+      setStatus({})
+      if (successMessage) dispatch(showToast({ id: nanoid(), message: successMessage }))
       return value
     } catch (error) {
       setStatus({ error })

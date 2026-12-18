@@ -39,7 +39,7 @@ function GradeForm({ initial, path, task }) {
   async function save(event) {
     event.preventDefault()
     const updated = await mutation.run(async () =>
-      (await api.patch(path, { grade: Number(grade) })).data.data)
+      (await api.patch(path, { grade: Number(grade) })).data.data, 'Final grade saved.')
     if (updated) setSubmission(updated)
   }
   return <div className="columns">
@@ -72,7 +72,7 @@ function GradeForm({ initial, path, task }) {
         : <><label>Final grade (%)<input type="number" min="0" max="100" required value={grade}
           onChange={event => setGrade(event.target.value)} /></label>
           <button disabled={busy}>Publish final grade</button></>}
-      <MutationState mutation={mutation} success="Final grade saved." />
+      <MutationState mutation={mutation} />
     </form>
   </div>
 }
