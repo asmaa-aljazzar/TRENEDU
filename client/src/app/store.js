@@ -1,6 +1,8 @@
 import { configureStore } from "@reduxjs/toolkit";
+import uiReducer from "../features/ui/uiSlice.js"
 
 export const store = configureStore({
-  // Keep the store ready until features introduce their own reducers.
-  reducer: (state = {}) => state,
+  reducer: {
+    ui: uiReducer,
+  },
 });
