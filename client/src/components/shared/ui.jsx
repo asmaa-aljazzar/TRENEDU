@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { errorText } from './api'
+import { errorText } from '../../services/api'
 
 export function Brand() {
   return <Link className="brand" to="/"><span aria-hidden="true">⛶</span> TRENEDU.</Link>

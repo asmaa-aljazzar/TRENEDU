@@ -1,9 +1,18 @@
 import { createBrowserRouter } from "react-router-dom";
-import App from "../App";
-import { GradeSubmission, SubmissionQueue } from "../Feedback";
-import { InstructorProfile, Login, Studio } from "../InstructorPages";
-import { CatalogEntry, CourseEntry, Directory, Home, PublicLayout, PublicProfile } from "../PublicPages";
-import { Assessment, QuizStudio } from "../QuizStudio";
+import App from "./App";
+import { PublicLayout } from "../layouts/PublicLayout";
+import { Studio } from "../layouts/Studio";
+import { Home } from "../pages/public/Home";
+import { Directory } from "../pages/public/Directory";
+import { PublicProfile } from "../pages/public/PublicProfile";
+import { CatalogEntry } from "../pages/public/CatalogEntry";
+import { CourseEntry } from "../pages/public/CourseEntry";
+import { Login } from "../pages/public/Login";
+import { InstructorProfile } from "../pages/instructor/InstructorProfile";
+import { QuizStudio } from "../pages/instructor/QuizStudio";
+import { Assessment } from "../pages/instructor/Assessment";
+import { SubmissionQueue } from "../pages/instructor/SubmissionQueue";
+import { GradeSubmission } from "../pages/instructor/GradeSubmission";
 
 export const router = createBrowserRouter([
   {

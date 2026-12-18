@@ -1,11 +1,8 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { api, useMutation, useResource } from './api'
-import { Heading, MutationState, RequestState } from './ui'
+import { api } from '../../services/api'
+import { useMutation } from '../../hooks/useApi'
+import { MutationState } from '../../components/shared/ui'
 
-const coursePath = '/instructor/courses'
-const quizPath = '/instructor/quizzes'
-const canEdit = course => ['draft', 'rejected'].includes(course?.status)
 const option = () => ({ id: crypto.randomUUID(), text: '' })
 
 function newQuestion() {
@@ -14,109 +11,13 @@ function newQuestion() {
     options, correct_option_id: options[0].id }
 }
 
-export function QuizStudio() {
-  const [params, setParams] = useSearchParams()
-  const courseId = params.get('course')
-  const lessonId = params.get('lesson')
-  const courses = useResource(coursePath, true)
-  const lessons = useResource(courseId && coursePath + '/' + courseId + '/lessons', true)
-  const course = courses.data?.find(item => String(item.id) === courseId)
-  const lesson = lessons.data?.find(item => String(item.id) === lessonId)
-  const path = course && lesson && coursePath + '/' + courseId + '/lessons/' + lessonId + '/tasks'
-  return <>
-    <Heading label="Creator’s Studio / Instructor" title="Quiz studio">
-      Create questions manually or generate a draft from your lesson materials.
-    </Heading>
-    <RequestState resource={courses}>
-      <section className="panel form-grid">
-        <label>Course<select value={courseId || ''} onChange={event => setParams(event.target.value ? { course: event.target.value } : {})}>
-          <option value="">Select a course</option>
-          {courses.data?.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
-        </select></label>
-        <RequestState resource={lessons}><label>Lesson
-          <select disabled={!course} value={lessonId || ''} onChange={event =>
-            setParams(event.target.value ? { course: courseId, lesson: event.target.value } : { course: courseId })}>
-            <option value="">Select a lesson</option>
-            {lessons.data?.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
-          </select>
-        </label></RequestState>
-      </section>
-    </RequestState>
-    {path && <LessonTasks key={path} path={path} course={course} lessonId={lessonId} />}
-  </>
-}
-
-function LessonTasks({ path, course, lessonId }) {
-  const tasks = useResource(path, true)
-  const href = quizPath + '/' + course.id + '/' + lessonId
-  return <>
-    {canEdit(course) ? <>
-      <GenerateQuiz path={path} href={href} />
-      <TaskForm path={path} onSaved={tasks.reload} />
-    </> : <p role="status">Assessment editing is available on draft and rejected courses.</p>}
-    <section className="panel">
-      <h2>Lesson assessments</h2>
-      <RequestState resource={tasks}>
-        {tasks.data?.length ? <ul className="record-list">{tasks.data.map(task =>
-          <li key={task.id} className="spread"><div><strong>{task.title}</strong><p>{task.type}</p></div>
-            <div className="actions">
-              <Link className="button secondary" to={href + '/' + task.id}>{canEdit(course) ? 'Review or edit' : 'View'}</Link>
-              <Link to={'/instructor/submissions/' + course.id + '/' + lessonId + '/' + task.id}>Submissions</Link>
-            </div>
-          </li>)}</ul> : <p>No assessments for this lesson.</p>}
-      </RequestState>
-    </section>
-  </>
-}
-
-function GenerateQuiz({ path, href }) {
-  const mutation = useMutation()
-  const navigate = useNavigate()
-  async function generate(event) {
-    event.preventDefault()
-    const values = new FormData(event.currentTarget)
-    const payload = { title: values.get('title').trim(), question_count: Number(values.get('count')) }
-    const sourceText = values.get('source').trim()
-    if (sourceText) payload.source_text = sourceText
-    const draft = await mutation.run(async () => (await api.post(path + '/generate-quiz', payload)).data.data)
-    if (draft) navigate(href + '/' + draft.id)
-  }
-  return <form className="panel" onSubmit={generate}>
-    <h2>Generate questions with AI</h2>
-    <label>Quiz title<input name="title" required maxLength={255} /></label>
-    <div className="form-grid">
-      <label>Source material<textarea name="source" maxLength={12000} placeholder="Use the lesson material or paste your notes" /></label>
-      <label>Questions<select name="count" defaultValue="5">{Array.from({ length: 10 }, (_, i) =>
-        <option key={i} value={i + 1}>{i + 1} {i === 0 ? 'question' : 'questions'}</option>)}</select></label>
-    </div>
-    <MutationState mutation={mutation} />
-    <button disabled={mutation.pending}>Generate draft</button>
-  </form>
-}
-
-export function Assessment() {
-  const { course, lesson, task } = useParams()
-  const courseResource = useResource(coursePath + '/' + course)
-  const path = coursePath + '/' + course + '/lessons/' + lesson + '/tasks'
-  const resource = useResource(path + '/' + task)
-  return <>
-    <Link to={quizPath + '?course=' + course + '&lesson=' + lesson}>← Quiz studio</Link>
-    <RequestState resource={courseResource}><RequestState resource={resource}>
-      {resource.data && <>
-        <Heading label="Creator’s Studio / Instructor" title={resource.data.is_ai_generated ? 'Review generated quiz' : resource.data.title}>
-          Check the wording and correct answers before saving.
-        </Heading>
-        <TaskForm key={task} path={path} task={resource.data} readOnly={!canEdit(courseResource.data)} />
-      </>}
-    </RequestState></RequestState>
-  </>
-}
-
-function TaskForm({ path, task, readOnly, onSaved }) {
+export function TaskForm({ path, task, readOnly, onSaved, onDeleted }) {
   const [type, setType] = useState(task?.type || 'quiz')
   const [questions, setQuestions] = useState(() => task?.questions?.length ? task.questions : [newQuestion()])
   const [formVersion, setFormVersion] = useState(0)
   const mutation = useMutation()
+  const deletion = useMutation()
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const prefix = task ? 'edit-' + task.id : 'new-task'
   function updateQuestion(id, change) {
     setQuestions(current => current.map(question => question.id === id ? { ...question, ...change } : question))
@@ -140,10 +41,14 @@ function TaskForm({ path, task, readOnly, onSaved }) {
       onSaved(saved)
     }
   }
+  async function deleteAssessment() {
+    const response = await deletion.run(() => api.delete(path + '/' + task.id))
+    if (response) onDeleted()
+  }
   return <form className="panel" onSubmit={save}>
     <h2>{task ? 'Assessment details' : 'Create a quiz or assignment'}</h2>
     {task?.is_ai_generated && <p className="badge draft">AI-generated · Review questions and answer keys</p>}
-    <fieldset key={formVersion} disabled={readOnly || mutation.pending}>
+    <fieldset key={formVersion} disabled={readOnly || mutation.pending || confirmDelete}>
       <div className="form-grid">
         <label>Title<input name="title" defaultValue={task?.title} required maxLength={255} /></label>
         <label>Type<select value={type} onChange={event => setType(event.target.value)}>
@@ -162,6 +67,16 @@ function TaskForm({ path, task, readOnly, onSaved }) {
       {!readOnly && <div className="actions"><button>{task ? 'Save reviewed assessment' : 'Save assessment'}</button></div>}
     </fieldset>
     <MutationState mutation={mutation} success="Assessment saved." />
+    {task && !readOnly && (confirmDelete ? <>
+      <p>Delete this assessment?</p>
+      <div className="actions">
+        <button type="button" className="secondary" disabled={deletion.pending}
+          onClick={() => setConfirmDelete(false)}>Cancel</button>
+        <button type="button" disabled={deletion.pending} onClick={deleteAssessment}>Confirm deletion</button>
+      </div>
+      <MutationState mutation={deletion} />
+    </> : <button type="button" className="secondary" disabled={mutation.pending}
+      onClick={() => setConfirmDelete(true)}>Delete assessment</button>)}
   </form>
 }
 

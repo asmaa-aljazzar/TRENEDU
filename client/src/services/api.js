@@ -1,0 +1,36 @@
+import axios from 'axios'
+
+// Laravel can wait up to 45 seconds for the learning AI provider.
+export const learningAiRequestOptions = { timeout: 60000 }
+
+const baseURL = import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/$/, '') + '/api'
+
+const requestOptions = {
+  timeout: 15000,
+  withCredentials: true,
+  withXSRFToken: true,
+  headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+}
+
+export const api = axios.create({ ...requestOptions, baseURL })
+export const authApi = axios.create({
+  ...requestOptions,
+  baseURL: baseURL.replace(/\/api\/?$/, ''),
+})
+
+export default api
+
+export function errorText(error) {
+  const body = error.response?.data
+  return Object.values(body?.errors || {}).flat().join(' ') || body?.message || error.message
+}
+
+export async function allPages(path, signal) {
+  const rows = []
+  for (let page = 1; ; page += 1) {
+    const { data } = await api.get(path, { params: { page, per_page: 100 }, signal })
+    rows.push(...data.data)
+    if (page >= (data.meta?.last_page ?? 1)) return rows
+  }
+}

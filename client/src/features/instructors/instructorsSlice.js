@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
-import { allPages } from './api'
+import { allPages } from '../../services/api'
 
 export const loadDirectory = createAsyncThunk('instructors/load', async () => {
   const courses = await allPages('/courses')
