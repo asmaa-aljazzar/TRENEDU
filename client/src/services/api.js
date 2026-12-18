@@ -22,6 +22,7 @@ export const authApi = axios.create({
 export default api
 
 export function errorText(error) {
+  if (error.code === 'ERR_NETWORK') return 'Could not reach Laravel. Check the server connection and try again.'
   const body = error.response?.data
   return Object.values(body?.errors || {}).flat().join(' ') || body?.message || error.message
 }

@@ -1,12 +1,18 @@
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { authApi } from '../../services/api'
-import { useMutation } from '../../hooks/useApi'
-import { Heading, MutationState } from '../../components/shared/ui'
+import { useMutation, useResource } from '../../hooks/useApi'
+import { Heading, MutationState, RequestState } from '../../components/shared/ui'
 
 export function Login() {
   const mutation = useMutation()
+  const session = useResource('/user')
   const navigate = useNavigate()
   const location = useLocation()
+  const destination = location.state?.from || '/instructor/profile'
+  const signedOut = session.error?.response?.status === 401
+
+  if (session.data) return <Navigate to={destination} replace />
+
   async function signIn(event) {
     event.preventDefault()
     const values = new FormData(event.currentTarget)
@@ -15,16 +21,16 @@ export function Login() {
       await authApi.post('/login', Object.fromEntries(values))
       return true
     })
-    if (loggedIn) navigate(location.state?.from || '/instructor/profile', { replace: true })
+    if (loggedIn) navigate(destination, { replace: true })
   }
   return <div className="container narrow">
     <Heading label="TRENEDU" title="Log in" />
-    <form className="panel" onSubmit={signIn}>
+    {signedOut ? <form className="panel" onSubmit={signIn}>
       <label>Email<input name="email" type="email" autoComplete="username" required /></label>
       <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>
       <button disabled={mutation.pending}>Log in</button>
       <MutationState mutation={mutation} />
-    </form>
+    </form> : <RequestState resource={session} />}
     <Link to="/">← Back to home</Link>
   </div>
 }

@@ -11,6 +11,8 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Frontend handoff notes
 
+- [Login with an active session](../frontend-login-active-session.md) records the login redirect fix and browser verification.
+
 - [Omar merge from main](../frontend-omar-main-merge.md) records the conflict resolutions and shared confirmation and toast checks.
 
 - [Omar instructor save verification](../frontend-omar-save-verification.md) records live Laravel save checks, assessment deletion, and the AI request timeout change.
