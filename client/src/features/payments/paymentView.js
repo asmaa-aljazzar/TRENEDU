@@ -27,6 +27,18 @@ export async function getPaymentResource(path, signal, params) {
   return data;
 }
 
+export async function dispatchPayment(dispatch, action, signal) {
+  signal.throwIfAborted();
+  const request = dispatch(action);
+  const abort = () => request.abort();
+  signal.addEventListener("abort", abort, { once: true });
+  try {
+    return await request.unwrap();
+  } finally {
+    signal.removeEventListener("abort", abort);
+  }
+}
+
 export function usePaymentResource(load) {
   const [revision, setRevision] = useState(0);
   const [result, setResult] = useState(null);

@@ -84,6 +84,7 @@
 
 .identity dt { font-weight: 600; }
 .identity dd { margin: 0 0 1rem; }
+.result { max-width: 36rem; margin: clamp(0rem, 8vh, 5rem) auto; }
 
 @media (max-width: 44rem) {
   .columns { grid-template-columns: minmax(0, 1fr); }
