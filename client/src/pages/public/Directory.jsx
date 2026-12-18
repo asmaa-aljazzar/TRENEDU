@@ -6,7 +6,7 @@ import { InstructorCard } from '../../features/instructors/InstructorCard'
 export function Directory() {
   const [query, setQuery] = useState('')
   const directory = useDirectory()
-  const matches = directory.ids.map(id => directory.profiles[id]).filter(profile =>
+  const matches = directory.profiles.filter(profile =>
     profile.name.toLowerCase().includes(query.trim().toLowerCase()))
   return <div className="container">
     <Heading label="Instructors" title="Meet your instructors">Explore the creators behind our courses.</Heading>

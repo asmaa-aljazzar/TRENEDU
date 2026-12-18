@@ -10,7 +10,9 @@ export function CourseEntry() {
     <RequestState resource={course}>
       {course.data && <>
         <Heading label={course.data.category?.name} title={course.data.title}>{course.data.description}</Heading>
-        {course.data.instructor && <Link to={'/instructors/' + course.data.instructor.id}>{course.data.instructor.name}</Link>}
+        {course.data.instructor && (course.data.instructor.has_public_profile
+          ? <Link to={'/instructors/' + course.data.instructor.id}>{course.data.instructor.name}</Link>
+          : <p>{course.data.instructor.name}</p>)}
       </>}
     </RequestState>
   </div>

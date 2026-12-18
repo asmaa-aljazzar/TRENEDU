@@ -2,7 +2,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { api, learningAiRequestOptions } from '../../services/api'
 import { useMutation, useResource } from '../../hooks/useApi'
 import { Heading, MutationState, RequestState } from '../../components/shared/ui'
-import { canEdit, coursePath, quizPath } from '../../features/assessments/routes'
+import { assessmentUrl, canEdit, coursePath, tasksPath } from '../../features/assessments/routes'
+import { submissionsUrl } from '../../features/submissions/routes'
 import { TaskForm } from '../../features/assessments/TaskForm'
 
 export function QuizStudio() {
@@ -13,7 +14,7 @@ export function QuizStudio() {
   const lessons = useResource(courseId && coursePath + '/' + courseId + '/lessons', true)
   const course = courses.data?.find(item => String(item.id) === courseId)
   const lesson = lessons.data?.find(item => String(item.id) === lessonId)
-  const path = course && lesson && coursePath + '/' + courseId + '/lessons/' + lessonId + '/tasks'
+  const path = course && lesson && tasksPath(courseId, lessonId)
   return <>
     <Heading label="Creator’s Studio / Instructor" title="Quiz studio">
       Create questions manually or generate a draft from your lesson materials.
@@ -39,10 +40,10 @@ export function QuizStudio() {
 
 function LessonTasks({ path, course, lessonId }) {
   const tasks = useResource(path, true)
-  const href = quizPath + '/' + course.id + '/' + lessonId
+  const reviewUrl = task => assessmentUrl(course.id, lessonId, task)
   return <>
     {canEdit(course) ? <>
-      <GenerateQuiz path={path} href={href} />
+      <GenerateQuiz path={path} reviewUrl={reviewUrl} />
       <TaskForm path={path} onSaved={tasks.reload} />
     </> : <p role="status">Assessment editing is available on draft and rejected courses.</p>}
     <section className="panel">
@@ -51,8 +52,8 @@ function LessonTasks({ path, course, lessonId }) {
         {tasks.data?.length ? <ul className="record-list">{tasks.data.map(task =>
           <li key={task.id} className="spread"><div><strong>{task.title}</strong><p>{task.type}</p></div>
             <div className="actions">
-              <Link className="button secondary" to={href + '/' + task.id}>{canEdit(course) ? 'Review or edit' : 'View'}</Link>
-              <Link to={'/instructor/submissions/' + course.id + '/' + lessonId + '/' + task.id}>Submissions</Link>
+              <Link className="button secondary" to={reviewUrl(task.id)}>{canEdit(course) ? 'Review or edit' : 'View'}</Link>
+              <Link to={submissionsUrl(course.id, lessonId, task.id)}>Submissions</Link>
             </div>
           </li>)}</ul> : <p>No assessments for this lesson.</p>}
       </RequestState>
@@ -60,7 +61,7 @@ function LessonTasks({ path, course, lessonId }) {
   </>
 }
 
-function GenerateQuiz({ path, href }) {
+function GenerateQuiz({ path, reviewUrl }) {
   const mutation = useMutation()
   const navigate = useNavigate()
   async function generate(event) {
@@ -71,7 +72,7 @@ function GenerateQuiz({ path, href }) {
     if (sourceText) payload.source_text = sourceText
     const draft = await mutation.run(async () =>
       (await api.post(path + '/generate-quiz', payload, learningAiRequestOptions)).data.data)
-    if (draft) navigate(href + '/' + draft.id)
+    if (draft) navigate(reviewUrl(draft.id))
   }
   return <form className="panel" onSubmit={generate}>
     <h2>Generate questions with AI</h2>

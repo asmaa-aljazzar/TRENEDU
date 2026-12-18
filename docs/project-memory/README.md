@@ -11,6 +11,10 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Frontend handoff notes
 
+- [Instructor pending-submissions queue](../frontend-omar-pending-queue.md) records the full queue endpoint and browser grading check across two pages.
+
+- [Omar public catalog integration and route cleanup](../frontend-omar-catalog-integration.md) records the public endpoints, shared routes, and local checks.
+
 - [Login with an active session](../frontend-login-active-session.md) records the login redirect fix and browser verification.
 
 - [Omar merge from main](../frontend-omar-main-merge.md) records the conflict resolutions and shared confirmation and toast checks.

@@ -13,6 +13,33 @@ class CourseCatalogTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_public_profiles_include_approved_instructors_without_published_courses(): void
+    {
+        [$category, $instructor] = $this->fixtures();
+        $instructor->instructorProfile()->updateOrCreate([], [
+            'approval_status' => 'approved', 'headline' => 'Teaching SQL', 'bio' => 'Public bio',
+        ]);
+        $this->course($category, $instructor, 'hidden-draft', ['status' => 'draft']);
+        $pending = User::factory()->create(['role' => 'instructor']);
+        $pending->instructorProfile()->create(['approval_status' => 'pending']);
+        $suspended = User::factory()->create(['role' => 'instructor', 'status' => 'suspended']);
+        $suspended->instructorProfile()->create(['approval_status' => 'approved']);
+
+        $this->getJson('/api/instructors')->assertOk()->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $instructor->id)->assertJsonPath('data.0.published_courses_count', 0)
+            ->assertJsonMissingPath('data.0.bio');
+        $this->getJson('/api/instructors/'.$instructor->id)->assertOk()
+            ->assertJsonPath('data.headline', 'Teaching SQL')->assertJsonPath('data.bio', 'Public bio')
+            ->assertJsonMissingPath('data.email')->assertJsonMissingPath('data.approval_status');
+        $this->getJson('/api/instructors/'.$pending->id)->assertNotFound();
+        $this->getJson('/api/instructors/'.$suspended->id)->assertNotFound();
+
+        $this->course($category, $instructor, 'public-course');
+        $this->course($category, $suspended, 'suspended-instructors-course');
+        $this->getJson('/api/courses/public-course')->assertJsonPath('data.instructor.has_public_profile', true);
+        $this->getJson('/api/courses/suspended-instructors-course')->assertJsonPath('data.instructor.has_public_profile', false);
+    }
+
     public function test_guests_can_browse_and_view_only_published_courses_and_public_fields(): void
     {
         [$category, $instructor] = $this->fixtures();

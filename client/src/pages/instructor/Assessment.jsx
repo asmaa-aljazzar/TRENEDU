@@ -1,7 +1,7 @@
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useResource } from '../../hooks/useApi'
 import { Heading, RequestState } from '../../components/shared/ui'
-import { canEdit, coursePath, quizPath } from '../../features/assessments/routes'
+import { canEdit, coursePath, quizPath, tasksPath } from '../../features/assessments/routes'
 import { TaskForm } from '../../features/assessments/TaskForm'
 
 export function Assessment() {
@@ -9,7 +9,7 @@ export function Assessment() {
   const navigate = useNavigate()
   const studioUrl = quizPath + '?course=' + course + '&lesson=' + lesson
   const courseResource = useResource(coursePath + '/' + course)
-  const path = coursePath + '/' + course + '/lessons/' + lesson + '/tasks'
+  const path = tasksPath(course, lesson)
   const resource = useResource(path + '/' + task)
   return <>
     <Link to={studioUrl}>← Quiz studio</Link>

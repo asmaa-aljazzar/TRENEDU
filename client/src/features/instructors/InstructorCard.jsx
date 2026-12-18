@@ -6,7 +6,7 @@ export function InstructorCard({ profile }) {
     <span className="initials" aria-hidden="true">{initials(profile.name)}</span>
     <div>
       <h3><Link to={'/instructors/' + profile.id}>{profile.name}</Link></h3>
-      <p>{profile.courses.length} published {profile.courses.length === 1 ? 'course' : 'courses'}</p>
+      <p>{profile.published_courses_count} published {profile.published_courses_count === 1 ? 'course' : 'courses'}</p>
     </div>
     <Link aria-label={'View ' + profile.name} to={'/instructors/' + profile.id}>↗</Link>
   </article>

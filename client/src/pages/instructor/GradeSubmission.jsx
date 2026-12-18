@@ -3,7 +3,8 @@ import { Link, useParams } from 'react-router-dom'
 import { api, learningAiRequestOptions } from '../../services/api'
 import { useMutation, useResource } from '../../hooks/useApi'
 import { Heading, MutationState, RequestState } from '../../components/shared/ui'
-import { base, taskPath } from '../../features/submissions/routes'
+import { taskPath } from '../../features/assessments/routes'
+import { submissionsUrl } from '../../features/submissions/routes'
 
 export function GradeSubmission() {
   const { course, lesson, task, submission } = useParams()
@@ -12,7 +13,7 @@ export function GradeSubmission() {
   const resource = useResource(path)
   const assessment = useResource(assessmentPath)
   return <>
-    <Link to={base + '/' + course + '/' + lesson + '/' + task}>← Assessment submissions</Link>
+    <Link to={submissionsUrl(course, lesson, task)}>← Assessment submissions</Link>
     <Heading label="Creator’s Studio / Instructor" title="Review student work">{assessment.data?.title}</Heading>
     <RequestState resource={assessment}><RequestState resource={resource}>
       {resource.data && assessment.data && <GradeForm key={path} initial={resource.data} path={path} task={assessment.data} />}
