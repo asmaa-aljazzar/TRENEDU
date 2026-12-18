@@ -17,7 +17,7 @@ Priorities reflect the planned implementation order. All nine cards were in Back
 | 1 | [#19 Payment System](https://trello.com/c/Y79j95bc/19-payment-system) | Ready for Review. Return pages verify Laravel order and enrollment state. Sandbox outcomes and shared navigation remain pending. |
 | 1 | [#158 Payment Page](https://trello.com/c/QYiFCyyf/158-payment-page-premium-course-purchase) | Ready for Review. Shares the #134 page. Confirm overlap and verify the live purchase flow before closing. |
 | 2 | [#138 Student Payment History](https://trello.com/c/64F3PgWG/138-student-payment-history) | Ready for Review. History, status filters and pagination implemented. Live ownership verification is pending. The API supplies no receipt URL. |
-| 2 | [#139 Admin Transactions Page](https://trello.com/c/5qtNV1IC/139-admin-transactions-page) | Pending page implementation. List and detail thunks passed isolated tests. Date filters and matching financial totals need backend support. |
+| 2 | [#139 Admin Transactions Page](https://trello.com/c/5qtNV1IC/139-admin-transactions-page) | Blocked for full acceptance. Register, detail, status filtering and pagination implemented. Date filters and matching financial totals need backend support. Live role verification is pending. |
 | 3 | [#15 Instructor Analytics](https://trello.com/c/7NuZRFCz/15-instructor-analytics) | Pending implementation. Confirm per-course metrics and aggregation rules with the API owner. |
 | 3 | [#163 Instructor Dashboard](https://trello.com/c/IXd3Jhkf/163-instructor-dashboard-student-performance-course-ratings) | Pending implementation. Proposed to share the reporting UI with #15 and use the team's instructor layout. |
 | 4 | [#156 Insights](https://trello.com/c/IAZHKulE/156-insights-on-learners-courses-quizzes-outcomes-reports-etc) | Pending scope confirmation. The intended role and metrics need clarification. |
@@ -58,3 +58,9 @@ Local commit subject — `feat(payments): verify Stripe return outcomes (#19)`.
 The [history handoff](frontend-payment-history.md) records the new page, verified pagination behavior and learner test steps. Lint, build and isolated filter and pagination assertions passed.
 
 Local commit subject — `feat(payments): add student payment history (#138)`.
+
+## Admin transactions #139
+
+The [admin transaction handoff](frontend-admin-transactions.md) records the role-gated list and detail routes, list-filter preservation and API limitations. Lint, build and isolated filter round-trip assertions passed.
+
+Local commit subject — `feat(payments): add admin transaction register (#139)`.

@@ -3,6 +3,8 @@ import App from "../App";
 import Payment from "../pages/Payment";
 import CheckoutResult from "../pages/CheckoutResult";
 import StudentPaymentHistory from "../pages/StudentPaymentHistory";
+import AdminTransactions from "../pages/AdminTransactions";
+import AdminTransaction from "../pages/AdminTransaction";
 
 export const router = createBrowserRouter([
     {
@@ -13,6 +15,8 @@ export const router = createBrowserRouter([
             { path: "checkout/success", element: <CheckoutResult /> },
             { path: "checkout/cancel", element: <CheckoutResult cancelled /> },
             { path: "student/payment-history", element: <StudentPaymentHistory /> },
+            { path: "admin/transactions", element: <AdminTransactions /> },
+            { path: "admin/transactions/:orderId", element: <AdminTransaction /> },
             {
                 index: true,
                 element: <h1>TRENEDU</h1>,

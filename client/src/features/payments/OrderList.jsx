@@ -45,6 +45,7 @@ export default function OrderList({ title, listOrders, admin = false }) {
                   <th scope="col">Order</th><th scope="col">Course</th>
                   {admin && <th scope="col">Learner</th>}
                   <th scope="col">Date</th><th scope="col">Total</th><th scope="col">Status</th>
+                  {admin && <th scope="col">Provider reference</th>}
                 </tr></thead>
                 <tbody>{orders.map((order) => (
                   <tr key={order.id}>
@@ -56,6 +57,7 @@ export default function OrderList({ title, listOrders, admin = false }) {
                     <td>{formatOrderDate(order.created_at)}</td>
                     <td>{formatAmount(order.amount, order.currency)} {order.currency}</td>
                     <td>{orderStatuses[order.status] ?? order.status}</td>
+                    {admin && <td className={styles.reference}>{order.stripe_payment_intent_id ?? order.stripe_session_id ?? "—"}</td>}
                   </tr>
                 ))}</tbody>
               </table>
