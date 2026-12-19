@@ -6,13 +6,10 @@ export const router = createBrowserRouter([
         path: "/",
         element: <App />,
         children: [
-            {
-                index: true,
-                element: <h1>TRENEDU</h1>,
-            },
+            { index: true, element: <h1>TRENEDU</h1>,},
         ],
     },
-  {
+    {
         path: "*",
         element: <h1>404 — Page not found</h1>,
     },

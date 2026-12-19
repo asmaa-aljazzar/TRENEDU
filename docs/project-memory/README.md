@@ -11,6 +11,11 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Frontend handoff notes
 
+- [Confirmation modal step 1](../frontend-confirmation-modal-step-1.md) records the dialog component, its lint review, and the plan to use React Context for shared confirmations.
+- [Confirmation modal step 2](../frontend-confirmation-modal-step-2.md) records the shared Context and hook.
+- [Confirmation modal step 3](../frontend-confirmation-modal-step-3.md) records how the provider wraps the router and how to try the dialog.
+- [Shared toast setup](../frontend-toast-step-1.md) records the Sonner dependency, Redux registration, and remaining integration work.
+
 - [Payment route walkthrough](../frontend-payment-route.md) records the proposed `/payment` route, the component export issue found during review, and the current implementation status.
 
 ## Database diagram overview
