@@ -22,12 +22,13 @@ function TeachingReport({ dashboard, courses }) {
         </section>)}
       </div>
       {courses.length === 0 ? <p>No courses are available for reporting.</p> : (
-        <label className={styles.filter}>Course
-          <select value={course?.id ?? ""} onChange={(event) => setSearch({ course: event.target.value })}>
+        <div className={styles.filter}>
+          <label htmlFor="report-course">Course</label>
+          <select id="report-course" value={course?.id ?? ""} onChange={(event) => setSearch({ course: event.target.value })}>
             {!course && <option value="" disabled>Select a course you own</option>}
             {courses.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
           </select>
-        </label>
+        </div>
       )}
       {!course && courses.length > 0 && <p role="alert">The requested course is unavailable for this account.</p>}
       {course && (

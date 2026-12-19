@@ -8,7 +8,7 @@ export default function BrowseCategories() {
   const loading = state !== "idle";
 
   return (
-    <main className="browse-categories" aria-busy={loading}>
+    <section className="browse-categories" aria-busy={loading}>
       <h1>Browse categories</h1>
       {/* Placeholder for shared catalog navigation. */}
       <Link to="/courses">Browse all courses</Link>
@@ -22,6 +22,6 @@ export default function BrowseCategories() {
       )}
       {categories?.length === 0 && <p>No categories with published courses yet.</p>}
       {categories?.length > 0 && <CategoryList categories={categories} />}
-    </main>
+    </section>
   );
 }

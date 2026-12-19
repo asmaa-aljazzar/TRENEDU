@@ -1,23 +1,21 @@
-@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Space+Grotesk:wght@700&display=swap");
-
 :where(body:has(.lesson-shell)) {
   margin: 0;
 }
 
 .lesson-shell {
-  --lesson-background: #f5efe4;
+  --lesson-background: var(--canvas);
   display: flow-root;
   min-height: 100vh;
   background: var(--lesson-background);
 }
 
 .lesson-page {
-  --lesson-surface: #fff9f1;
-  --lesson-border: #d9c9bd;
-  --lesson-text: #291821;
-  --lesson-muted: #65515a;
-  --lesson-active: #f8e4e7;
-  --lesson-accent: #84233f;
+  --lesson-surface: var(--paper);
+  --lesson-border: var(--line);
+  --lesson-text: var(--ink);
+  --lesson-muted: var(--muted);
+  --lesson-active: var(--selected);
+  --lesson-accent: var(--wine);
 
   box-sizing: border-box;
   max-width: 1044px;
@@ -71,6 +69,11 @@
   text-align: center;
 }
 
+.lesson-page__video p {
+  color: inherit;
+  margin: .75rem;
+}
+
 .lesson-page__iframe {
   position: absolute;
   inset: 0;
@@ -85,6 +88,7 @@
   min-width: 0;
   padding: 18px;
   border: 1px solid var(--lesson-border);
+  border-radius: var(--panel-radius);
   background: var(--lesson-surface);
 }
 
@@ -117,6 +121,8 @@
   color: var(--lesson-text);
   font-size: 14px;
   text-decoration: none;
+  border-radius: var(--control-radius);
+  transition: background-color var(--component-time);
 }
 
 .lesson-page__player-row > aside ol a::before {

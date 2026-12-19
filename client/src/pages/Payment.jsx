@@ -4,6 +4,8 @@ import { Link, useParams } from "react-router-dom";
 import { isValidQuote, matchesQuote, stripeCheckoutUrl } from "../features/payments/checkoutQuote.js";
 import { createCheckout } from "../features/payments/paymentsSlice.js";
 import { formatAmount, getPaymentResource, paymentError, usePaymentResource } from "../features/payments/paymentView.js";
+import { PaymentLoading, PaymentRequestError } from "../features/payments/PaymentRequestState.jsx";
+import { authApi, getSessionSignal } from "../services/api.js";
 import styles from "../features/payments/Payments.module.css";
 
 async function findEnrollment(courseId, signal) {
@@ -33,8 +35,9 @@ function Checkout({ slug }) {
   const load = useCallback(async (signal) => {
     const course = await loadCourse(slug, signal);
     const { data: user } = await getPaymentResource("/user", signal);
-    const enrollment = await findEnrollment(course.id, signal);
-    return { course, user, enrollment };
+    const eligible = ["student", "instructor"].includes(user.role) && user.id !== course.instructor?.id;
+    const enrollment = eligible ? await findEnrollment(course.id, signal) : null;
+    return { course, user, eligible, enrollment };
   }, [slug]);
   const resource = usePaymentResource(load);
   const coursePath = `/courses/${encodeURIComponent(slug)}`;
@@ -58,7 +61,7 @@ function Checkout({ slug }) {
     submitting.current = attempt;
     setPreparing(true);
     setNotice(null);
-    const { signal } = attempt.controller;
+    const signal = AbortSignal.any([attempt.controller.signal, getSessionSignal()]);
     try {
       const latest = await loadCourse(slug, signal);
       if (signal.aborted) return;
@@ -68,30 +71,35 @@ function Checkout({ slug }) {
       }
       setRefreshed({ source: resource.data, course: latest });
       if (!isValidQuote(latest) || latest.is_free) {
-        setNotice("This course no longer has an eligible payment amount.");
+        setNotice({ error: "This course no longer has an eligible payment amount." });
         return;
       }
       if (latest.price !== course.price || latest.currency !== course.currency) {
-        setNotice("The price changed. Review the updated total before continuing.");
+        setNotice({ error: "The price changed. Review the updated total before continuing." });
         return;
       }
 
+      await authApi.get("/sanctum/csrf-cookie", { signal });
+      signal.throwIfAborted();
       attempt.request = dispatch(createCheckout(latest.id));
       const action = await attempt.request;
       if (signal.aborted || action.meta.condition) return;
       if (createCheckout.rejected.match(action)) {
-        setNotice(paymentError(action.error));
+        setNotice({ error: paymentError(action.error), status: action.error?.status });
         return;
       }
       const { order, checkoutUrl } = action.payload;
       const destination = stripeCheckoutUrl(checkoutUrl);
       if (!matchesQuote(order, latest) || order.status !== "pending" || !destination) {
-        setNotice("The payment session does not match this order. Contact support if retrying shows the same issue.");
+        setNotice({
+          error: "The payment session does not match this order. Check your payment history or contact support.",
+          status: 409,
+        });
         return;
       }
       window.location.assign(destination);
     } catch (error) {
-      if (!signal.aborted) setNotice(paymentError(error));
+      if (!signal.aborted) setNotice({ error: paymentError(error), status: error.response?.status });
     } finally {
       if (submitting.current === attempt) {
         submitting.current = null;
@@ -100,17 +108,17 @@ function Checkout({ slug }) {
     }
   }
 
-  if (resource.loading) return <p role="status">Checking course and enrollment…</p>;
+  if (resource.loading) return <PaymentLoading label="Checking course and enrollment…" />;
   if (resource.error) return (
     <div className={styles.panel}>
-      <p role="alert">{resource.error}</p>
-      <button className={styles.secondary} onClick={retry}>Retry</button>
+      <h1>Checkout</h1>
+      <PaymentRequestError resource={{ ...resource, retry }} />
+      <Link to={coursePath}>Back to course</Link>
     </div>
   );
 
-  const { user, enrollment } = resource.data;
+  const { user, eligible, enrollment } = resource.data;
   const enrolled = ["active", "completed"].includes(enrollment?.status) && !enrollment.revoked_at;
-  const eligible = ["student", "instructor"].includes(user.role) && user.id !== course.instructor?.id;
   const requiresQuote = eligible && !enrolled && !course.is_free;
   const invalidQuote = requiresQuote && !isValidQuote(course);
   const purchasable = requiresQuote && !invalidQuote;
@@ -118,7 +126,7 @@ function Checkout({ slug }) {
   return (
     <>
       <h1>{course.title}</h1>
-      <p className={styles.muted}>Review your one-time purchase before continuing to Stripe.</p>
+      {requiresQuote && <p className={styles.muted}>Review your one-time purchase before continuing to Stripe.</p>}
       <div className={styles.columns}>
         <section className={`${styles.panel} ${styles.summary}`} aria-labelledby="order-summary">
           <h2 id="order-summary">Order summary</h2>
@@ -129,14 +137,19 @@ function Checkout({ slug }) {
           </p>
         </section>
         <section className={`${styles.panel} ${styles.billing}`} aria-labelledby="billing-heading">
-          <h2 id="billing-heading">Billing information</h2>
-          <dl className={styles.identity}>
-            <dt>Full name</dt><dd>{user.name}</dd>
-            <dt>Email address</dt><dd>{user.email}</dd>
-          </dl>
-          <p className={styles.muted}>Payment details are entered on the Stripe-hosted checkout page.</p>
-          {notice && <p className={styles.notice} role="alert">{notice}</p>}
+          <h2 id="billing-heading">{requiresQuote ? "Billing information" : "Course access"}</h2>
+          {requiresQuote && <>
+            <dl className={styles.identity}>
+              <dt>Full name</dt><dd>{user.name}</dd>
+              <dt>Email address</dt><dd>{user.email}</dd>
+            </dl>
+            <p className={styles.muted}>Payment details are entered on the Stripe-hosted checkout page.</p>
+          </>}
+          {notice && (
+            <PaymentRequestError resource={{ ...notice, retry }} retryLabel="Refresh quote" />
+          )}
           {!eligible && <p role="alert">This account cannot purchase this course.</p>}
+          {eligible && enrolled && <p>You already have access to this course.</p>}
           {eligible && course.is_free && !enrolled && <p>This course is free. Return to the course to enroll.</p>}
           {invalidQuote && (
             <p role="alert">This course has an unavailable payment quote.</p>
@@ -147,9 +160,10 @@ function Checkout({ slug }) {
                 {preparing || checkoutPending ? "Preparing checkout…" : "Continue to Stripe"}
               </button>
             )}
-            {(notice || invalidQuote) && !preparing && (
-              <button className={styles.secondary} onClick={retry}>Refresh quote</button>
+            {invalidQuote && !notice && !preparing && (
+              <button type="button" className={styles.secondary} onClick={retry}>Refresh quote</button>
             )}
+            {notice?.status === 409 && <Link className={styles.secondary} to="/student/payment-history">Payment history</Link>}
             <Link className={styles.secondary} to={coursePath}>{enrolled ? "Open course" : "Back to course"}</Link>
           </div>
         </section>
@@ -160,5 +174,5 @@ function Checkout({ slug }) {
 
 export default function Payment() {
   const { slug } = useParams();
-  return <main className={styles.page}><div className={styles.content}><Checkout key={slug} slug={slug} /></div></main>;
+  return <div className={styles.page}><div className={styles.content}><Checkout key={slug} slug={slug} /></div></div>;
 }

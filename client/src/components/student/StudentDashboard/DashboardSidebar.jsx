@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import api, { prepareSession, sessionUrl } from "../../../api";
+import { sessionRequest } from "../../../services/api";
 import DashboardIcon from "./DashboardIcon";
 
 const dashboardPath = "/student/dashboard";
@@ -25,14 +25,12 @@ export default function DashboardSidebar({ studentName, currentPage = "dashboard
     setLogoutError("");
 
     try {
-      await prepareSession();
-      await api.post(sessionUrl("logout"));
-    } catch (error) {
-      if (error.response?.status !== 401) {
-        setLogoutError("Couldn’t log out. Try again.");
-        setLoggingOut(false);
-        return;
-      }
+      await sessionRequest("sanctum/csrf-cookie");
+      await sessionRequest("logout");
+    } catch {
+      setLogoutError("Couldn’t log out. Try again.");
+      setLoggingOut(false);
+      return;
     }
 
     navigate("/login", { replace: true });
@@ -63,6 +61,12 @@ export default function DashboardSidebar({ studentName, currentPage = "dashboard
               <span>Profile</span>
             </a>
           </li>
+          {studentName && <li>
+            <Link to="/student/payment-history">
+              <DashboardIcon name="payments" />
+              <span>Payment history</span>
+            </Link>
+          </li>}
           {studentName && (
             <>
               <li><Link to="/courses"><DashboardIcon name="courses" /><span>Browse Courses</span></Link></li>

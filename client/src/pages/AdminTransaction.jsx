@@ -4,6 +4,7 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { formatOrderDate, orderStatuses } from "../features/payments/orderDisplay.js";
 import { fetchAdminTransaction } from "../features/payments/paymentsSlice.js";
 import { dispatchPayment, formatAmount, usePaymentResource } from "../features/payments/paymentView.js";
+import { PaymentLoading, PaymentRequestError } from "../features/payments/PaymentRequestState.jsx";
 import styles from "../features/payments/Payments.module.css";
 
 export default function AdminTransaction() {
@@ -24,9 +25,8 @@ export default function AdminTransaction() {
       </Link>
       <section className={`${styles.panel} ${styles.listPanel}`}>
         <h1 id="transaction-title">Transaction #{orderId}</h1>
-        {resource.loading && <p role="status">Loading transaction…</p>}
-        {resource.error && <div><p role="alert">{resource.error}</p>
-          <button className={styles.secondary} onClick={resource.retry}>Retry</button></div>}
+        {resource.loading && <PaymentLoading label="Loading transaction…" />}
+        {resource.error && <PaymentRequestError resource={resource} />}
         {order && (
           <dl className={styles.identity}>
             <dt>Course</dt><dd>#{order.course_id}</dd>

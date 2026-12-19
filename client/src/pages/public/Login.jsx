@@ -14,6 +14,10 @@ function loginDestination(role, requestedPath) {
   if (typeof requestedPath === 'string' && /^\/courses\/[a-z0-9-]+$/i.test(requestedPath)) {
     return requestedPath
   }
+  if (['student', 'instructor'].includes(role) && typeof requestedPath === 'string' &&
+    /^\/(?:courses\/[a-z0-9-]+\/checkout|checkout\/(?:success|cancel)|student\/payment-history)(?:\?.*)?$/i.test(requestedPath)) {
+    return requestedPath
+  }
 
   const requestedRole = typeof requestedPath === 'string' &&
     requestedPath.match(/^\/(instructor|student|admin)(?=\/|\?|#|$)/)?.[1]

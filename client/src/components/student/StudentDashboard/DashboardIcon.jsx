@@ -1,5 +1,6 @@
 const paths = {
   logout: "M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5 M9 12h11 M16 8l4 4-4 4",
+  payments: "M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z M2 10h20 M6 15h4",
   profile: "M16 8a4 4 0 1 1-8 0a4 4 0 1 1 8 0 M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2",
   dashboard: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
   courses: "M4 19V5a2 2 0 0 1 2-2h13v18H6a2 2 0 1 1 0-4h13 M8 7h7 M8 11h5",

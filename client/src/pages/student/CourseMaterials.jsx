@@ -23,7 +23,7 @@ export default function CourseMaterials() {
   }
 
   return (
-    <main aria-busy={loading}>
+    <main className="learner-resource-page" aria-busy={loading}>
       <h1>Course materials and resources</h1>
       {/* Placeholder for shared learner navigation. */}
       <p><Link to="/courses">Browse courses</Link></p>
@@ -48,21 +48,21 @@ export default function CourseMaterials() {
         <>
           <p><Link to={`/student/course-progress?course=${courseId}`}>View course progress</Link></p>
           {/* Placeholder for the shared course and lesson selectors. */}
-          <p>
+          <div className="panel learner-resource-filters">
             <label htmlFor="materials-course">Course</label>{" "}
             <select id="materials-course" value={courseId} disabled={loading}
               onChange={event => selectCourse(event.target.value)}>
               {courses.map(course => <option key={course.id} value={course.id}>{course.title}</option>)}
             </select>
-          </p>
+          </div>
           {lessons?.length > 0 && (
-            <p>
+            <div className="panel learner-resource-filters">
               <label htmlFor="materials-lesson">Lesson</label>{" "}
               <select id="materials-lesson" value={lessonId} disabled={loading}
                 onChange={event => selectLesson(event.target.value)}>
                 {lessons.map(lesson => <option key={lesson.id} value={lesson.id}>{lesson.title}</option>)}
               </select>
-            </p>
+            </div>
           )}
           {!loading && lessons?.length === 0 && <p>No lessons available for this course.</p>}
           {!loading && lessonId && <LessonResources resources={resources} />}

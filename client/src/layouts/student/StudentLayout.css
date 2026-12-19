@@ -1,18 +1,17 @@
 .student-layout {
   min-height: 100vh;
-  background: #f5efe4;
-  color: #291821;
-  font-family: "Manrope", Arial, sans-serif;
+  background: var(--canvas);
+  color: var(--ink);
 }
 
 .student-layout__sidebar {
   padding: 32px 20px;
-  background: #e6dccc;
+  background: var(--sand);
 }
 
 .student-layout__label {
   margin: 42px 0 0;
-  color: #892844;
+  color: var(--wine);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -22,6 +21,31 @@
 .student-layout__content {
   min-width: 0;
 }
+
+.learner-resource-page {
+  width: min(100%, 66rem);
+  margin-inline: auto;
+  padding: clamp(1rem, 4vw, 3rem);
+  animation: tre-enter var(--entrance-time) var(--ease-out) both;
+}
+
+.learner-resource-page > section {
+  margin-top: 1rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+}
+
+.learner-resource-page :is(ol, ul) {
+  padding-inline-start: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.learner-resource-page li + li { margin-block-start: .55rem; }
+.learner-resource-page progress { width: min(100%, 32rem); }
+.learner-resource-filters { max-width: 35rem; }
+.learner-resource-filters label { margin-bottom: .35rem; }
 
 @media (min-width: 768px) {
   .student-layout {
@@ -45,19 +69,22 @@
 
 .student-layout__nav a {
   padding: 10px 12px;
+  min-height: 44px;
   border-inline-start: 3px solid transparent;
-  color: #291821;
+  border-radius: var(--control-radius);
+  color: var(--ink);
   text-decoration: none;
+  transition: background-color var(--component-time), color var(--component-time);
 }
 
 .student-layout__nav a:hover,
 .student-layout__nav a[aria-current="page"] {
-  background: #fff9f1;
-  color: #892844;
+  background: var(--paper);
+  color: var(--wine);
 }
 
 .student-layout__nav a[aria-current="page"] {
-  border-inline-start-color: #892844;
+  border-inline-start-color: var(--wine);
   font-weight: 700;
 }
 
@@ -88,12 +115,13 @@
     min-height: 44px;
     padding: 0;
     border: 0;
-    background: #fff9f1;
-    color: #892844;
+    background: var(--paper);
+    color: var(--wine);
     font-size: 20px;
   }
 
   .student-layout__nav[data-open="true"] {
     display: grid;
+    animation: tre-disclose var(--component-time) var(--ease-out) both;
   }
 }

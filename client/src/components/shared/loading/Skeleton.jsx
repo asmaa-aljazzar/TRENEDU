@@ -11,6 +11,8 @@ export default function Skeleton({
       <LoadingSkeleton
         width={width}
         height={height}
+        baseColor="var(--sand)"
+        highlightColor="var(--paper)"
         borderRadius={borderRadius}
         inline
       />

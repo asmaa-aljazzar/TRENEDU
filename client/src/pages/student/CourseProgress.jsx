@@ -12,7 +12,7 @@ export default function CourseProgress() {
   const unavailable = errorCode === 403 || errorCode === 404;
 
   return (
-    <main aria-busy={loading}>
+    <main className="learner-resource-page" aria-busy={loading}>
       <h1>Course progress</h1>
       {/* Placeholder for shared learner navigation. */}
       <p><Link to={courseId ? `/student/course-materials?course=${courseId}` : "/student/course-materials"}>
@@ -37,14 +37,14 @@ export default function CourseProgress() {
       )}
       {!loading && courses?.length === 0 && <p>No enrolled courses with progress available.</p>}
       {courses?.length > 0 && (
-        <p>
+        <div className="panel learner-resource-filters">
           {/* Placeholder for the shared course selector. */}
           <label htmlFor="progress-course">Course</label>{" "}
           <select id="progress-course" value={courseId} disabled={loading}
             onChange={event => setQuery({ course: event.target.value })}>
             {courses.map(course => <option key={course.id} value={course.id}>{course.title}</option>)}
           </select>
-        </p>
+        </div>
       )}
       {!loading && summary && <ProgressOverview courseId={courseId} summary={summary} lessons={lessons} />}
     </main>

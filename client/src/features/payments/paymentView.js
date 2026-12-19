@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import api from "../../services/api.js";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import api, { getSessionSignal, subscribeToSessionChanges } from "../../services/api.js";
 
 export function formatAmount(amount, currency) {
   return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(amount);
@@ -40,22 +40,28 @@ export async function dispatchPayment(dispatch, action, signal) {
 }
 
 export function usePaymentResource(load) {
+  const session = useSyncExternalStore(subscribeToSessionChanges, getSessionSignal);
   const [revision, setRevision] = useState(0);
   const [result, setResult] = useState(null);
 
   useEffect(() => {
     const controller = new AbortController();
-    load(controller.signal).then(
+    const signal = AbortSignal.any([controller.signal, session]);
+    load(signal).then(
       (data) => {
-        if (!controller.signal.aborted) setResult({ load, revision, data });
+        if (!signal.aborted) setResult({ load, revision, session, data });
       },
       (error) => {
-        if (!controller.signal.aborted) setResult({ load, revision, error: paymentError(error) });
+        if (!signal.aborted) setResult({
+          load, revision, session,
+          error: paymentError(error),
+          status: error?.status ?? error?.response?.status,
+        });
       },
     );
     return () => controller.abort();
-  }, [load, revision]);
+  }, [load, revision, session]);
 
-  const current = result?.load === load && result.revision === revision ? result : null;
+  const current = result?.load === load && result.revision === revision && result.session === session ? result : null;
   return { ...current, loading: !current, retry: () => setRevision((value) => value + 1) };
 }

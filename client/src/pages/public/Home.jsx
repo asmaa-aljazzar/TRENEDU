@@ -9,28 +9,29 @@ export function Home() {
   const courses = useResource('/courses?per_page=3')
   const instructors = useResource('/instructors?per_page=3')
   return <>
-    <section className="hero">
+    <section className="hero" aria-labelledby="home-title">
       <div className="hero-copy">
-        <p className="eyebrow">Beyond the frame</p>
-        <h1>DON’T JUST<br />CONSUME.<br /><em>CREATE.</em></h1>
+        <h1 id="home-title">Don’t just consume.<br /><em>Create.</em></h1>
         <p>The creative academy for photographers, filmmakers and visual storytellers.</p>
         <div className="actions"><Link className="button" to="/courses">Explore courses</Link>
           {account && <Link className="button secondary" to={account.path}>{account.label}</Link>}</div>
       </div>
-      <div className="hero-visual" aria-hidden="true"><div className="lens" /></div>
+      <div className="hero-visual">
+        <img src="/student-dashboard/photography.jpg" alt="" width="555" height="313" fetchPriority="high" />
+      </div>
     </section>
     <div className="discipline-strip">Photography <span>✦</span> Filmmaking <span>✦</span> Editing</div>
     <div className="container">
-      <section>
+      <section className="home-section">
         <div className="spread"><h2>Featured courses</h2><Link to="/courses">Explore courses ↗</Link></div>
         <RequestState resource={courses}><div className="cards">{courses.data?.map(course =>
-          <CourseCard key={course.id} course={course} />)}</div>
+          <CourseCard key={course.id} course={course} heading="h3" />)}</div>
           {courses.data?.length === 0 && <p>No published courses yet.</p>}</RequestState>
       </section>
-      <section>
-        <div className="spread"><h2>Top instructors</h2><Link to="/instructors">All instructors ↗</Link></div>
+      <section className="home-section">
+        <div className="spread"><h2>Meet the instructors</h2><Link to="/instructors">All instructors ↗</Link></div>
         <RequestState resource={instructors}><div className="cards">{instructors.data?.map(profile =>
-          <InstructorCard key={profile.id} profile={profile} />)}</div>
+          <InstructorCard key={profile.id} profile={profile} heading="h3" />)}</div>
           {instructors.data?.length === 0 && <p>No instructors found.</p>}</RequestState>
       </section>
     </div>

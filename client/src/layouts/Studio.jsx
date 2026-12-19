@@ -20,6 +20,7 @@ export function Studio() {
     if (done) navigate('/login', { replace: true })
   }
   return <div className="studio">
+    <a className="button skip-content" href="#studio-content">Skip to content</a>
     <aside>
       <Brand />
       <p className="eyebrow">Instructor workspace</p>
@@ -38,7 +39,7 @@ export function Studio() {
         <MutationState mutation={logout} />
       </div>
     </aside>
-    <main className="workspace"><RequestState resource={session}>
+    <main id="studio-content" tabIndex={-1} className="workspace"><RequestState resource={session}>
       {session.data?.role === 'instructor' ? <Outlet /> :
         <Heading label="Creator’s Studio" title="Instructor access required">Sign in with an instructor account to open this workspace.</Heading>}
     </RequestState></main>
