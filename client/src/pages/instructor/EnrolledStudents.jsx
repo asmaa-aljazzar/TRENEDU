@@ -19,12 +19,9 @@ export default function EnrolledStudents() {
   }
 
   return (
-    <main className="enrolled-students" aria-busy={loading}>
-      <h1>Enrolled students</h1>
-      {/* Placeholder for shared instructor navigation and feedback. */}
-      <Link to="/instructor/course-performance">
-        {errorCode === 401 ? "Sign in on Course Performance Reports" : "Course performance reports"}
-      </Link>
+    <section className="enrolled-students" aria-labelledby="enrolled-students-title" aria-busy={loading}>
+      <h1 id="enrolled-students-title">Enrolled students</h1>
+      {courseId && <Link to={`/instructor/analytics?course=${courseId}`}>View selected course analytics</Link>}
       {loading && <p role="status">Loading enrollments…</p>}
       {errorCode === 401 && <p>Sign in with your instructor account to view enrollments.</p>}
       {errorCode === 403 && <p role="alert">You don’t have access to this roster.</p>}
@@ -38,7 +35,6 @@ export default function EnrolledStudents() {
       )}
       {courses && (
         <>
-          {/* Placeholder for shared filters and pagination. */}
           <div className="enrollment-controls">
             <div className="enrollment-filter">
               <label htmlFor="enrollment-course">Course</label>
@@ -92,6 +88,6 @@ export default function EnrolledStudents() {
           )}
         </>
       )}
-    </main>
+    </section>
   );
 }

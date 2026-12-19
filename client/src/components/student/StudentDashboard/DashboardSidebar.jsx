@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import api, { prepareSession, sessionUrl } from "../../../api";
 import DashboardIcon from "./DashboardIcon";
 
@@ -14,6 +15,7 @@ const navigation = [
 export default function DashboardSidebar({ studentName, currentPage = "dashboard" }) {
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
+  const navigate = useNavigate();
   const onDashboard = currentPage === "dashboard";
   const initials = studentName?.trim().split(/\s+/).slice(0, 2)
     .map((name) => Array.from(name)[0]).join("").toUpperCase();
@@ -33,7 +35,7 @@ export default function DashboardSidebar({ studentName, currentPage = "dashboard
       }
     }
 
-    window.location.replace(dashboardPath);
+    navigate("/login", { replace: true });
   }
 
   return (
@@ -62,25 +64,27 @@ export default function DashboardSidebar({ studentName, currentPage = "dashboard
             </a>
           </li>
           {studentName && (
-            <li>
-              <button type="button" className="dashboard-logout" disabled={loggingOut} onClick={logOut}>
-                <DashboardIcon name="logout" />
-                <span>{loggingOut ? "Logging out…" : "Log out"}</span>
-              </button>
-            </li>
+            <>
+              <li><Link to="/courses"><DashboardIcon name="courses" /><span>Browse Courses</span></Link></li>
+              <li><Link to="/student/course-progress"><DashboardIcon name="analytics" /><span>Course Progress</span></Link></li>
+              <li><Link to="/student/payment-history"><span>Payment History</span></Link></li>
+            </>
           )}
         </ul>
-        {logoutError && <p role="alert" className="dashboard-logout-error">{logoutError}</p>}
       </nav>
 
       {studentName && (
-        <div className="sidebar-profile">
-          <span className="sidebar-avatar" aria-hidden="true">{initials}</span>
-          <span>
-            <strong>{studentName}</strong>
-            <small>Student</small>
-          </span>
-        </div>
+        <details className="sidebar-profile">
+          <summary>
+            <span className="sidebar-avatar" aria-hidden="true">{initials}</span>
+            <span><strong>{studentName}</strong><small>Student</small></span>
+          </summary>
+          <button type="button" className="dashboard-logout" disabled={loggingOut} onClick={logOut}>
+            <DashboardIcon name="logout" />
+            <span>{loggingOut ? "Logging out…" : "Log out"}</span>
+          </button>
+          {logoutError && <p role="alert" className="dashboard-logout-error">{logoutError}</p>}
+        </details>
       )}
     </aside>
   );

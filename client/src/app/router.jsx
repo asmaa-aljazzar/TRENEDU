@@ -5,6 +5,7 @@ import StudentProfile from "../pages/StudentProfile";
 
 import { PublicLayout } from "../layouts/public/PublicLayout";
 import { Studio } from "../layouts/Studio";
+import AdminLayout from "../layouts/AdminLayout";
 import StudentLayout from "../layouts/student/StudentLayout";
 
 import { Home } from "../pages/public/Home";
@@ -13,6 +14,7 @@ import { PublicProfile } from "../pages/public/PublicProfile";
 import { CatalogEntry } from "../pages/public/CatalogEntry";
 import { CourseEntry } from "../pages/public/CourseEntry";
 import { Login } from "../pages/public/Login";
+import { StudentAccount, VerifyStudentEmail } from "../pages/public/StudentAccount";
 import BrowseCategories from "../pages/public/BrowseCategories";
 import { loadCategories } from "../pages/public/loadCategories";
 import CourseSearchResults from "../pages/public/CourseSearchResults";
@@ -23,6 +25,7 @@ import EnrolledStudents from "../pages/instructor/EnrolledStudents";
 import { loadEnrolledStudents } from "../pages/instructor/loadEnrolledStudents";
 import { InstructorProfile } from "../pages/instructor/InstructorProfile";
 import { QuizStudio } from "../pages/instructor/QuizStudio";
+import InstructorCourses from "../pages/instructor/InstructorCourses";
 import { Assessment } from "../pages/instructor/Assessment";
 import { SubmissionQueue } from "../pages/instructor/SubmissionQueue";
 import { GradeSubmission } from "../pages/instructor/GradeSubmission";
@@ -35,12 +38,14 @@ import CourseRecommendations from "../pages/student/CourseRecommendations";
 import { loadCourseRecommendations } from "../pages/student/loadCourseRecommendations";
 import { changeStudentSession } from "../pages/student/changeStudentSession";
 import LessonPage from "../pages/student/lesson/LessonPage";
+import StudentAssessment from "../pages/student/StudentAssessment";
 
 import Payment from "../pages/Payment";
 import CheckoutResult from "../pages/CheckoutResult";
 import StudentPaymentHistory from "../pages/StudentPaymentHistory";
 import AdminTransactions from "../pages/AdminTransactions";
 import AdminTransaction from "../pages/AdminTransaction";
+import AdminDashboard from "../pages/AdminDashboard";
 import InstructorAnalytics from "../pages/InstructorAnalytics";
 
 const notFound = (
@@ -81,13 +86,24 @@ export const router = createBrowserRouter([
           },
           { path: "courses/:slug", element: <CourseEntry /> },
           { path: "login", element: <Login /> },
+          { path: "register", element: <StudentAccount key="register" action="register" /> },
+          { path: "forgot-password", element: <StudentAccount key="forgot" action="forgot-password" /> },
+          { path: "reset-password", element: <StudentAccount key="reset" action="reset-password" /> },
+          { path: "verify-email", element: <VerifyStudentEmail /> },
+          { path: "email-verified", element: <VerifyStudentEmail /> },
           { path: "courses/:slug/checkout", element: <Payment /> },
           { path: "checkout/success", element: <CheckoutResult /> },
           { path: "checkout/cancel", element: <CheckoutResult cancelled /> },
-          { path: "student/payment-history", element: <StudentPaymentHistory /> },
-          { path: "admin/transactions", element: <AdminTransactions /> },
-          { path: "admin/transactions/:orderId", element: <AdminTransaction /> },
-          { path: "instructor/analytics", element: <InstructorAnalytics /> },
+        ],
+      },
+      {
+        path: "admin",
+        element: <AdminLayout />,
+        children: [
+          { index: true, element: <Navigate to="dashboard" replace /> },
+          { path: "dashboard", element: <AdminDashboard /> },
+          { path: "transactions", element: <AdminTransactions /> },
+          { path: "transactions/:orderId", element: <AdminTransaction /> },
         ],
       },
       {
@@ -97,7 +113,9 @@ export const router = createBrowserRouter([
           { index: true, ...enrolledStudentsRoute },
           { path: "enrolled-students", ...enrolledStudentsRoute },
           { path: "course-performance", element: <CoursePerformance /> },
+          { path: "analytics", element: <InstructorAnalytics /> },
           { path: "profile", element: <InstructorProfile /> },
+          { path: "courses", element: <InstructorCourses /> },
           { path: "quizzes", element: <QuizStudio /> },
           { path: "quizzes/:course/:lesson/:task", element: <Assessment /> },
           { path: "submissions", element: <SubmissionQueue /> },
@@ -117,7 +135,8 @@ export const router = createBrowserRouter([
         path: "student",
         element: <StudentLayout />,
         children: [
-          { index: true, element: <Navigate to="course-progress" replace /> },
+          { index: true, element: <Navigate to="dashboard" replace /> },
+          { path: "payment-history", element: <StudentPaymentHistory /> },
           {
             path: "course-materials",
             element: <CourseMaterials />,
@@ -144,6 +163,10 @@ export const router = createBrowserRouter([
           {
             path: "courses/:courseId/lessons/:lessonId",
             element: <LessonPage />,
+          },
+          {
+            path: "courses/:courseId/lessons/:lessonId/tasks/:taskId",
+            element: <StudentAssessment />,
           },
         ],
       },

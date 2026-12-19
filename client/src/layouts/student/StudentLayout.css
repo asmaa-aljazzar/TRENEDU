@@ -28,6 +28,13 @@
     display: grid;
     grid-template-columns: 236px minmax(0, 1fr);
   }
+
+  .student-layout__sidebar {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    overflow-y: auto;
+  }
 }
 
 .student-layout__nav {

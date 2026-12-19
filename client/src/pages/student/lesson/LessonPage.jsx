@@ -5,6 +5,8 @@ import LessonPageSkeleton from "./LessonPageSkeleton";
 import LessonReading from "./LessonReading";
 import LessonResources from "./LessonResources";
 import LessonCompletion from "./LessonCompletion";
+import { RequestState } from "../../../components/shared/ui";
+import { useResource } from "../../../hooks/useApi";
 
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
@@ -16,6 +18,23 @@ export default function LessonPage() {
       <LessonPageContent />
     </div>
   );
+}
+
+function LessonAssessments({ path }) {
+  const tasks = useResource(path + "/tasks", true);
+
+  if (tasks.data?.length === 0) return null;
+  return <section className="panel" aria-labelledby="lesson-assessments">
+    <h2 id="lesson-assessments">Assessments</h2>
+    <RequestState resource={tasks}>
+      <ul>
+        {tasks.data?.map((task) => <li key={task.id}>
+          <Link to={path + "/tasks/" + task.id}>{task.title}</Link>
+          {" · "}{task.type === "quiz" ? "Quiz" : "Assignment"}
+        </li>)}
+      </ul>
+    </RequestState>
+  </section>;
 }
 
 function LessonPageContent() {
@@ -121,6 +140,7 @@ function LessonPageContent() {
       />
 
       <LessonResources courseId={courseId} lessonId={lessonId} />
+      <LessonAssessments path={endpoint} />
     </main>
   );
 }

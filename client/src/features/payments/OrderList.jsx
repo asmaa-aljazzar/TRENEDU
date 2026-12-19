@@ -10,9 +10,11 @@ export default function OrderList({ title, listOrders, admin = false }) {
   const [search, setSearch] = useSearchParams();
   const { page, per_page, status } = orderQuery(search);
   const load = useCallback(async (signal) => {
-    const { data: user } = await getPaymentResource("/user", signal);
-    if (admin ? user.role !== "admin" : !["student", "instructor"].includes(user.role)) {
-      throw { status: 403, message: "Your account does not have access to these orders." };
+    if (!admin) {
+      const { data: user } = await getPaymentResource("/user", signal);
+      if (!["student", "instructor"].includes(user.role)) {
+        throw { status: 403, message: "Your account does not have access to these orders." };
+      }
     }
     return dispatchPayment(dispatch, listOrders({ page, per_page, status }), signal);
   }, [admin, dispatch, listOrders, page, per_page, status]);
@@ -21,9 +23,9 @@ export default function OrderList({ title, listOrders, admin = false }) {
   const meta = resource.data?.meta;
 
   return (
-    <main className={styles.page}>
+    <section className={styles.page} aria-labelledby="order-list-title">
       <div className={styles.content}>
-        <h1>{title}</h1>
+        <h1 id="order-list-title">{title}</h1>
         <div className={`${styles.panel} ${styles.listPanel}`}>
           <label className={styles.filter}>
             Payment status
@@ -74,6 +76,6 @@ export default function OrderList({ title, listOrders, admin = false }) {
           )}
         </div>
       </div>
-    </main>
+    </section>
   );
 }

@@ -15,6 +15,12 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Frontend handoff notes
 
+- [Student onboarding and learning flow](../frontend-student-flow.md) records registration, assessment submissions, navigation, and end-to-end verification.
+- [Instructor workspace and reporting](../frontend-instructor-flow.md) records the Teaching overview repair, workspace navigation, grading, and browser verification.
+- [Admin workspace and transactions](../frontend-admin-flow.md) records the post-login dashboard, transaction navigation, and browser access checks.
+- [Shared login after logout](../frontend-shared-login-redirect.md) records the removal of inline student sign-in forms and the common logout destination.
+- [Course authoring and workspace navigation](../frontend-course-authoring-and-navigation.md) records the Explore redirect, account menu, sidebar sizing, and instructor course and lecture creation.
+
 - [Course details enrollment and checkout](../frontend-course-enrollment-entry.md) records the entry points for free and paid courses.
 
 - [Login destinations by role](../frontend-login-role-redirect.md) records student, instructor, and admin redirects after sign-in.

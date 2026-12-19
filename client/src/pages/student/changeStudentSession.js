@@ -1,20 +1,13 @@
+import { replace } from "react-router-dom";
 import { sessionRequest } from "../../services/api";
 
-export async function changeStudentSession({ request }) {
-  const form = await request.formData();
-  const signingOut = form.get("intent") === "logout";
+export async function changeStudentSession() {
   try {
     await sessionRequest("sanctum/csrf-cookie");
-    if (signingOut) {
-      await sessionRequest("logout");
-    } else {
-      await sessionRequest("login", { email: form.get("email"), password: form.get("password") });
-    }
-    return { message: "" };
+    await sessionRequest("logout");
+    return replace("/login");
   } catch (error) {
-    if (signingOut) return { message: "Sign-out failed. Please try again." };
-    return { message: error.response?.status === 422
-      ? "Check your email and password."
-      : "Sign-in failed. Please try again." };
+    if (error.response?.status === 401) return replace("/login");
+    return { message: "Sign-out failed. Please try again." };
   }
 }

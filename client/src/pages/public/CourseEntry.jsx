@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useMutation, useResource } from '../../hooks/useApi'
 import { Heading, MutationState, RequestState } from '../../components/shared/ui'
 import { api, authApi } from '../../services/api'
+import { isVerificationRequired } from '../../features/student/studentVerification'
 
 export function CourseEntry() {
   const { slug } = useParams()
@@ -42,6 +43,10 @@ function CourseActions({ course, coursePath }) {
     return <Link className="button" to="/login" state={{ from: coursePath }}>
       {course.is_free ? 'Log in to enroll' : 'Log in to purchase'}
     </Link>
+  }
+
+  if (isVerificationRequired(session.error)) {
+    return <Link className="button" to="/verify-email" state={{ from: coursePath }}>Verify your email</Link>
   }
 
   if (!user) return <RequestState resource={session} />

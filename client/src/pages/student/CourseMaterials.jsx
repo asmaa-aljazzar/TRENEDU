@@ -28,8 +28,7 @@ export default function CourseMaterials() {
       {/* Placeholder for shared learner navigation. */}
       <p><Link to="/courses">Browse courses</Link></p>
       <StudentSessionControls session={session} loading={loading} guest={guest}
-        signedIn={Boolean(courses) || errorCode === 403 || errorCode === 404}
-        signInPrompt="Sign in to view materials for your enrolled courses." />
+        signedIn={Boolean(courses) || errorCode === 403 || errorCode === 404} />
       {/* Placeholder for shared loading, error, and empty states. */}
       {loading && <p role="status">Loading course materials…</p>}
       {!loading && (errorCode === 403 || errorCode === 404) && (
