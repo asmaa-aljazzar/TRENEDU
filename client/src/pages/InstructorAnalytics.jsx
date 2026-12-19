@@ -1,4 +1,4 @@
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { usePaymentResource as useResource } from "../features/payments/paymentView.js";
 import styles from "../features/payments/Payments.module.css";
 import { AssessmentReport, CourseReviews, EnrollmentReport, ReportContent } from "../features/reporting/ReportSections.jsx";
@@ -7,7 +7,7 @@ import { fetchInstructorReporting, ownedCourse } from "../features/reporting/ins
 function TeachingReport({ dashboard, courses }) {
   const [search, setSearch] = useSearchParams();
   const course = ownedCourse(courses, search.get("course"));
-  const coursePath = course && `/api/instructor/courses/${course.id}`;
+  const coursePath = course && `/instructor/courses/${course.id}`;
   const metrics = [
     ["Owned courses", dashboard.totals.courses.total],
     ["Enrollment records", dashboard.totals.enrollments.total],
@@ -18,6 +18,7 @@ function TeachingReport({ dashboard, courses }) {
       <div className={styles.metrics}>
         {metrics.map(([label, value]) => <section className={styles.panel} key={label}>
           <h2>{label}</h2><strong>{value}</strong>
+          {label === "Pending submissions" && <p><Link to="/instructor/submissions">Open grading queue</Link></p>}
         </section>)}
       </div>
       {courses.length === 0 ? <p>No courses are available for reporting.</p> : (
@@ -31,6 +32,7 @@ function TeachingReport({ dashboard, courses }) {
       {!course && courses.length > 0 && <p role="alert">The requested course is unavailable for this account.</p>}
       {course && (
         <div className={styles.reportSections} key={course.id}>
+          <Link to={`/instructor/enrolled-students?course=${course.id}`}>View selected course roster</Link>
           <EnrollmentReport coursePath={coursePath} />
           <AssessmentReport coursePath={coursePath} />
           <CourseReviews coursePath={coursePath} />
@@ -43,12 +45,12 @@ function TeachingReport({ dashboard, courses }) {
 export default function InstructorAnalytics() {
   const resource = useResource(fetchInstructorReporting);
   return (
-    <main className={styles.page}>
+    <section className={styles.page} aria-labelledby="teaching-overview">
       <div className={styles.content}>
-        <h1>Teaching overview</h1>
+        <h1 id="teaching-overview">Teaching overview</h1>
         <p className={styles.muted}>Review enrollment, learner progress, assessments, and ratings for your courses.</p>
         <ReportContent resource={resource}>{(data) => <TeachingReport {...data} />}</ReportContent>
       </div>
-    </main>
+    </section>
   );
 }

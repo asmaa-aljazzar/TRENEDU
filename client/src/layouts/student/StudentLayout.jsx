@@ -4,7 +4,11 @@ import { Brand } from "../../components/shared/ui";
 import "./StudentLayout.css";
 
 const studentLinks = [
-    { label: "Explore", to: "/", end: true },
+    { label: "Dashboard", to: "/student/dashboard" },
+    { label: "Course progress", to: "/student/course-progress" },
+    { label: "Course materials", to: "/student/course-materials" },
+    { label: "Recommendations", to: "/student/course-recommendations" },
+    { label: "Payment history", to: "/student/payment-history" },
     { label: "Browse courses", to: "/courses" },
 ];
 

@@ -16,7 +16,7 @@ export default function CourseRecommendations() {
       {/* Placeholder for shared learner navigation. */}
       <p><Link to="/courses">Browse all courses</Link></p>
       <StudentSessionControls session={session} loading={loading} guest={errorCode === 401}
-        signedIn={Boolean(courses) || errorCode === 403} signInPrompt="Sign in to view course recommendations." />
+        signedIn={Boolean(courses) || errorCode === 403} />
       {/* Placeholder for shared loading and error feedback. */}
       {loading && <p role="status">Loading recommendations…</p>}
       {!loading && errorCode === 403 && <p role="alert">You don’t have access to course recommendations.</p>}

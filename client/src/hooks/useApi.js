@@ -4,7 +4,7 @@ import { useDispatch } from 'react-redux'
 import { showToast } from '../features/ui/uiSlice'
 import { allPages, api } from '../services/api'
 
-export function useResource(path, collection = false) {
+export function useResource(path, collection = false, refreshKey) {
   const [state, setState] = useState({})
   const [revision, setRevision] = useState(0)
   const reload = useCallback(() => setRevision(value => value + 1), [])
@@ -17,13 +17,15 @@ export function useResource(path, collection = false) {
           data: data.data ?? data,
           meta: data.meta,
         }))
-    request.then(result => setState({ path, revision, ...result })).catch(error => {
-      if (!controller.signal.aborted) setState({ path, revision, error })
+    request.then(result => {
+      if (!controller.signal.aborted) setState({ path, revision, refreshKey, ...result })
+    }).catch(error => {
+      if (!controller.signal.aborted) setState({ path, revision, refreshKey, error })
     })
     return () => controller.abort()
-  }, [path, collection, revision])
+  }, [path, collection, revision, refreshKey])
   return {
-    ...(state.path === path && state.revision === revision ? state : { loading: Boolean(path) }),
+    ...(state.path === path && state.revision === revision && state.refreshKey === refreshKey ? state : { loading: Boolean(path) }),
     reload,
   }
 }

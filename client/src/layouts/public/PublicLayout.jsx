@@ -1,10 +1,24 @@
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Brand } from '../../components/shared/ui'
+import { useResource } from '../../hooks/useApi'
+import { isVerificationRequired } from '../../features/student/studentVerification'
 import { useState } from "react";
 import "./PublicLayout.css";
 
+const accountLinks = {
+  student: { path: '/student/dashboard', label: 'Student dashboard' },
+  instructor: { path: '/instructor/profile', label: 'My Studio' },
+  admin: { path: '/admin/dashboard', label: 'Admin dashboard' },
+};
+
 export function PublicLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+  const session = useResource('/user', false, pathname);
+  const guestAccount = isVerificationRequired(session.error)
+    ? { path: '/verify-email', label: 'Verify email' }
+    : session.error?.response?.status === 401 ? { path: '/login', label: 'Log in' } : null;
+  const account = accountLinks[session.data?.role] ?? guestAccount;
   return <>
     <header className="site-header public-site-header">
       <Brand />
@@ -28,20 +42,20 @@ export function PublicLayout() {
         <NavLink to="/" end onClick={() => setMenuOpen(false)}>Explore</NavLink>
         <NavLink to="/courses" onClick={() => setMenuOpen(false)}>Courses</NavLink>
         <NavLink to="/instructors" onClick={() => setMenuOpen(false)}>Instructors</NavLink>
-        <NavLink to="/instructor/profile" onClick={() => setMenuOpen(false)}>My Studio</NavLink>
-        <Link
+        {!session.data && <NavLink to="/instructor/profile" onClick={() => setMenuOpen(false)}>My Studio</NavLink>}
+        {account && <Link
           className="public-site-header__mobile-login"
-          to="/login"
+          to={account.path}
           onClick={() => setMenuOpen(false)}
         >
-          Log in
-        </Link>
+          {account.label}
+        </Link>}
       </nav>
 
-      <Link className="button secondary" to="/login">Log in</Link>
+      {account && <Link className="button secondary" to={account.path}>{account.label}</Link>}
     </header>
 
-    <main><Outlet /></main>
+    <main><Outlet context={account} /></main>
 
     <footer className="site-footer">
       <Brand />

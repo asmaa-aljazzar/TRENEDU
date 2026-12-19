@@ -131,5 +131,4 @@ body:has(.student-profile-page) {
   .student-profile-heading .profile-back { margin-bottom: 12px; }
 }
 
-.student-sign-in { max-width: 480px; }
 .student-dashboard .profile-error { color: var(--dashboard-accent-deep); font-size: 13px; }

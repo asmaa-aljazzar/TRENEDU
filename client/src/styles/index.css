@@ -413,6 +413,15 @@ legend {
   padding: 1.7rem 1rem;
 }
 
+@media (min-width: 651px) {
+  .studio > aside {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    overflow-y: auto;
+  }
+}
+
 .studio aside .eyebrow {
   margin: 1.3rem .65rem 0;
 }

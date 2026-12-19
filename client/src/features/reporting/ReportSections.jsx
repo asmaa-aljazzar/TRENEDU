@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { getPaymentResource as getResource, usePaymentResource as useResource } from "../payments/paymentView.js";
 import styles from "../payments/Payments.module.css";
-import { fetchReportOptions } from "./instructorReports.js";
+import { allPages } from "../../services/api.js";
 
 export function ReportContent({ resource, children }) {
   if (resource.loading) return <p role="status">Loading report…</p>;
@@ -113,7 +113,7 @@ function AssessmentAttempts({ path }) {
 
 function LessonAssessments({ lessonPath }) {
   const [task, setTask] = useState("");
-  const load = useCallback((signal) => fetchReportOptions(`${lessonPath}/tasks`, signal), [lessonPath]);
+  const load = useCallback((signal) => allPages(`${lessonPath}/tasks`, signal), [lessonPath]);
   const resource = useResource(load);
   return (
     <ReportContent resource={resource}>
@@ -134,7 +134,7 @@ function LessonAssessments({ lessonPath }) {
 
 export function AssessmentReport({ coursePath }) {
   const [lesson, setLesson] = useState("");
-  const load = useCallback((signal) => fetchReportOptions(`${coursePath}/lessons`, signal), [coursePath]);
+  const load = useCallback((signal) => allPages(`${coursePath}/lessons`, signal), [coursePath]);
   const resource = useResource(load);
   return (
     <section className={styles.panel}>
