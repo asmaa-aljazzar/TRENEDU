@@ -2,7 +2,7 @@
 // Laravel returns lessons in order and paginates the response,
 // so the loop fetches every page.
 import { useEffect, useState } from "react";
-import api from "../../../api";
+import api from "../../../services/api";
 
 export default function useCourseCurriculum(courseId) {
   const [result, setResult] = useState(null);
@@ -16,7 +16,7 @@ export default function useCourseCurriculum(courseId) {
         let lastPage = 1;
 
         for (let page = 1; page <= lastPage; page += 1) {
-          const { data } = await api.get(`/api/student/courses/${courseId}/lessons`, {
+          const { data } = await api.get(`/student/courses/${courseId}/lessons`, {
             params: { page },
             signal: controller.signal,
           });

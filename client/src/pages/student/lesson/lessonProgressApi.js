@@ -1,8 +1,8 @@
-import api from "../../../api";
+import api from "../../../services/api";
 
 // Builds the progress endpoint for a specific lesson in a course.
 function progressUrl(courseId, lessonId) {
-  return `/api/student/courses/${courseId}/lessons/${lessonId}/progress`;
+  return `/student/courses/${courseId}/lessons/${lessonId}/progress`;
 }
 
 // Reads the signed-in student's saved progress for this lesson.

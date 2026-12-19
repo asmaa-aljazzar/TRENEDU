@@ -40,7 +40,7 @@ export default function ConfirmationProvider({ children }) {
   );
 }
 
-//? How to use 
+//? How to use
 // const accepted = await confirm({ title: "Delete this course?" });
 
 // if (accepted) {

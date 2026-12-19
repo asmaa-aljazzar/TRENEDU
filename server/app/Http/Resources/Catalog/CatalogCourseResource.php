@@ -33,6 +33,8 @@ class CatalogCourseResource extends JsonResource
             'instructor' => $this->whenLoaded('instructor', fn () => [
                 'id' => $this->instructor->id,
                 'name' => $this->instructor->name,
+                'has_public_profile' => $this->instructor->role === 'instructor'
+                    && $this->instructor->status === 'active' && $this->instructor->has_approved_profile,
             ]),
         ];
     }

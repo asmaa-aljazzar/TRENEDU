@@ -7,8 +7,8 @@ import LessonResources from "./LessonResources";
 import LessonCompletion from "./LessonCompletion";
 
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import api from "../../../api";
+import { Link, useLocation, useParams } from "react-router-dom";
+import api from "../../../services/api";
 
 export default function LessonPage() {
   return (
@@ -20,8 +20,9 @@ export default function LessonPage() {
 
 function LessonPageContent() {
   const { courseId, lessonId } = useParams();
+  const location = useLocation();
   const curriculum = useCourseCurriculum(courseId);
-  const endpoint = `/api/student/courses/${courseId}/lessons/${lessonId}`;
+  const endpoint = `/student/courses/${courseId}/lessons/${lessonId}`;
 
   const [result, setResult] = useState(null);
 
@@ -65,6 +66,9 @@ function LessonPageContent() {
     return (
       <main className="lesson-page">
         <h1>Sign in to view this lesson</h1>
+        <Link to="/login" state={{ from: location.pathname + location.search }}>
+          Sign in
+        </Link>
       </main>
     );
   }

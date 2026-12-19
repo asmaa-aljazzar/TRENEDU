@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import api from "../../../api";
+import api from "../../../services/api";
 
 export default function useLessonResources(courseId, lessonId) {
-  const endpoint = `/api/student/courses/${courseId}/lessons/${lessonId}/resources`;
+  const endpoint = `/student/courses/${courseId}/lessons/${lessonId}/resources`;
   const [result, setResult] = useState(null);
 
   useEffect(() => {
