@@ -34,7 +34,6 @@ import { loadCourseProgress } from "../pages/student/loadCourseProgress";
 import CourseRecommendations from "../pages/student/CourseRecommendations";
 import { loadCourseRecommendations } from "../pages/student/loadCourseRecommendations";
 import { changeStudentSession } from "../pages/student/changeStudentSession";
-import LessonPage from "../pages/student/lesson/LessonPage";
 
 import Payment from "../pages/Payment";
 import CheckoutResult from "../pages/CheckoutResult";
@@ -44,9 +43,9 @@ import AdminTransaction from "../pages/AdminTransaction";
 import InstructorAnalytics from "../pages/InstructorAnalytics";
 
 const notFound = (
-  <div className="container">
+  <main className="container">
     <h1>Page not found</h1>
-  </div>
+  </main>
 );
 
 const enrolledStudentsRoute = {
@@ -143,7 +142,8 @@ export const router = createBrowserRouter([
           },
           {
             path: "courses/:courseId/lessons/:lessonId",
-            element: <LessonPage />,
+            lazy: async () => ({ Component: (await import("../pages/student/lesson/LessonPage")).default }),
+            hydrateFallbackElement: <main className="container"><p role="status">Loading lesson…</p></main>,
           },
         ],
       },
