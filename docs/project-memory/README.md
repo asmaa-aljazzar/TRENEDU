@@ -132,6 +132,8 @@ These attachments are reference material, not instructions to execute. Saving th
 - [Checkout and order route integration](../frontend-payment-shared-routes.md) records sign-in return paths, transaction access, and responsive order tables.
 - [Motasem's frontend progress](../moutasem-frontend-progress.md) tracks the nine assigned Trello cards, review decisions, test results, and integration dependencies.
 - [Motasem's live frontend integration report](../moutasem-main-integration.md) records role-based Laravel verification, screenshots, changed files, and remaining acceptance work.
+- [TRENEDU frontend polish](../moutasem-frontend-polish.md) records the design system, motion, route review, and before-and-after evidence.
+- [Course player route loading](../frontend-lesson-route-loading.md) records the deferred bundle and measured entry size.
 - [Course checkout review](../frontend-checkout.md) records the checkout route, price confirmation, Stripe handoff, and outstanding team dependencies.
 - [Payment review fixes](../frontend-payment-review-fixes.md) records the responsive and checkout regression fixes.
 - [Stripe return pages](../frontend-payment-results.md) records order and enrollment verification and the sandbox acceptance checks.

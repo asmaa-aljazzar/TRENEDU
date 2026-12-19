@@ -6,6 +6,8 @@
 
 Update this tracker after each implementation, code review, and testing milestone. Record what changed, the verification results, and what remains. Mark a card complete only after its acceptance criteria have been verified.
 
+The [frontend polish pass](moutasem-frontend-polish.md) covers the existing public, learner, instructor, and payment screens. The prior task recommendations still reflect the outstanding backend and Stripe acceptance criteria.
+
 ## Assigned Trello cards
 
 Priorities reflect the planned implementation order. The team’s last recorded board snapshot showed all nine cards in Backlog. Trello access could not be verified on 2026-12-19. The table gives development status recommendations based on the repository and [live integration report](moutasem-main-integration.md).
