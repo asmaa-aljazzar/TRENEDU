@@ -14,13 +14,13 @@ Lists accept `page`, `per_page` and `status`. Each operation tracks its own stat
 
 ## Integration
 
-The application [Store](../client/src/app/store.js) registers the reducer under `payments`. The Store still uses Redux Toolkit's default middleware. Dispatching `resetPayments()` when the authenticated session ends remains pending.
+The application [Store](../client/src/app/store.js) registers the reducer under `payments` and uses Redux Toolkit's default middleware. The shared auth flow now dispatches `resetPayments()` and cancels in-flight payment requests on session changes. [Payment session cleanup](frontend-payment-session-integration.md)
 
-The existing Axios client uses credentialed requests. The configured base must be the Laravel origin for the service's `/api/...` paths. The committed `client/.env.example` includes a trailing `/api`, which duplicates that prefix. Use `VITE_API_BASE_URL=http://localhost:8000` in the ignored local `.env` when testing against the default backend address.
+The shared Axios client uses credentialed requests and builds the API base from the Laravel origin. Call it with paths relative to `/api`. Use `VITE_API_BASE_URL=http://localhost:8000` in the ignored local `.env` when testing against the default backend address.
 
 ## Verification
 
 - **Isolated thunk tests — 12/12 passed.** The actual thunks ran against a temporary Axios adapter. Cases covered Checkout `200` and `201`, order retrieval, student and admin pagination, admin detail, error serialization for `401`, `403`, `422`, and `500`, and reset before late successes and failures. Earlier isolated checks covered retry, cancellation, and stale requests.
 - **Application Store integration — 4/4 checks passed.** A Node check imported the application Store through Vite in an isolated frontend copy. It verified initialization of all five operations, Checkout dispatch and duplicate suppression, error isolation between operations, and reset during an in-flight request. The Axios adapter kept these checks offline.
 - **Lint and build — passed after Store registration.** From the isolated `client/` directory, `npm run lint` and `npm run build` both exited successfully.
-- **Pending live verification** — Authenticated Laravel requests, role restrictions, Stripe Checkout, and webhook-confirmed order and enrollment state. Logout integration and end-to-end session reset verification are also pending.
+- **Live verification** — Authenticated orders, role restrictions, logout, and account switching passed. Hosted Stripe Checkout and webhook fulfillment need a configured sandbox. [Integration report](moutasem-main-integration.md)

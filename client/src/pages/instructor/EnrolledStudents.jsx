@@ -1,3 +1,5 @@
+import Dropdown from "../../components/shared/Dropdown";
+import LoadingState from "../../components/shared/loading/LoadingState";
 import { Link, useLoaderData, useNavigation, useRevalidator, useSearchParams } from "react-router-dom";
 import EnrollmentTable from "../../components/instructor/EnrolledStudents/EnrollmentTable";
 import "./EnrolledStudents.css";
@@ -21,12 +23,12 @@ export default function EnrolledStudents() {
   return (
     <section className="enrolled-students" aria-labelledby="enrolled-students-title" aria-busy={loading}>
       <h1 id="enrolled-students-title">Enrolled students</h1>
-      {courseId && <Link to={`/instructor/analytics?course=${courseId}`}>View selected course analytics</Link>}
-      {loading && <p role="status">Loading enrollments…</p>}
+      {courseId && <Link className="button secondary" to={`/instructor/analytics?course=${courseId}`}>View selected course analytics</Link>}
+      {loading && <LoadingState label="Loading enrollments…" variant="table" />}
       {errorCode === 401 && <p>Sign in with your instructor account to view enrollments.</p>}
       {errorCode === 403 && <p role="alert">You don’t have access to this roster.</p>}
       {errorCode === 404 && <p role="alert">The selected course could not be found.</p>}
-      {(errorCode === 403 || errorCode === 404) && <Link to="/instructor/enrolled-students">Reset course selection</Link>}
+      {(errorCode === 403 || errorCode === 404) && <Link className="button secondary" to="/instructor/enrolled-students">Reset course selection</Link>}
       {errorCode && ![401, 403, 404].includes(errorCode) && (
         <div>
           <p role="alert">The enrollments couldn’t load.</p>
@@ -37,24 +39,22 @@ export default function EnrolledStudents() {
         <>
           <div className="enrollment-controls">
             <div className="enrollment-filter">
-              <label htmlFor="enrollment-course">Course</label>
-              <select id="enrollment-course" value={courseId ?? ""} disabled={loading || !courses.data.length}
-                onChange={event => changeQuery({ course: event.target.value, page: null })}>
+              <Dropdown label="Course" value={courseId ?? ""} disabled={loading || !courses.data.length}
+                onChange={value => changeQuery({ course: value, page: null })}>
                 {!courses.data.some(course => course.id === courseId) &&
                   <option value={courseId ?? ""}>{courseId ? `Course #${courseId}` : "No courses on this page"}</option>}
                 {courses.data.map(course => <option value={course.id} key={course.id}>{course.title}</option>)}
-              </select>
+              </Dropdown>
             </div>
             {roster && (
               <div className="enrollment-filter">
-                <label htmlFor="enrollment-status">Enrollment status</label>
-                <select id="enrollment-status" value={status} disabled={loading}
-                  onChange={event => changeQuery({ status: event.target.value, page: null })}>
+                <Dropdown label="Enrollment status" value={status} disabled={loading}
+                  onChange={value => changeQuery({ status: value, page: null })}>
                   <option value="">All statuses</option>
                   <option value="active">Active</option>
                   <option value="completed">Completed</option>
                   <option value="revoked">Revoked</option>
-                </select>
+                </Dropdown>
               </div>
             )}
           </div>
@@ -70,10 +70,10 @@ export default function EnrolledStudents() {
               </button>
             </nav>
           )}
-          {!roster && <p>No courses available on this page.</p>}
+          {!loading && !roster && <p>No courses available on this page.</p>}
         </>
       )}
-      {roster && (
+      {!loading && roster && (
         <>
           <p>{roster.meta.total} enrollment{roster.meta.total === 1 ? "" : "s"}</p>
           <EnrollmentTable enrollments={roster.data} />

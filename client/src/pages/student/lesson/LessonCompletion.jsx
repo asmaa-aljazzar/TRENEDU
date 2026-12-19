@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import Skeleton from "../../../components/shared/loading/Skeleton";
+import LoadingState from "../../../components/shared/loading/LoadingState";
 import { showToast } from "../../../features/ui/uiSlice";
 import { getLessonProgress, updateLessonProgress } from "./lessonProgressApi";
 
@@ -93,6 +94,7 @@ export default function LessonCompletion({ courseId, lessonId }) {
                 {isSaving ? "Saving…" : buttonLabel}
             </button>
 
+            {isSaving && <LoadingState label="Saving lesson progress…" compact />}
             {error && <p>{error}</p>}
         </div>
     );

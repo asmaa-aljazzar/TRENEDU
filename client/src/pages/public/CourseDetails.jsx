@@ -1,3 +1,4 @@
+import LoadingState from "../../components/shared/loading/LoadingState";
 import { Link, useLoaderData, useLocation, useRevalidator } from "react-router-dom";
 import CourseOverview from "../../components/public/CourseDetails/CourseOverview";
 import "./CourseDetails.css";
@@ -23,11 +24,11 @@ export default function CourseDetails() {
   return (
     <main className="course-details" aria-busy={loading}>
       {/* Placeholder for shared catalog navigation. */}
-      <Link to={{ pathname: backPath, search: catalogSearch }}>
+      <Link className="button secondary" to={{ pathname: backPath, search: catalogSearch }}>
         {backLabel}
       </Link>
       {/* Placeholder for shared loading, error, and not-found feedback. */}
-      {loading && <p role="status">Loading course details…</p>}
+      {loading && <LoadingState label="Loading course details…" />}
       {notFound && (
         <>
           <h1>Course not found</h1>
@@ -49,7 +50,7 @@ export default function CourseDetails() {
         <>
           <CourseOverview course={course} />
           {/* Placeholder for shared navigation to enrolled course content. */}
-          <p><Link to={`/student/course-materials?course=${course.id}`}>View course materials</Link></p>
+          <p><Link className="button secondary" to="/student/my-courses">My Courses</Link></p>
         </>
       )}
     </main>

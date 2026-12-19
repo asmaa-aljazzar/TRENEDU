@@ -1,10 +1,20 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import * as paymentsApi from "./paymentsApi.js";
+import { getSessionSignal } from "../../services/api.js";
 
 function createPaymentThunk(operation, request, options) {
   return createAsyncThunk(
     `payments/${operation}`,
-    (arg, { signal }) => request(arg, signal),
+    async (arg, { signal, abort }) => {
+      const session = getSessionSignal();
+      const cancel = () => abort();
+      session.addEventListener("abort", cancel, { once: true });
+      try {
+        return await request(arg, signal);
+      } finally {
+        session.removeEventListener("abort", cancel);
+      }
+    },
     {
       ...options,
       serializeError(error) {

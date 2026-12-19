@@ -21,6 +21,38 @@ export const authApi = axios.create({
   baseURL: webBaseURL,
 })
 
+let sessionController = new AbortController()
+const sessionListeners = new Set()
+
+export function getSessionSignal() {
+  return sessionController.signal
+}
+
+export function subscribeToSessionChanges(listener) {
+  sessionListeners.add(listener)
+  return () => sessionListeners.delete(listener)
+}
+
+function sessionChanged() {
+  const previousSession = sessionController
+  sessionController = new AbortController()
+  previousSession.abort()
+  sessionListeners.forEach(listener => listener())
+}
+
+authApi.interceptors.response.use(response => {
+  if (response.config.method === 'post' && ['/login', '/logout'].includes(response.config.url)) {
+    sessionChanged()
+  }
+  return response
+}, error => {
+  if (error.response?.status === 401 && error.config?.method === 'post' && error.config.url === '/logout') {
+    sessionChanged()
+    return error.response
+  }
+  return Promise.reject(error)
+})
+
 export default api
 
 export function errorText(error) {
@@ -39,13 +71,6 @@ export async function allPages(path, signal) {
 }
 
 export function sessionRequest(path, data) {
-    const apiBase = api.defaults.baseURL?.replace(/\/$/, "") || "/api";
-    const baseURL = new URL("../", new URL(`${apiBase}/`, window.location.origin)).href;
-    return api({
-        url: path,
-        baseURL,
-        method: path === "sanctum/csrf-cookie" ? "get" : "post",
-        headers: { Accept: "application/json" },
-        data,
-    });
+  const url = `/${path}`
+  return path === 'sanctum/csrf-cookie' ? authApi.get(url) : authApi.post(url, data)
 }

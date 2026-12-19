@@ -1,6 +1,7 @@
+import { Link } from "react-router-dom";
 import DashboardIcon from "./DashboardIcon";
 
-export default function StatCard({ label, value, unit, icon, progress, action, href, onAction }) {
+export default function StatCard({ label, value, unit, icon, progress, action, to }) {
   return (
     <article className="dashboard-panel stat-card">
       <div className="stat-label">
@@ -8,11 +9,12 @@ export default function StatCard({ label, value, unit, icon, progress, action, h
         <h2>{label}</h2>
       </div>
       <p className="stat-value">{value}{unit && <span>{unit}</span>}</p>
-      {progress === undefined ? (
-        <a className="stat-action" href={href} onClick={onAction}>
+      {action && (
+        <Link className="button secondary stat-action" to={to}>
           {action}<DashboardIcon name="arrow" size={15} />
-        </a>
-      ) : (
+        </Link>
+      )}
+      {progress !== undefined && (
         <div className="stat-progress">
           <div><span>Overall progress</span><strong>{progress}%</strong></div>
           <progress aria-label="Overall course progress" value={progress} max={100} />

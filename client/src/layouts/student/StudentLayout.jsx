@@ -1,55 +1,22 @@
-import { useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
-import { Brand } from "../../components/shared/ui";
+import { Outlet } from "react-router-dom";
+import StudentNavbar from "../../components/student/StudentDashboard/StudentNavbar";
+import StudentDataState from "../../components/student/StudentDataState";
+import { loadLearnerAccount } from "../../features/student/studentApi";
+import useStudentData from "../../features/student/useStudentData";
+import "../../pages/StudentDashboard.css";
 import "./StudentLayout.css";
 
-const studentLinks = [
-    { label: "Dashboard", to: "/student/dashboard" },
-    { label: "Course progress", to: "/student/course-progress" },
-    { label: "Course materials", to: "/student/course-materials" },
-    { label: "Recommendations", to: "/student/course-recommendations" },
-    { label: "Payment history", to: "/student/payment-history" },
-    { label: "Browse courses", to: "/courses" },
-];
-
 export default function StudentLayout() {
-    const [menuOpen, setMenuOpen] = useState(false);
+  const { data: profile, setData: setProfile, error, retry } = useStudentData(loadLearnerAccount);
 
-    return (
-        <div className="student-layout">
-            <aside className="student-layout__sidebar" aria-label="Student workspace">
-                <div className="student-layout__sidebar-top">
-                    <Brand />
-
-                    <button
-                        type="button"
-                        className="student-layout__menu"
-                        aria-controls="student-navigation"
-                        aria-expanded={menuOpen}
-                        aria-label={menuOpen ? "Close student navigation" : "Open student navigation"}
-                        onClick={() => setMenuOpen((open) => !open)}
-                    >
-                        <span aria-hidden="true">{menuOpen ? "×" : "☰"}</span>
-                    </button>
-                </div>
-                <p className="student-layout__label">Student workspace</p>
-                <nav
-                    id="student-navigation"
-                    className="student-layout__nav"
-                    aria-label="Student navigation"
-                    data-open={menuOpen}
-                >
-                    {studentLinks.map(({ label, to, end }) => (
-                        <NavLink key={to} to={to} end={end} onClick={() => setMenuOpen(false)}>
-                            {label}
-                        </NavLink>
-                    ))}
-                </nav>
-            </aside>
-
-            <div className="student-layout__content">
-                <Outlet />
-            </div>
-        </div>
-    );
+  return (
+    <div className="student-layout">
+      <a className="button secondary dashboard-skip" href="#student-content">Skip to student content</a>
+      <StudentNavbar studentName={profile?.name} />
+      <div className="student-layout__content" id="student-content" tabIndex={-1}>
+        {profile ? <Outlet context={{ profile, setProfile }} /> :
+          <main className="dashboard-content"><StudentDataState error={error} retry={retry} /></main>}
+      </div>
+    </div>
+  );
 }

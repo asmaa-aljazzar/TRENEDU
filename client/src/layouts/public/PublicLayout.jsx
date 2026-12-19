@@ -2,7 +2,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { Brand } from '../../components/shared/ui'
 import { useResource } from '../../hooks/useApi'
 import { isVerificationRequired } from '../../features/student/studentVerification'
-import { useState } from "react";
+import { useRef, useState } from "react";
 import "./PublicLayout.css";
 
 const accountLinks = {
@@ -13,17 +13,27 @@ const accountLinks = {
 
 export function PublicLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef(null);
   const { pathname } = useLocation();
   const session = useResource('/user', false, pathname);
   const guestAccount = isVerificationRequired(session.error)
     ? { path: '/verify-email', label: 'Verify email' }
     : session.error?.response?.status === 401 ? { path: '/login', label: 'Log in' } : null;
   const account = accountLinks[session.data?.role] ?? guestAccount;
+
+  function dismissMenu(event) {
+    if (menuOpen && event.key === "Escape") {
+      setMenuOpen(false);
+      menuButton.current?.focus();
+    }
+  }
   return <>
-    <header className="site-header public-site-header">
+    <a className="button skip-content" href="#site-content">Skip to content</a>
+    <header className="site-header public-site-header" onKeyDown={dismissMenu}>
       <Brand />
 
       <button
+        ref={menuButton}
         type="button"
         className="public-site-header__menu"
         aria-expanded={menuOpen}
@@ -31,7 +41,7 @@ export function PublicLayout() {
         aria-label={menuOpen ? "Close navigation" : "Open navigation"}
         onClick={() => setMenuOpen((open) => !open)}
       >
-        <span aria-hidden="true">{menuOpen ? "×" : "☰"}</span>
+        <span className="public-site-header__menu-icon" aria-hidden="true" />
       </button>
 
       <nav
@@ -55,7 +65,7 @@ export function PublicLayout() {
       {account && <Link className="button secondary" to={account.path}>{account.label}</Link>}
     </header>
 
-    <main><Outlet context={account} /></main>
+    <main className="site-main" id="site-content" tabIndex={-1}><Outlet context={account} /></main>
 
     <footer className="site-footer">
       <Brand />

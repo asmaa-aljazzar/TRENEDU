@@ -1,0 +1,110 @@
+.dropdown {
+  min-width: 0;
+  width: 100%;
+  margin-bottom: 1rem;
+}
+
+.dropdown .dropdown__label {
+  display: block;
+  margin: 0 0 .35rem;
+}
+
+.dropdown .dropdown__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .7rem;
+  width: 100%;
+  min-height: 44px;
+  padding: .55rem .8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--paper);
+  color: var(--ink);
+  text-align: start;
+  font: inherit;
+}
+
+.dropdown .dropdown__trigger:is([data-hovered], [data-pressed], [aria-expanded="true"]) {
+  border-color: var(--wine);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.dropdown .dropdown__trigger[data-focus-visible] {
+  outline: 2px solid var(--wine);
+  outline-offset: 2px;
+}
+
+.dropdown[data-invalid] .dropdown__trigger {
+  border-color: var(--danger);
+}
+
+.dropdown__value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dropdown__value[data-placeholder] { color: var(--muted); }
+
+.dropdown__chevron, .dropdown__check {
+  flex: none;
+  width: .5rem;
+  height: .5rem;
+  border: solid var(--wine);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.dropdown__trigger[aria-expanded="true"] .dropdown__chevron { transform: rotate(225deg); }
+
+.dropdown__popover {
+  box-sizing: border-box;
+  width: var(--trigger-width);
+  max-width: calc(100vw - 1rem);
+  overflow: auto;
+  padding: .3rem;
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--raised-shadow);
+  background: var(--paper);
+  color: var(--ink);
+  z-index: 10;
+}
+
+.dropdown__options { outline: none; }
+
+.dropdown__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .7rem;
+  min-height: 40px;
+  padding: .5rem .65rem;
+  border-radius: var(--control-radius);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.dropdown__option[data-hovered], .dropdown__option[data-focused] {
+  background: var(--sand);
+  outline: none;
+}
+
+.dropdown__option[data-selected] {
+  color: var(--wine-dark);
+  background: var(--selected);
+  font-weight: 650;
+}
+
+.dropdown__option[data-focus-visible] {
+  outline: 2px solid var(--wine);
+  outline-offset: -2px;
+}
+
+.dropdown__option[data-disabled] { opacity: .5; cursor: default; }
+.dropdown__check { visibility: hidden; height: .7rem; margin-inline-end: .2rem; }
+.dropdown__option[data-selected] .dropdown__check { visibility: visible; }
+.dropdown__error { display: block; margin-top: .35rem; color: var(--danger); font-size: .85rem; }

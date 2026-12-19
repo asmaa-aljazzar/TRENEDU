@@ -1,9 +1,6 @@
 .course-performance {
   max-width: 1120px;
-  margin: 40px auto;
-  padding: 0 4%;
-  color: #172846;
-  font: 1rem/1.5 system-ui, sans-serif;
+  margin-inline: auto;
 }
 
 .performance-header {
@@ -27,8 +24,10 @@
 
 .performance-metrics div {
   padding: 16px;
-  background: #edf6f4;
-  border-radius: 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--panel-shadow);
 }
 
 .performance-metrics dd {
@@ -38,8 +37,13 @@
 }
 
 .course-performance section { margin-top: 28px; }
-.performance-table { overflow-x: auto; }
-.performance-table table { width: 100%; border-collapse: collapse; text-align: left; }
-.performance-table :is(th, td) { border-bottom: 1px solid #dae3ea; padding: 12px; }
-.performance-table thead { background: #edf6f4; }
+.performance-table {
+  overflow-x: auto;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+}
+.performance-table table { width: 100%; min-width: 33rem; border-collapse: collapse; text-align: start; }
+.performance-table :is(th, td) { border-bottom: 1px solid var(--line); padding: .75rem; }
+.performance-table thead { background: var(--sand); }
 .performance-status { text-transform: capitalize; }

@@ -1,6 +1,5 @@
 import "./LessonPage.css";
 import CourseCurriculum from "./CourseCurriculum";
-import useCourseCurriculum from "./useCourseCurriculum";
 import LessonPageSkeleton from "./LessonPageSkeleton";
 import LessonReading from "./LessonReading";
 import LessonResources from "./LessonResources";
@@ -9,7 +8,7 @@ import { RequestState } from "../../../components/shared/ui";
 import { useResource } from "../../../hooks/useApi";
 
 import { useEffect, useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useOutletContext } from "react-router-dom";
 import api from "../../../services/api";
 
 export default function LessonPage() {
@@ -20,7 +19,7 @@ export default function LessonPage() {
   );
 }
 
-function LessonAssessments({ path }) {
+function LessonAssessments({ path, lessonPath }) {
   const tasks = useResource(path + "/tasks", true);
 
   if (tasks.data?.length === 0) return null;
@@ -29,7 +28,7 @@ function LessonAssessments({ path }) {
     <RequestState resource={tasks}>
       <ul>
         {tasks.data?.map((task) => <li key={task.id}>
-          <Link to={path + "/tasks/" + task.id}>{task.title}</Link>
+          <Link className="button secondary" to={lessonPath + "/tasks/" + task.id}>{task.title}</Link>
           {" · "}{task.type === "quiz" ? "Quiz" : "Assignment"}
         </li>)}
       </ul>
@@ -38,9 +37,8 @@ function LessonAssessments({ path }) {
 }
 
 function LessonPageContent() {
-  const { courseId, lessonId } = useParams();
+  const { courseId, lessonId, lessonPath, lessons } = useOutletContext();
   const location = useLocation();
-  const curriculum = useCourseCurriculum(courseId);
   const endpoint = `/student/courses/${courseId}/lessons/${lessonId}`;
 
   const [result, setResult] = useState(null);
@@ -85,7 +83,7 @@ function LessonPageContent() {
     return (
       <main className="lesson-page">
         <h1>Sign in to view this lesson</h1>
-        <Link to="/login" state={{ from: location.pathname + location.search }}>
+        <Link className="button secondary" to="/login" state={{ from: location.pathname + location.search }}>
           Sign in
         </Link>
       </main>
@@ -125,9 +123,8 @@ function LessonPageContent() {
         </div>
 
         <CourseCurriculum
-          courseId={courseId}
           lessonId={lessonId}
-          curriculum={curriculum}
+          lessons={lessons}
         />
       </div>
 
@@ -140,7 +137,7 @@ function LessonPageContent() {
       />
 
       <LessonResources courseId={courseId} lessonId={lessonId} />
-      <LessonAssessments path={endpoint} />
+      <LessonAssessments path={endpoint} lessonPath={lessonPath} />
     </main>
   );
 }
