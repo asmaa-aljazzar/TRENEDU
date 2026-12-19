@@ -35,8 +35,9 @@ function Checkout({ slug }) {
   const load = useCallback(async (signal) => {
     const course = await loadCourse(slug, signal);
     const { data: user } = await getPaymentResource("/user", signal);
-    const enrollment = await findEnrollment(course.id, signal);
-    return { course, user, enrollment };
+    const eligible = ["student", "instructor"].includes(user.role) && user.id !== course.instructor?.id;
+    const enrollment = eligible ? await findEnrollment(course.id, signal) : null;
+    return { course, user, eligible, enrollment };
   }, [slug]);
   const resource = usePaymentResource(load);
   const coursePath = `/courses/${encodeURIComponent(slug)}`;
@@ -116,9 +117,8 @@ function Checkout({ slug }) {
     </div>
   );
 
-  const { user, enrollment } = resource.data;
+  const { user, eligible, enrollment } = resource.data;
   const enrolled = ["active", "completed"].includes(enrollment?.status) && !enrollment.revoked_at;
-  const eligible = ["student", "instructor"].includes(user.role) && user.id !== course.instructor?.id;
   const requiresQuote = eligible && !enrolled && !course.is_free;
   const invalidQuote = requiresQuote && !isValidQuote(course);
   const purchasable = requiresQuote && !invalidQuote;
@@ -126,7 +126,7 @@ function Checkout({ slug }) {
   return (
     <>
       <h1>{course.title}</h1>
-      <p className={styles.muted}>Review your one-time purchase before continuing to Stripe.</p>
+      {requiresQuote && <p className={styles.muted}>Review your one-time purchase before continuing to Stripe.</p>}
       <div className={styles.columns}>
         <section className={`${styles.panel} ${styles.summary}`} aria-labelledby="order-summary">
           <h2 id="order-summary">Order summary</h2>
@@ -137,16 +137,19 @@ function Checkout({ slug }) {
           </p>
         </section>
         <section className={`${styles.panel} ${styles.billing}`} aria-labelledby="billing-heading">
-          <h2 id="billing-heading">Billing information</h2>
-          <dl className={styles.identity}>
-            <dt>Full name</dt><dd>{user.name}</dd>
-            <dt>Email address</dt><dd>{user.email}</dd>
-          </dl>
-          <p className={styles.muted}>Payment details are entered on the Stripe-hosted checkout page.</p>
+          <h2 id="billing-heading">{requiresQuote ? "Billing information" : "Course access"}</h2>
+          {requiresQuote && <>
+            <dl className={styles.identity}>
+              <dt>Full name</dt><dd>{user.name}</dd>
+              <dt>Email address</dt><dd>{user.email}</dd>
+            </dl>
+            <p className={styles.muted}>Payment details are entered on the Stripe-hosted checkout page.</p>
+          </>}
           {notice && (
             <PaymentRequestError resource={{ ...notice, retry }} retryLabel="Refresh quote" />
           )}
           {!eligible && <p role="alert">This account cannot purchase this course.</p>}
+          {eligible && enrolled && <p>You already have access to this course.</p>}
           {eligible && course.is_free && !enrolled && <p>This course is free. Return to the course to enroll.</p>}
           {invalidQuote && (
             <p role="alert">This course has an unavailable payment quote.</p>

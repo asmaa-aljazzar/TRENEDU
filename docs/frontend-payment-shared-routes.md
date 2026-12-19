@@ -1,6 +1,7 @@
 # Checkout and order screens on the shared frontend
 
 - [Checkout](../client/src/pages/Payment.jsx) now offers a sign-in link with a return path, prepares the Sanctum CSRF cookie before requesting Checkout, and links to payment history when Laravel reports a Checkout conflict. The payment action still verifies the latest quote and the returned order before forwarding to Stripe.
+- Free, already-enrolled, and ineligible accounts see course access information. Checkout skips the learner enrollment request for an ineligible account. Billing identity appears when the learner needs a paid quote.
 - The [return screen](../client/src/pages/CheckoutResult.jsx) preserves the order query when a guest signs in. It still verifies Laravel's order and enrollment before showing course access.
 - The [student dashboard sidebar](../client/src/components/student/StudentDashboard/DashboardSidebar.jsx) links to payment history. The [role-aware sign-in](../client/src/pages/public/Login.jsx) sends admins to the existing transaction register. The register exposes shared Laravel logout while the team's admin dashboard and layout are pending integration.
 - The [order table](../client/src/features/payments/OrderList.jsx) places total and status beside the order reference, promotes the last valid page when a URL is out of range, and preserves filters through detail navigation. Laravel authorizes order list and detail requests.
