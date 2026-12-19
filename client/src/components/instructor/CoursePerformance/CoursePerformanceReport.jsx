@@ -23,7 +23,7 @@ export default function CoursePerformanceReport({ report }) {
         {courses.length === 0 ? <p>You have no courses to report yet.</p> : (
           <>
             <p>Showing {courses.length} of {totals.courses.total} courses, most recently updated first.</p>
-            <div className="performance-table">
+            <div className="performance-table" role="region" aria-label="Course enrollments table" tabIndex={0}>
               <table aria-label="Course enrollments">
                 <thead><tr><th scope="col">Course</th><th scope="col">Status</th><th scope="col">Total enrollments</th></tr></thead>
                 <tbody>
@@ -43,7 +43,7 @@ export default function CoursePerformanceReport({ report }) {
       <section>
         <h2>Recorded earnings across your courses</h2>
         {earnings.length === 0 ? <p>No paid orders contribute to your recorded earnings yet.</p> : (
-          <div className="performance-table">
+          <div className="performance-table" role="region" aria-label="Recorded earnings table" tabIndex={0}>
             <table aria-label="Recorded earnings">
               <thead>
                 <tr><th scope="col">Currency</th><th scope="col">Paid orders</th><th scope="col">Gross sales</th><th scope="col">Instructor earnings</th></tr>
