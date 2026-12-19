@@ -13,6 +13,7 @@ import { QuizStudio } from "../pages/instructor/QuizStudio";
 import { Assessment } from "../pages/instructor/Assessment";
 import { SubmissionQueue } from "../pages/instructor/SubmissionQueue";
 import { GradeSubmission } from "../pages/instructor/GradeSubmission";
+import LessonPage from "../pages/student/lesson/LessonPage";
 
 export const router = createBrowserRouter([
   {
@@ -43,6 +44,10 @@ export const router = createBrowserRouter([
           { path: "submissions/:course/:lesson/:task", element: <SubmissionQueue /> },
           { path: "submissions/:course/:lesson/:task/:submission", element: <GradeSubmission /> },
         ],
+      },
+      {
+        path: "student/courses/:courseId/lessons/:lessonId",
+        element: <LessonPage />,
       },
     ],
   },

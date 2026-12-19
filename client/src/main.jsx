@@ -16,7 +16,7 @@ createRoot(document.getElementById("root")).render(
         <RouterProvider router={router} />
       </ConfirmationProvider>
 
-      <Toaster position="top-right" closeButton />
+      <Toaster position="top-right" closeButton richColors />
       <ToastBridge />
     </Provider>
   </StrictMode>

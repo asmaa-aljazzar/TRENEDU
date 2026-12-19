@@ -17,15 +17,27 @@ export default function ToastBridge() {
                 toast.dismiss(id);
                 shown.delete(id);
             }
-        } for (const { id, message } of toasts) {
+        }
+        for (const { id, message, type } of toasts) {
             if (shown.has(id)) continue;
 
             shown.add(id);
-            toast(message, {
+
+            const options = {
                 id,
                 onDismiss: () => dispatch(dismissToast(id)),
                 onAutoClose: () => dispatch(dismissToast(id)),
-            });
+            };
+
+            if (type === "success") {
+                toast.success(message, options);
+            } else if (type === "warning") {
+                toast.warning(message, options);
+            } else if (type === "error") {
+                toast.error(message, options);
+            } else {
+                toast(message, options);
+            }
         }
 
 

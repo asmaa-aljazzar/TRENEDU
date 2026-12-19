@@ -3,8 +3,10 @@ import axios from 'axios'
 // Laravel can wait up to 45 seconds for the learning AI provider.
 export const learningAiRequestOptions = { timeout: 60000 }
 
-const baseURL = import.meta.env.VITE_API_BASE_URL ||
-  (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/$/, '') + '/api'
+const configuredURL = import.meta.env.VITE_API_BASE_URL ||
+  import.meta.env.VITE_API_URL || 'http://localhost:8000'
+const webBaseURL = configuredURL.replace(/\/+$/, '').replace(/\/api$/, '')
+const baseURL = `${webBaseURL}/api`
 
 const requestOptions = {
   timeout: 15000,
@@ -16,7 +18,7 @@ const requestOptions = {
 export const api = axios.create({ ...requestOptions, baseURL })
 export const authApi = axios.create({
   ...requestOptions,
-  baseURL: baseURL.replace(/\/api\/?$/, ''),
+  baseURL: webBaseURL,
 })
 
 export default api
