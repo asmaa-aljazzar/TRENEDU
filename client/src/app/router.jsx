@@ -12,7 +12,10 @@ import { loadCourseDetails } from "../pages/public/loadCourseDetails";
 import CourseSearchResults from "../pages/public/CourseSearchResults";
 import { loadCourseSearch } from "../pages/public/loadCourseSearch";
 import CourseMaterials from "../pages/student/CourseMaterials";
-import { changeMaterialsSession, loadCourseMaterials } from "../pages/student/loadCourseMaterials";
+import { loadCourseMaterials } from "../pages/student/loadCourseMaterials";
+import { changeStudentSession } from "../pages/student/changeStudentSession";
+import CourseProgress from "../pages/student/CourseProgress";
+import { loadCourseProgress } from "../pages/student/loadCourseProgress";
 
 const notFound = <h1>404 — Page not found</h1>;
 const enrolledStudentsRoute = {
@@ -47,8 +50,15 @@ export const router = createBrowserRouter([
                 path: "student/course-materials",
                 element: <CourseMaterials />,
                 loader: loadCourseMaterials,
-                action: changeMaterialsSession,
+                action: changeStudentSession,
                 hydrateFallbackElement: <p role="status">Loading course materials…</p>,
+            },
+            {
+                path: "student/course-progress",
+                element: <CourseProgress />,
+                loader: loadCourseProgress,
+                action: changeStudentSession,
+                hydrateFallbackElement: <p role="status">Loading course progress…</p>,
             },
             {
                 path: "courses",

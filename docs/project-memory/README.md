@@ -11,6 +11,8 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Frontend handoff notes
 
+- [Student Course Progress](../frontend-student-course-progress.md) records the course totals, lesson statuses, and seeded test cases.
+
 - [Student Course Materials and Resources](../frontend-student-course-materials.md) records lesson resource links, enrollment access, and seeded test cases.
 
 - [Public Course Search Results](../frontend-public-course-search.md) records guest search, result navigation, and seeded test cases.

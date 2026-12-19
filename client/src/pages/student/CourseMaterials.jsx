@@ -1,5 +1,6 @@
 import { Link, useFetcher, useLoaderData, useNavigation, useRevalidator, useSearchParams } from "react-router-dom";
 import LessonResources from "../../components/student/CourseMaterials/LessonResources";
+import StudentSessionControls from "../../components/student/StudentSessionControls";
 
 export default function CourseMaterials() {
   const { courses, courseId, lessons, lessonId, resources, errorCode } = useLoaderData();
@@ -26,22 +27,9 @@ export default function CourseMaterials() {
       <h1>Course materials and resources</h1>
       {/* Placeholder for shared learner navigation. */}
       <p><Link to="/courses">Browse courses</Link></p>
-      {/* Placeholder for the shared sign-in form and session controls. */}
-      {guest && (
-        <session.Form method="post">
-          <p>Sign in to view materials for your enrolled courses.</p>
-          <p><label>Email <input name="email" type="email" autoComplete="username" required /></label></p>
-          <p><label>Password <input name="password" type="password" autoComplete="current-password" required /></label></p>
-          <button disabled={loading}>Sign in</button>
-        </session.Form>
-      )}
-      {(courses || errorCode === 403 || errorCode === 404) && (
-        <session.Form method="post">
-          <input type="hidden" name="intent" value="logout" />
-          <button disabled={loading}>Sign out</button>
-        </session.Form>
-      )}
-      {!loading && session.data?.message && <p role="alert">{session.data.message}</p>}
+      <StudentSessionControls session={session} loading={loading} guest={guest}
+        signedIn={Boolean(courses) || errorCode === 403 || errorCode === 404}
+        signInPrompt="Sign in to view materials for your enrolled courses." />
       {/* Placeholder for shared loading, error, and empty states. */}
       {loading && <p role="status">Loading course materials…</p>}
       {!loading && (errorCode === 403 || errorCode === 404) && (
@@ -59,6 +47,7 @@ export default function CourseMaterials() {
       {!loading && courses?.length === 0 && <p>No enrolled courses with materials available.</p>}
       {courses?.length > 0 && (
         <>
+          <p><Link to={`/student/course-progress?course=${courseId}`}>View course progress</Link></p>
           {/* Placeholder for the shared course and lesson selectors. */}
           <p>
             <label htmlFor="materials-course">Course</label>{" "}
