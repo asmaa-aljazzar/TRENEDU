@@ -10,6 +10,10 @@ const landingPages = {
 }
 
 function loginDestination(role, requestedPath) {
+  if (typeof requestedPath === 'string' && /^\/courses\/[a-z0-9-]+$/i.test(requestedPath)) {
+    return requestedPath
+  }
+
   const requestedRole = typeof requestedPath === 'string' &&
     requestedPath.match(/^\/(instructor|student|admin)(?=\/|\?|#|$)/)?.[1]
 

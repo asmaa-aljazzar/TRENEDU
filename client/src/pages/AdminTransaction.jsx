@@ -12,7 +12,7 @@ export default function AdminTransaction() {
   const dispatch = useDispatch();
   const load = useCallback(async (signal) => {
     if (!/^[1-9]\d*$/.test(orderId)) throw { status: 404 };
-    const { data: user } = await getPaymentResource("/api/user", signal);
+    const { data: user } = await getPaymentResource("/user", signal);
     if (user.role !== "admin") throw { status: 403, message: "Only administrators can view this transaction." };
     return dispatchPayment(dispatch, fetchAdminTransaction(orderId), signal);
   }, [dispatch, orderId]);
