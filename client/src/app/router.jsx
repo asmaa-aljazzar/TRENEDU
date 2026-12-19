@@ -1,5 +1,7 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import App from "./App";
+import StudentDashboard from "../pages/StudentDashboard";
+import StudentProfile from "../pages/StudentProfile";
 
 import { PublicLayout } from "../layouts/public/PublicLayout";
 import { Studio } from "../layouts/Studio";
@@ -109,6 +111,8 @@ export const router = createBrowserRouter([
           },
         ],
       },
+      { path: "student/dashboard", element: <StudentDashboard /> },
+      { path: "student/profile", element: <StudentProfile /> },
       {
         path: "student",
         element: <StudentLayout />,
