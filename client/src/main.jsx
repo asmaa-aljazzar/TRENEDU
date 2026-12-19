@@ -2,24 +2,22 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { Provider } from "react-redux";
 import { RouterProvider } from "react-router-dom";
+import { Toaster } from "sonner";
 import { store } from "./app/store";
 import { router } from "./app/router";
-import { Toaster } from "sonner";
-import ToastBridge from "./components/shared/toast/ToastBridge";
-import "./index.css";
 import ConfirmationProvider from "./components/shared/confirmation/ConfirmationProvider";
+import ToastBridge from "./components/shared/toast/ToastBridge";
+import "./styles/index.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <Provider store={store}>
-      <ConfirmationProvider> {/* Can use confirm({ title: "Delete this ..."}) */}
+      <ConfirmationProvider>
         <RouterProvider router={router} />
       </ConfirmationProvider>
 
-      <Toaster position="top-right" closeButton />
-      <ToastBridge /> 
+      <Toaster position="top-right" closeButton richColors />
+      <ToastBridge />
     </Provider>
   </StrictMode>
 );
-
-// The toast bridge is a small component we write to connect our Redux toast list to Sonner.

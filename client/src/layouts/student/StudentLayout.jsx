@@ -1,0 +1,51 @@
+import { useState } from "react";
+import { NavLink, Outlet } from "react-router-dom";
+import { Brand } from "../../components/shared/ui";
+import "./StudentLayout.css";
+
+const studentLinks = [
+    { label: "Explore", to: "/", end: true },
+    { label: "Browse courses", to: "/courses" },
+];
+
+export default function StudentLayout() {
+    const [menuOpen, setMenuOpen] = useState(false);
+
+    return (
+        <div className="student-layout">
+            <aside className="student-layout__sidebar" aria-label="Student workspace">
+                <div className="student-layout__sidebar-top">
+                    <Brand />
+
+                    <button
+                        type="button"
+                        className="student-layout__menu"
+                        aria-controls="student-navigation"
+                        aria-expanded={menuOpen}
+                        aria-label={menuOpen ? "Close student navigation" : "Open student navigation"}
+                        onClick={() => setMenuOpen((open) => !open)}
+                    >
+                        <span aria-hidden="true">{menuOpen ? "×" : "☰"}</span>
+                    </button>
+                </div>
+                <p className="student-layout__label">Student workspace</p>
+                <nav
+                    id="student-navigation"
+                    className="student-layout__nav"
+                    aria-label="Student navigation"
+                    data-open={menuOpen}
+                >
+                    {studentLinks.map(({ label, to, end }) => (
+                        <NavLink key={to} to={to} end={end} onClick={() => setMenuOpen(false)}>
+                            {label}
+                        </NavLink>
+                    ))}
+                </nav>
+            </aside>
+
+            <div className="student-layout__content">
+                <Outlet />
+            </div>
+        </div>
+    );
+}

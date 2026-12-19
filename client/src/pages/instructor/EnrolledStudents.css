@@ -1,0 +1,32 @@
+.enrolled-students {
+  max-width: 1100px;
+  margin: 40px auto;
+  padding: 0 4%;
+  color: #172846;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+.enrollment-controls, .enrolled-students nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-block: 16px;
+}
+
+.enrollment-filter {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.enrolled-students :is(button, select) {
+  max-width: 100%;
+  font: inherit;
+  padding: 6px 10px;
+}
+
+.enrollment-table { overflow-x: auto; }
+.enrollment-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.enrollment-table :is(th, td) { padding: 10px; border-bottom: 1px solid #dae3ea; }
+.enrollment-table thead { background: #edf6f4; }
