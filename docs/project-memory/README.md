@@ -11,6 +11,10 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Frontend handoff notes
 
+- [Login destinations by role](../frontend-login-role-redirect.md) records student, instructor, and admin redirects after sign-in.
+
+- [Course details to Course Player](../frontend-course-player-entry.md) records the enrolled student entry point to Asmaa’s lesson page.
+
 - [Course Player handoff cleanup](../frontend-course-player-lesson-step-12.md) records removal of the temporary sign-in form and download fixtures.
 
 - [Course Player resource downloads](../frontend-course-player-lesson-step-11.md) records the download button and local test setup.
