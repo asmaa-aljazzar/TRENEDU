@@ -1,0 +1,251 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&family=Space+Grotesk:wght@700&display=swap");
+
+:where(body:has(.lesson-shell)) {
+  margin: 0;
+}
+
+.lesson-shell {
+  --lesson-background: #f5efe4;
+  display: flow-root;
+  min-height: 100vh;
+  background: var(--lesson-background);
+}
+
+.lesson-page {
+  --lesson-surface: #fff9f1;
+  --lesson-border: #d9c9bd;
+  --lesson-text: #291821;
+  --lesson-muted: #65515a;
+  --lesson-active: #f8e4e7;
+  --lesson-accent: #84233f;
+
+  box-sizing: border-box;
+  max-width: 1044px;
+  min-height: 100vh;
+  margin-inline: auto;
+  padding: 48px 48px 48px 42px;
+  color: var(--lesson-text);
+  font: 400 16px / 1.25 "Manrope", sans-serif;
+}
+
+.lesson-page > header {
+  margin-bottom: 22px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--lesson-border);
+}
+
+.lesson-page > header h1 {
+  margin: 0;
+  font: 700 43px / 1.25 "Space Grotesk", sans-serif;
+}
+
+.lesson-page > header p {
+  margin: 0 0 8px;
+  color: var(--lesson-muted);
+}
+
+.lesson-page h2 {
+  margin: 0 0 16px;
+  font: 700 19px / 1.25 "Space Grotesk", sans-serif;
+}
+
+.lesson-page__player-row {
+  display: grid;
+  grid-template-columns: minmax(0, 612fr) minmax(0, 320fr);
+  gap: 22px;
+}
+
+.lesson-page__video,
+.lesson-loading__video {
+  position: relative;
+  align-self: start;
+  aspect-ratio: 612 / 326;
+  overflow: hidden;
+}
+
+.lesson-page__video {
+  display: grid;
+  place-items: center;
+  background: var(--lesson-text);
+  color: var(--lesson-surface);
+  text-align: center;
+}
+
+.lesson-page__iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.lesson-page__player-row > aside,
+.lesson-page > section,
+.lesson-loading__panel {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--lesson-border);
+  background: var(--lesson-surface);
+}
+
+.lesson-page > section {
+  margin-top: 22px;
+}
+
+.lesson-page__player-row > aside ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: lesson;
+}
+
+.lesson-page__player-row > aside ol > li {
+  counter-increment: lesson;
+}
+
+.lesson-page__player-row > aside ol > li + li {
+  margin-top: 6px;
+}
+
+.lesson-page__player-row > aside ol a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-height: 42px;
+  padding: 8px 10px;
+  color: var(--lesson-text);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.lesson-page__player-row > aside ol a::before {
+  content: counter(lesson, decimal-leading-zero);
+}
+
+.lesson-page__player-row > aside ol a:hover,
+.lesson-page__player-row > aside ol a[aria-current="page"] {
+  background: var(--lesson-active);
+}
+
+.lesson-page__player-row > aside ol a[aria-current="page"] {
+  font-weight: 700;
+}
+
+.lesson-page a:focus-visible {
+  outline: 2px solid var(--lesson-text);
+  outline-offset: 2px;
+}
+
+.lesson-page__reading {
+  color: var(--lesson-muted);
+  overflow-wrap: anywhere;
+}
+
+.lesson-page__reading > :last-child {
+  margin-bottom: 0;
+}
+
+.lesson-page__reading a {
+  color: var(--lesson-accent);
+  text-underline-offset: 0.2em;
+}
+
+.lesson-resources__list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lesson-resources__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--lesson-border);
+  color: var(--lesson-accent);
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.lesson-resources__link:hover {
+  background: var(--lesson-active);
+}
+
+.lesson-loading {
+  display: grid;
+  align-content: start;
+  gap: 22px;
+}
+
+.lesson-loading__video > div {
+  position: absolute;
+  inset: 0;
+}
+
+.lesson-loading__panel {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+
+.lesson-loading__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.lesson-completion {
+  margin-block: 22px;
+}
+
+.lesson-completion__button {
+  min-height: 44px;
+  min-width: 192px;
+  padding: 10px 16px;
+  border: 1px solid var(--lesson-accent);
+  background: var(--lesson-accent);
+  color: #fff9f1;
+  font: 700 14px / 1.25 "Manrope", sans-serif;
+  cursor: pointer;
+}
+
+.lesson-completion__button--undo {
+  background: var(--lesson-surface);
+  color: var(--lesson-accent);
+}
+
+.lesson-completion__button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.lesson-completion__button:focus-visible {
+  outline: 2px solid var(--lesson-text);
+  outline-offset: 3px;
+}
+
+@media (max-width: 48rem) {
+  .lesson-page {
+    padding: 24px 16px;
+  }
+
+  .lesson-page > header h1 {
+    font-size: 32px;
+  }
+
+  .lesson-page__player-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
