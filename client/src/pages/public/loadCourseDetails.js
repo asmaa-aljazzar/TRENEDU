@@ -1,4 +1,4 @@
-import api from "../../api";
+import api from "../../services/api";
 
 export async function loadCourseDetails({ params, request }) {
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(params.slug)) return { notFound: true };

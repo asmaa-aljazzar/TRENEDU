@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import api, { sessionRequest } from "../../api";
+import api, { sessionRequest } from "../../services/api";
 import CoursePerformanceReport from "../../components/instructor/CoursePerformance/CoursePerformanceReport";
 import "./CoursePerformance.css";
 

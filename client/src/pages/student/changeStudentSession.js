@@ -1,4 +1,4 @@
-import { sessionRequest } from "../../api";
+import { sessionRequest } from "../../services/api";
 
 export async function changeStudentSession({ request }) {
   const form = await request.formData();

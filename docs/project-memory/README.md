@@ -11,6 +11,8 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Frontend handoff notes
 
+- [Frontend router conflict resolution](../frontend-router-conflict-resolution.md) records the combined route tree and how overlapping catalog routes were resolved.
+
 - [Student Course Recommendations](../frontend-student-course-recommendations.md) records the ranked list, details navigation, and seeded test cases.
 
 - [Student Course Progress](../frontend-student-course-progress.md) records the course totals, lesson statuses, and seeded test cases.

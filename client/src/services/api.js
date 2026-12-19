@@ -37,3 +37,15 @@ export async function allPages(path, signal) {
     if (page >= (data.meta?.last_page ?? 1)) return rows
   }
 }
+
+export function sessionRequest(path, data) {
+    const apiBase = api.defaults.baseURL?.replace(/\/$/, "") || "/api";
+    const baseURL = new URL("../", new URL(`${apiBase}/`, window.location.origin)).href;
+    return api({
+        url: path,
+        baseURL,
+        method: path === "sanctum/csrf-cookie" ? "get" : "post",
+        headers: { Accept: "application/json" },
+        data,
+    });
+}

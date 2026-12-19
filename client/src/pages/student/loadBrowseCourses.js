@@ -1,4 +1,4 @@
-import api from "../../api";
+import api from "../../services/api";
 
 export const courseFilters = {
   pricing: { "": "All prices", free: "Free", paid: "Paid" },
