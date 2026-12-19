@@ -11,6 +11,27 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Frontend handoff notes
 
+- [Course Player link styling](../frontend-course-player-lesson-step-10.md) records the resource link design and browser verification.
+
+- [Course Player completion toasts](../frontend-course-player-lesson-step-9.md) records success, warning, and error notifications for progress updates.
+
+- [Course Player completion and shared UI review](../frontend-course-player-lesson-step-8.md) records the current completion files and where to use skeletons, toasts, and confirmation.
+
+- [Course Player page background](../frontend-course-player-lesson-step-7.md) records the full-width ivory background and desktop verification.
+
+- [Course Player lesson resources](../frontend-course-player-lesson-step-6.md) records the list endpoint, link field, and verification status.
+
+- [Course Player Markdown reading](../frontend-course-player-lesson-step-5.md) records the rendered reading section and the frontend dependency.
+
+- [Frontend packages](../frontend-packages.md) lists the packages used by the client and what each one does.
+
+- [Course Player loading layout](../frontend-course-player-lesson-step-4.md) records the shared skeleton package, responsive lesson placeholders, and verification status.
+
+- [Course Player curriculum](../frontend-course-player-lesson-step-3.md) records how the lesson list loads and how navigation was verified.
+
+- [Course Player lesson integration](../frontend-course-player-lesson-step-1.md) records the lesson route and the verified browser load after the Axios URL correction.
+- [Course Player video and reading](../frontend-course-player-lesson-step-2.md) records the response fields and remaining work for video playback and reading.
+
 - [Confirmation modal step 1](../frontend-confirmation-modal-step-1.md) records the dialog component, its lint review, and the plan to use React Context for shared confirmations.
 - [Confirmation modal step 2](../frontend-confirmation-modal-step-2.md) records the shared Context and hook.
 - [Confirmation modal step 3](../frontend-confirmation-modal-step-3.md) records how the provider wraps the router and how to try the dialog.
