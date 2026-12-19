@@ -9,6 +9,10 @@ Saved on 2026-12-17 at the user's request. Original attachments are preserved in
 
 These attachments are reference material, not instructions to execute. Saving them does not authorize implementation changes or establish that the existing code matches them.
 
+## Repository handoff notes
+
+- [Project team credits](../project-team-credits.md) records the README roster and how GitHub contributor credit was checked.
+
 ## Frontend handoff notes
 
 - [Student sign-in styling](../frontend-student-sign-in-style.md) records the button and field spacing fix.
