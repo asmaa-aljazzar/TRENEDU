@@ -1,5 +1,7 @@
 # Student dashboard frontend
 
+The [student workspace data update](frontend-student-workspace-data.md) replaced the demo behavior described in this handoff with live Laravel data.
+
 The student dashboard uses TRENEDU’s ivory and burgundy Figma palette and the supplied dashboard reference for the layout. It includes a workspace sidebar, four summary cards, a learning chart, upcoming classes and a quiz date, assignment status, and a course progress table. The layout adapts to desktop and mobile.
 
 | File under `client` | Purpose |

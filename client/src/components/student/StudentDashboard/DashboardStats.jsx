@@ -1,22 +1,25 @@
 import StatCard from "./StatCard";
 
-const stats = [
-  { id: "enrolled", label: "Enrolled Courses", icon: "courses", value: "04", progress: 69 },
-  { id: "assignments", label: "Total Assignments", icon: "assignments", value: "32",
-    action: "View assignments", href: "#assignments" },
-  { id: "completed", label: "Completed Courses", icon: "check", value: "01",
-    action: "View courses", href: "#my-courses" },
-  { id: "quiz", label: "Upcoming Quiz", icon: "calendar", value: "7", unit: "days",
-    action: "View schedule", href: "#schedule" },
-];
+export default function DashboardStats({ meta, onShowCompleted }) {
+  const { total, completed } = meta.lesson_progress;
+  const progress = total ? Math.round(completed * 100 / total) : 0;
+  const quizDate = meta.next_quiz_due_at;
+  const quiz = quizDate
+    ? new Intl.DateTimeFormat("en", { month: "short", day: "numeric" }).format(new Date(quizDate))
+    : "None";
+  const stats = [
+    { id: "enrolled", label: "Enrolled Courses", icon: "courses", value: meta.enrolled_courses_total, progress },
+    { id: "assignments", label: "Total Assignments", icon: "assignments", value: meta.assignment_counts.total,
+      action: "View assignments", href: "#assignments" },
+    { id: "completed", label: "Completed Courses", icon: "check", value: meta.completed_courses_total,
+      action: "View courses", href: "#my-courses", onAction: onShowCompleted },
+    { id: "quiz", label: "Next Quiz", icon: "calendar", value: quiz,
+      action: "View schedule", href: "#schedule" },
+  ];
 
-export default function DashboardStats({ onShowCompleted }) {
   return (
     <section className="dashboard-stats" aria-label="Learning statistics">
-      {stats.map((stat) => (
-        <StatCard key={stat.id} {...stat}
-          onAction={stat.id === "completed" ? onShowCompleted : undefined} />
-      ))}
+      {stats.map((stat) => <StatCard key={stat.id} {...stat} />)}
     </section>
   );
 }

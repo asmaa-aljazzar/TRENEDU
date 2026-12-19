@@ -112,7 +112,7 @@ body:has(.student-dashboard) {
 .dashboard-brand-dot { color: var(--dashboard-accent); }
 .dashboard-nav { display: grid; gap: 5px; }
 
-.dashboard-nav a {
+.dashboard-nav :is(a, .dashboard-logout) {
   display: flex;
   align-items: center;
   gap: 11px;
@@ -124,9 +124,22 @@ body:has(.student-dashboard) {
   font-weight: 700;
 }
 
-.dashboard-nav a svg { color: var(--dashboard-muted); }
-.dashboard-nav a:hover { background: var(--dashboard-panel); }
+.dashboard-nav :is(a, .dashboard-logout) svg { color: var(--dashboard-muted); }
+.dashboard-nav :is(a, .dashboard-logout):hover { background: var(--dashboard-panel); }
 
+.student-dashboard .dashboard-logout {
+  width: 100%;
+  background: transparent;
+  color: var(--dashboard-accent-deep);
+  text-align: start;
+}
+
+.dashboard-logout:disabled { cursor: default; opacity: .65; }
+.student-dashboard .dashboard-logout-error {
+  margin: 8px 11px 0;
+  color: var(--dashboard-accent-deep);
+  font-size: 12px;
+}
 .dashboard-nav a[aria-current] {
   color: var(--dashboard-accent-deep);
   background: var(--dashboard-panel);
@@ -557,8 +570,8 @@ body:has(.student-dashboard) {
   .dashboard-sidebar nav { grid-column: 1 / -1; grid-row: 2; overflow-x: auto; padding: 3px; margin-inline: -3px; }
   .dashboard-brand { align-self: center; margin: 0; font-size: 22px; }
   .dashboard-nav { display: flex; flex-wrap: wrap; }
-  .dashboard-nav a { min-height: 36px; white-space: nowrap; font-size: 12px; gap: 6px; padding: 6px 8px; }
-  .dashboard-nav a svg { width: 15px; height: 15px; }
+  .dashboard-nav :is(a, .dashboard-logout) { min-height: 36px; white-space: nowrap; font-size: 12px; gap: 6px; padding: 6px 8px; }
+  .dashboard-nav :is(a, .dashboard-logout) svg { width: 15px; height: 15px; }
   .sidebar-profile { margin: 0; padding: 0; border: 0; }
   .sidebar-profile strong { font-size: 12px; }
   .sidebar-avatar { width: 32px; height: 32px; font-size: 12px; }

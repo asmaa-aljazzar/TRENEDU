@@ -1,113 +1,91 @@
 import { useEffect, useRef, useState } from "react";
+import api from "../../../api";
 import DashboardIcon from "./DashboardIcon";
 
-const courses = [
-  {
-    id: "photography", title: "The Art of Seeing", category: "Photography",
-    lesson: "Read the light", updated: "Dec 18, 2026", date: "2026-12-18", progress: 67,
-    practice: "Photograph one subject next to a window from three directions. Compare the shadow edges and the way the subject separates from the background.",
-  },
-  {
-    id: "filmmaking", title: "Cinematic Filmmaking", category: "Filmmaking",
-    lesson: "Coverage and movement", updated: "Dec 16, 2026", date: "2026-12-16", progress: 33,
-    practice: "Film one action from a wide shot and two complementary angles. Before you cut them together, check that movement and eyelines agree.",
-  },
-  {
-    id: "editing", title: "The Editor’s Eye", category: "Video Editing",
-    lesson: "Cut on movement", updated: "Dec 14, 2026", date: "2026-12-14", progress: 75,
-    practice: "Try cutting between two angles during a gesture. Move the cut a few frames earlier and later, then compare when the motion feels most continuous.",
-  },
-  {
-    id: "color", title: "Color as Story", category: "Color Grading",
-    lesson: "Create a look", updated: "Dec 12, 2026", date: "2026-12-12", progress: 100,
-    practice: "Grade a short sequence in two different palettes. Compare where each grade draws your eye and how it changes the feeling of the scene.",
-  },
-];
+const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
 
-export default function ContinueLearning({ query, filter, onFilterChange }) {
+export default function ContinueLearning({ courses, total, query, filter, onFilterChange }) {
   const dialog = useRef(null);
-  const [preview, setPreview] = useState(null);
+  const [selected, setSelected] = useState(null);
+  const [lessons, setLessons] = useState(null);
+  const [lessonError, setLessonError] = useState(false);
   const search = query.trim().toLowerCase();
-  const filtered = courses.filter((course) => {
-    const meetsFilter = filter !== "completed" || course.progress === 100;
-    const searchable = [course.title, course.category, course.lesson].join(" ").toLowerCase();
-    return meetsFilter && searchable.includes(search);
-  });
+  const shown = courses.filter(({ course, status, progress }) =>
+    (filter !== "completed" || status === "completed" || progress.completion_percentage === 100)
+    && course.title.toLowerCase().includes(search));
 
   useEffect(() => {
-    if (preview) dialog.current.showModal();
-  }, [preview]);
+    if (!selected) return;
+    dialog.current.showModal();
+    const controller = new AbortController();
+
+    api.get("/student/courses/" + selected.id + "/lessons", { params: { per_page: 100 }, signal: controller.signal })
+      .then(({ data }) => { if (!controller.signal.aborted) setLessons(data); })
+      .catch(() => { if (!controller.signal.aborted) setLessonError(true); });
+
+    return () => controller.abort();
+  }, [selected]);
+
+  function showLessons(course) {
+    setLessons(null);
+    setLessonError(false);
+    setSelected(course);
+  }
 
   return (
     <section className="dashboard-panel continue-learning" id="my-courses" aria-labelledby="courses-title">
       <div className="dashboard-panel-head">
         <div>
           <h2 id="courses-title" tabIndex={-1}>Continue Learning</h2>
-          <p>Pick up where you left off.</p>
+          {total > courses.length && <p>Showing the {courses.length} most recent enrollments.</p>}
         </div>
         <div className="period-controls" role="group" aria-label="Filter courses">
           <button type="button" aria-pressed={filter === "all"} onClick={() => onFilterChange("all")}>All courses</button>
           <button type="button" aria-pressed={filter === "completed"} onClick={() => onFilterChange("completed")}>Completed</button>
         </div>
       </div>
-
-      {filtered.length ? (
+      {shown.length ? (
         <div className="course-table-wrap">
           <table className="dashboard-course-table">
-            <thead>
-              <tr>
-                <th scope="col">Course</th>
-                <th scope="col">Last lesson</th>
-                <th scope="col">Last active</th>
-                <th scope="col">Progress</th>
-                <th scope="col"><span className="dashboard-visually-hidden">Open lesson</span></th>
-              </tr>
-            </thead>
+            <thead><tr>
+              <th scope="col">Course</th><th scope="col">Lessons completed</th><th scope="col">Enrolled on</th>
+              <th scope="col">Progress</th><th scope="col"><span className="dashboard-visually-hidden">Course lessons</span></th>
+            </tr></thead>
             <tbody>
-              {filtered.map((course) => (
-                <tr key={course.id}>
-                  <th scope="row">
-                    <div className="course-info">
-                      <img src={"/student-dashboard/" + course.id + ".jpg"} alt="" width="48" height="36" />
-                      <span><strong>{course.title}</strong><small>{course.category}</small></span>
-                    </div>
-                  </th>
-                  <td>{course.lesson}</td>
-                  <td><time dateTime={course.date}>{course.updated}</time></td>
-                  <td>
-                    <div className="course-progress">
-                      <progress value={course.progress} max={100} aria-label={course.title + " progress"} />
-                      <span>{course.progress}%</span>
-                    </div>
-                  </td>
-                  <td>
-                    <button type="button" className="course-action" onClick={() => setPreview(course)}
-                      aria-label={"Preview " + course.title + " lesson"}>
-                      <DashboardIcon name={course.progress === 100 ? "check" : "play"} size={14} />
-                      <span>{course.progress === 100 ? "Review" : "Resume"}</span>
-                    </button>
-                  </td>
+              {shown.map(({ enrollment_id, course, enrolled_at, progress }) => (
+                <tr key={enrollment_id}>
+                  <th scope="row"><div className="course-info"><strong>{course.title}</strong></div></th>
+                  <td>{progress.completed_lessons} of {progress.total_lessons}</td>
+                  <td>{enrolled_at && <time dateTime={enrolled_at}>{dateFormat.format(new Date(enrolled_at))}</time>}</td>
+                  <td><div className="course-progress">
+                    <progress value={progress.completion_percentage} max={100} aria-label={course.title + " progress"} />
+                    <span>{progress.completion_percentage}%</span>
+                  </div></td>
+                  <td><button type="button" className="course-action" onClick={() => showLessons(course)} aria-label={"View lessons for " + course.title}>
+                    <DashboardIcon name="courses" size={14} /><span>View lessons</span>
+                  </button></td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      ) : <p className="course-empty" role="status">No courses match your search.</p>}
-
-      <dialog className="course-dialog" ref={dialog} onClose={() => setPreview(null)} aria-labelledby="lesson-preview-title">
-        {preview && (
+      ) : <p className="course-empty" role="status">{total ? "No courses match this view." : "You haven’t enrolled in any courses yet."}</p>}
+      <dialog className="course-dialog" ref={dialog} onClose={() => setSelected(null)} aria-labelledby="course-lessons-title">
+        {selected && (
           <>
             <div className="course-dialog-head">
-              <p>{preview.title}</p>
-              <form method="dialog">
-                <button type="submit" className="course-action" aria-label="Close lesson preview">
-                  <DashboardIcon name="close" size={19} />
-                </button>
-              </form>
+              <h2 id="course-lessons-title">{selected.title}</h2>
+              <form method="dialog"><button className="course-action" aria-label="Close lessons"><DashboardIcon name="close" size={19} /></button></form>
             </div>
-            <img src={"/student-dashboard/" + preview.id + ".jpg"} alt="" />
-            <h2 id="lesson-preview-title">{preview.lesson}</h2>
-            <p>{preview.practice}</p>
+            {lessonError ? <p role="alert">Couldn’t load course lessons.</p>
+              : !lessons ? <p role="status">Loading lessons…</p>
+                : lessons.data.length ? (
+                  <>
+                    {lessons.meta.total > lessons.data.length && <p>Showing the first {lessons.data.length} lessons.</p>}
+                    <ol>{lessons.data.map((lesson) => <li key={lesson.id}>{lesson.title}</li>)}</ol>
+                  </>
+                )
+                  : <p>No lessons are available.</p>}
           </>
         )}
       </dialog>

@@ -1,5 +1,8 @@
-import { useEffect, useState } from "react";
-import api from "../api";
+import { useState } from "react";
+import api, { prepareSession } from "../api";
+import StudentDataState from "../components/student/StudentDataState";
+import { loadStudentProfile } from "../features/student/studentApi";
+import useStudentData from "../features/student/useStudentData";
 import DashboardSidebar from "../components/student/StudentDashboard/DashboardSidebar";
 import ProfileHeader from "../components/student/StudentProfile/ProfileHeader";
 import ProfileDetails from "../components/student/StudentProfile/ProfileDetails";
@@ -9,47 +12,12 @@ import "./StudentDashboard.css";
 import "./StudentProfile.css";
 
 export default function StudentProfile() {
-  const [profile, setProfile] = useState(null);
-  const [loadError, setLoadError] = useState("");
-  const [loadAttempt, setLoadAttempt] = useState(0);
+  const { data: profile, setData: setProfile, error, retry } = useStudentData(loadStudentProfile);
   const [editing, setEditing] = useState(false);
   const [notice, setNotice] = useState("");
 
-  useEffect(() => {
-    const controller = new AbortController();
-
-    api.get("/user", { signal: controller.signal })
-      .then(({ data }) => {
-        if (controller.signal.aborted) return;
-        if (data.data.role === "student") {
-          setProfile(data.data);
-        } else {
-          setLoadError("This profile page is available to students only.");
-        }
-      })
-      .catch((error) => {
-        if (controller.signal.aborted) return;
-        const status = error.response?.status;
-        if (status === 401) {
-          setLoadError("Sign in with a student account to view your profile.");
-        } else if (status === 403) {
-          setLoadError(error.response.data.message || "You don’t have access to this profile.");
-        } else {
-          setLoadError("We couldn’t load your profile. Try again.");
-        }
-      });
-
-    return () => controller.abort();
-  }, [loadAttempt]);
-
-  function retry() {
-    setLoadError("");
-    setLoadAttempt((attempt) => attempt + 1);
-  }
-
   async function save(changes) {
-    const apiRoot = new URL(api.defaults.baseURL.replace(/\/?$/, "/"), window.location.origin);
-    await api.get(new URL("../sanctum/csrf-cookie", apiRoot).href);
+    await prepareSession();
     const { data } = await api.patch("/student/profile", changes);
     setProfile(data.data);
     setEditing(false);
@@ -62,16 +30,7 @@ export default function StudentProfile() {
       <DashboardSidebar studentName={profile?.name} currentPage="profile" />
       <main className="dashboard-content student-profile-content" id="student-profile-content" tabIndex={-1}>
         <ProfileHeader />
-        {!profile && (
-          <section className="dashboard-panel profile-card">
-            {loadError ? (
-              <>
-                <p className="profile-error" role="alert">{loadError}</p>
-                <button type="button" className="profile-button profile-retry" onClick={retry}>Try again</button>
-              </>
-            ) : <p role="status">Loading profile…</p>}
-          </section>
-        )}
+        {!profile && <StudentDataState error={error} retry={retry} />}
         {profile && (
           <div className="profile-grid">
             <ProfileDetails profile={profile} />

@@ -10,4 +10,12 @@ const api = axios.create({
     },
 });
 
+export function sessionUrl(path) {
+    const apiRoot = new URL(api.defaults.baseURL.replace(/\/?$/, "/"), window.location.origin);
+    return new URL("../" + path, apiRoot).href;
+}
+
+export function prepareSession() {
+    return api.get(sessionUrl("sanctum/csrf-cookie"));
+}
 export default api;

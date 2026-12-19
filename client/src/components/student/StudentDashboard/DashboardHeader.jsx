@@ -1,6 +1,6 @@
 import DashboardIcon from "./DashboardIcon";
 
-export default function DashboardHeader({ firstName, query, onQueryChange }) {
+export default function DashboardHeader({ firstName, date, query, onQueryChange }) {
   function showSearchResults(event) {
     event.preventDefault();
     const resultsHeading = document.getElementById("courses-title");
@@ -15,9 +15,9 @@ export default function DashboardHeader({ firstName, query, onQueryChange }) {
           <input type="search" aria-label="Search your courses" placeholder="Search your courses"
             value={query} onChange={(event) => onQueryChange(event.target.value)} />
         </form>
-        <a className="dashboard-date" href="#schedule" aria-label="View schedule for December 2026">
+        <a className="dashboard-date" href="#schedule" aria-label="View upcoming deadlines">
           <DashboardIcon name="calendar" size={16} />
-          <span>Dec 2026</span>
+          <time dateTime={date}>{new Intl.DateTimeFormat("en", { month: "short", year: "numeric" }).format(new Date(date))}</time>
         </a>
       </div>
       <div className="dashboard-welcome">
