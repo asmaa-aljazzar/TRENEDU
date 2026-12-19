@@ -11,6 +11,10 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Frontend handoff notes
 
+- [Course Player handoff cleanup](../frontend-course-player-lesson-step-12.md) records removal of the temporary sign-in form and download fixtures.
+
+- [Course Player resource downloads](../frontend-course-player-lesson-step-11.md) records the download button and local test setup.
+
 - [Course Player link styling](../frontend-course-player-lesson-step-10.md) records the resource link design and browser verification.
 
 - [Course Player completion toasts](../frontend-course-player-lesson-step-9.md) records success, warning, and error notifications for progress updates.

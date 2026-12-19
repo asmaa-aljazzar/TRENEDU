@@ -1,4 +1,6 @@
 import useLessonResources from "./useLessonResources";
+import LessonResourceDownload from "./LessonResourceDownload";
+
 
 export default function LessonResources({ courseId, lessonId }) {
     const result = useLessonResources(courseId, lessonId);
@@ -19,7 +21,7 @@ export default function LessonResources({ courseId, lessonId }) {
                         const title = resource.title || "Open resource";
 
                         return (
-                            <li key={resource.id}>
+                            <li key={resource.id} className="lesson-resources__item">
                                 <a
                                     className="lesson-resources__link"
                                     href={resource.file_url}
@@ -30,6 +32,7 @@ export default function LessonResources({ courseId, lessonId }) {
                                     <span>{title}</span>
                                     <span aria-hidden="true">↗</span>
                                 </a>
+                                <LessonResourceDownload resource={resource} />
                             </li>
                         );
                     })}
