@@ -15,7 +15,7 @@ export default function CourseSearchResults() {
   }
 
   return (
-    <main className="course-catalog" aria-busy={loading}>
+    <section className="course-catalog" aria-busy={loading}>
       <h1>Course search results</h1>
       {/* Placeholder for shared catalog navigation. */}
       <p><Link to="/courses">Browse all courses</Link></p>
@@ -55,6 +55,6 @@ export default function CourseSearchResults() {
           )}
         </>
       )}
-    </main>
+    </section>
   );
 }

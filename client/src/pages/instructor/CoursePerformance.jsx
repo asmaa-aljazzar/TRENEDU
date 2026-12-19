@@ -66,7 +66,7 @@ export default function CoursePerformance() {
   }
 
   return (
-    <main className="course-performance">
+    <section className="course-performance">
       <header className="performance-header">
         <h1>Course performance reports</h1>
         {(status === "ready" || status === "denied") &&
@@ -96,6 +96,6 @@ export default function CoursePerformance() {
           <CoursePerformanceReport report={report} />
         </>
       )}
-    </main>
+    </section>
   );
 }

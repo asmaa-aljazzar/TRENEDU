@@ -1,15 +1,15 @@
 .page {
-  --payment-paper: #fff9f1;
-  --payment-ink: #291821;
-  --payment-muted: #635854;
-  --payment-wine: #892844;
-  --payment-line: #d9c9bd;
+  --payment-paper: var(--paper);
+  --payment-ink: var(--ink);
+  --payment-muted: var(--muted);
+  --payment-wine: var(--wine);
+  --payment-line: var(--line);
   box-sizing: border-box;
   min-height: 100dvh;
   padding: clamp(1rem, 4vw, 3rem);
-  background: #f5efe4;
+  background: var(--canvas);
   color: var(--payment-ink);
-  font: 1rem/1.5 "Dashboard Manrope", Manrope, system-ui, sans-serif;
+  font: 1rem/1.5 var(--body-font);
 }
 
 .content {
@@ -18,7 +18,7 @@
 }
 
 .page :is(h1, h2) {
-  font-family: "Dashboard Space Grotesk", "Space Grotesk", system-ui, sans-serif;
+  font-family: var(--heading-font);
 }
 
 .page h1 {
@@ -46,7 +46,8 @@
   min-width: 0;
   padding: clamp(1rem, 3vw, 1.5rem);
   border: 1px solid var(--payment-line);
-  border-radius: 0.75rem;
+  border-radius: var(--panel-radius);
+  box-shadow: var(--panel-shadow);
   background: var(--payment-paper);
   overflow-wrap: anywhere;
 }
@@ -79,7 +80,7 @@
   min-height: 2.75rem;
   padding: 0.45rem 1rem;
   border: 1px solid var(--payment-wine);
-  border-radius: 0.5rem;
+  border-radius: var(--control-radius);
   font: inherit;
   font-weight: 600;
   text-decoration: none;
@@ -122,7 +123,8 @@
   white-space: nowrap;
   overflow-wrap: normal;
 }
-.table thead { background: #e6dccc; }
+.table thead { background: var(--sand); }
+.table tbody tr:nth-child(even) { background: var(--canvas); }
 .table .reference { min-width: 9rem; max-width: 15rem; white-space: normal; overflow-wrap: anywhere; }
 .metrics, .reportSections { display: grid; gap: 1rem; margin-block: 1.5rem; }
 .metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }

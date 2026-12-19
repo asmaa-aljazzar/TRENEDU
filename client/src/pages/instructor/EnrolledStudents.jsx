@@ -19,7 +19,7 @@ export default function EnrolledStudents() {
   }
 
   return (
-    <main className="enrolled-students" aria-busy={loading}>
+    <section className="enrolled-students" aria-busy={loading}>
       <h1>Enrolled students</h1>
       {/* Placeholder for shared instructor navigation and feedback. */}
       <Link to="/instructor/course-performance">
@@ -92,6 +92,6 @@ export default function EnrolledStudents() {
           )}
         </>
       )}
-    </main>
+    </section>
   );
 }

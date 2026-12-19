@@ -27,6 +27,7 @@ export default function ConfirmationModal({
 
     return (
         <dialog
+            className="confirmation-dialog"
             ref={dialogRef} // dialogRef.current to get the element
             aria-labelledby={titleId}
             aria-describedby={messageId}
@@ -38,12 +39,14 @@ export default function ConfirmationModal({
             <h2 id={titleId}>{title}</h2>
             <p id={messageId}>{message}</p>
 
-            <button type="button" onClick={onCancel}>
-                Cancel
-            </button>
-            <button type="button" onClick={onConfirm}>
-                {confirmLabel}
-            </button>
+            <div className="actions">
+                <button className="secondary" type="button" onClick={onCancel} autoFocus>
+                    Cancel
+                </button>
+                <button type="button" onClick={onConfirm}>
+                    {confirmLabel}
+                </button>
+            </div>
         </dialog>
     );
 }

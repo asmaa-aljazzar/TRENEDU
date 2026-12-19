@@ -1,15 +1,24 @@
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { Brand } from '../../components/shared/ui'
-import { useState } from "react";
+import { useRef, useState } from "react";
 import "./PublicLayout.css";
 
 export function PublicLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef(null);
+  function dismissMenu(event) {
+    if (menuOpen && event.key === "Escape") {
+      setMenuOpen(false);
+      menuButton.current?.focus();
+    }
+  }
   return <>
-    <header className="site-header public-site-header">
+    <a className="button skip-content" href="#site-content">Skip to content</a>
+    <header className="site-header public-site-header" onKeyDown={dismissMenu}>
       <Brand />
 
       <button
+        ref={menuButton}
         type="button"
         className="public-site-header__menu"
         aria-expanded={menuOpen}
@@ -41,7 +50,7 @@ export function PublicLayout() {
       <Link className="button secondary" to="/login">Log in</Link>
     </header>
 
-    <main><Outlet /></main>
+    <main className="site-main" id="site-content" tabIndex={-1}><Outlet /></main>
 
     <footer className="site-footer">
       <Brand />

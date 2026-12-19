@@ -6,7 +6,7 @@ export default function EnrollmentTable({ enrollments }) {
   if (!enrollments.length) return <p>No enrollments match this view.</p>;
 
   return (
-    <div className="enrollment-table">
+    <div className="enrollment-table" role="region" aria-label="Enrollment records" tabIndex={0}>
       {/* Placeholder for the shared table. */}
       <table aria-label="Enrolled students">
         <thead>

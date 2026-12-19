@@ -1,47 +1,26 @@
-@font-face {
-  font-family: "Dashboard Manrope";
-  src: url("/student-dashboard/manrope-latin-400-normal.woff2") format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Dashboard Manrope";
-  src: url("/student-dashboard/manrope-latin-700-normal.woff2") format("woff2");
-  font-weight: 700;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Dashboard Space Grotesk";
-  src: url("/student-dashboard/space-grotesk-latin-700-normal.woff2") format("woff2");
-  font-weight: 700;
-  font-display: swap;
-}
-
 body:has(.student-dashboard) {
   margin: 0;
   background: #f5efe4;
 }
 
 .student-dashboard {
-  --dashboard-bg: #f5efe4;
+  --dashboard-bg: var(--canvas);
   --dashboard-sidebar: #eee4d5;
-  --dashboard-panel: #fbf6ee;
-  --dashboard-ink: #291821;
-  --dashboard-accent: #892844;
+  --dashboard-panel: var(--paper);
+  --dashboard-ink: var(--ink);
+  --dashboard-accent: var(--wine);
   --dashboard-accent-deep: #702039;
   --dashboard-rose: #c68c9d;
   --dashboard-tinted: #f1e0e3;
-  --dashboard-line: #decec2;
+  --dashboard-line: var(--line);
   --dashboard-muted: #6d585f;
-  --dashboard-display: "Dashboard Space Grotesk", "Segoe UI", sans-serif;
+  --dashboard-display: var(--heading-font);
   display: grid;
   grid-template-columns: 224px minmax(0, 1fr);
   min-height: 100vh;
   color: var(--dashboard-ink);
   background: var(--dashboard-bg);
-  font: 400 14px/1.5 "Dashboard Manrope", "Segoe UI", sans-serif;
+  font: 400 14px/1.5 var(--body-font);
 }
 
 .student-dashboard *, .student-dashboard *::before, .student-dashboard *::after { box-sizing: border-box; }
@@ -264,7 +243,7 @@ body:has(.student-dashboard) {
   letter-spacing: -.065em;
 }
 
-.stat-value span { font: 700 15px/1 "Dashboard Manrope", sans-serif; letter-spacing: normal; }
+.stat-value span { font: 700 15px/1 var(--body-font); letter-spacing: normal; }
 .stat-action {
   display: flex;
   align-items: center;

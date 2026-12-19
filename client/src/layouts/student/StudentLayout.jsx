@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { Brand } from "../../components/shared/ui";
 import "./StudentLayout.css";
@@ -6,18 +6,32 @@ import "./StudentLayout.css";
 const studentLinks = [
     { label: "Explore", to: "/", end: true },
     { label: "Browse courses", to: "/courses" },
+    { label: "Dashboard", to: "/student/dashboard" },
+    { label: "Progress", to: "/student/course-progress" },
+    { label: "Materials", to: "/student/course-materials" },
+    { label: "Recommendations", to: "/student/course-recommendations" },
+    { label: "Payment history", to: "/student/payment-history" },
 ];
 
 export default function StudentLayout() {
     const [menuOpen, setMenuOpen] = useState(false);
+    const menuButton = useRef(null);
+
+    function dismissMenu(event) {
+        if (menuOpen && event.key === "Escape") {
+            setMenuOpen(false);
+            menuButton.current?.focus();
+        }
+    }
 
     return (
         <div className="student-layout">
-            <aside className="student-layout__sidebar" aria-label="Student workspace">
+            <aside className="student-layout__sidebar" aria-label="Student workspace" onKeyDown={dismissMenu}>
                 <div className="student-layout__sidebar-top">
                     <Brand />
 
                     <button
+                        ref={menuButton}
                         type="button"
                         className="student-layout__menu"
                         aria-controls="student-navigation"

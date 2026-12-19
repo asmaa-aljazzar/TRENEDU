@@ -1,0 +1,70 @@
+@font-face {
+  font-family: Manrope;
+  src: url("/student-dashboard/manrope-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Manrope;
+  src: url("/student-dashboard/manrope-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/student-dashboard/space-grotesk-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  --canvas: #f5efe4;
+  --paper: #fff9f1;
+  --ink: #291821;
+  --muted: #65515a;
+  --wine: #892844;
+  --wine-dark: #702039;
+  --sand: #e6dccc;
+  --line: #d9c9bd;
+  --selected: #f8e4e7;
+  --success: #305a43;
+  --success-surface: #e2ebdf;
+  --warning: #694628;
+  --warning-surface: #f0e2cc;
+  --danger: #922b3d;
+  --heading-font: "Space Grotesk", system-ui, sans-serif;
+  --body-font: Manrope, system-ui, sans-serif;
+  --control-radius: .5rem;
+  --panel-radius: .85rem;
+  --panel-shadow: 0 2px 5px rgb(41 24 33 / 5%);
+  --raised-shadow: 0 12px 28px rgb(41 24 33 / 10%);
+  --control-time: 150ms;
+  --component-time: 210ms;
+  --entrance-time: 320ms;
+  --ease-out: cubic-bezier(.2, .65, .3, 1);
+}
+
+@keyframes tre-enter {
+  from { opacity: .72; transform: translateY(.4rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes tre-disclose {
+  from { opacity: .8; transform: translateY(-.25rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes tre-progress {
+  from { transform: scaleX(.1); }
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --control-time: 0ms;
+    --component-time: 0ms;
+    --entrance-time: 0ms;
+  }
+}
