@@ -25,10 +25,7 @@ class InstructorDashboardController extends Controller
         $courses = Course::query()->where('instructor_id', $instructorId);
         $courseIds = (clone $courses)->select('courses.id');
         $enrollments = Enrollment::query()->whereIn('course_id', $courseIds);
-        $pending = Submission::query()->where('status', 'submitted')
-            ->whereHas('task', fn (Builder $task) => $task->withoutTrashed()
-                ->whereHas('lesson', fn (Builder $lesson) => $lesson->withoutTrashed()
-                    ->whereIn('course_id', $courseIds)));
+        $pending = Submission::pendingForInstructor($instructorId);
 
         $courseCounts = $this->statusCounts(clone $courses, ['draft', 'pending_review', 'published', 'rejected', 'archived']);
         $enrollmentCounts = $this->statusCounts(clone $enrollments, ['active', 'completed', 'revoked']);
@@ -43,8 +40,7 @@ class InstructorDashboardController extends Controller
                 ->orderByDesc('id')->limit($courseLimit)->get(),
             'enrollments' => $enrollments->with('course:id,title')->orderByDesc('enrolled_at')
                 ->orderByDesc('id')->limit($enrollmentLimit)->get(),
-            'submissions' => $pending->with(['task:id,lesson_id,title,type', 'task.lesson:id,course_id,title', 'task.lesson.course:id,title'])
-                ->orderBy('submitted_at')->orderBy('id')->limit($submissionLimit)
+            'submissions' => $pending->withPendingReviewDetails()->limit($submissionLimit)
                 ->get(['id', 'task_id', 'student_id', 'attempt_number', 'submitted_at']),
             'earnings' => $revenue->summarize($from, $to, $instructorId),
         ]))->additional([

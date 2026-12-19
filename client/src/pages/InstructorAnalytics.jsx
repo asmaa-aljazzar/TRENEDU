@@ -1,0 +1,54 @@
+import { useSearchParams } from "react-router-dom";
+import { usePaymentResource as useResource } from "../features/payments/paymentView.js";
+import styles from "../features/payments/Payments.module.css";
+import { AssessmentReport, CourseReviews, EnrollmentReport, ReportContent } from "../features/reporting/ReportSections.jsx";
+import { fetchInstructorReporting, ownedCourse } from "../features/reporting/instructorReports.js";
+
+function TeachingReport({ dashboard, courses }) {
+  const [search, setSearch] = useSearchParams();
+  const course = ownedCourse(courses, search.get("course"));
+  const coursePath = course && `/api/instructor/courses/${course.id}`;
+  const metrics = [
+    ["Owned courses", dashboard.totals.courses.total],
+    ["Enrollment records", dashboard.totals.enrollments.total],
+    ["Pending submissions", dashboard.totals.pending_submissions],
+  ];
+  return (
+    <>
+      <div className={styles.metrics}>
+        {metrics.map(([label, value]) => <section className={styles.panel} key={label}>
+          <h2>{label}</h2><strong>{value}</strong>
+        </section>)}
+      </div>
+      {courses.length === 0 ? <p>No courses are available for reporting.</p> : (
+        <label className={styles.filter}>Course
+          <select value={course?.id ?? ""} onChange={(event) => setSearch({ course: event.target.value })}>
+            {!course && <option value="" disabled>Select a course you own</option>}
+            {courses.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+          </select>
+        </label>
+      )}
+      {!course && courses.length > 0 && <p role="alert">The requested course is unavailable for this account.</p>}
+      {course && (
+        <div className={styles.reportSections} key={course.id}>
+          <EnrollmentReport coursePath={coursePath} />
+          <AssessmentReport coursePath={coursePath} />
+          <CourseReviews coursePath={coursePath} />
+        </div>
+      )}
+    </>
+  );
+}
+
+export default function InstructorAnalytics() {
+  const resource = useResource(fetchInstructorReporting);
+  return (
+    <main className={styles.page}>
+      <div className={styles.content}>
+        <h1>Teaching overview</h1>
+        <p className={styles.muted}>Review enrollment, learner progress, assessments, and ratings for your courses.</p>
+        <ReportContent resource={resource}>{(data) => <TeachingReport {...data} />}</ReportContent>
+      </div>
+    </main>
+  );
+}

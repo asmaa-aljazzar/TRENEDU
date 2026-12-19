@@ -1,6 +1,12 @@
 import { configureStore } from "@reduxjs/toolkit";
+import paymentsReducer from "../features/payments/paymentsSlice.js";
+import instructorsReducer from "../features/instructors/instructorsSlice";
+import uiReducer from "../features/ui/uiSlice";
 
 export const store = configureStore({
-  // Keep the store ready until features introduce their own reducers.
-  reducer: (state = {}) => state,
+  reducer: {
+    payments: paymentsReducer,
+    instructors: instructorsReducer,
+    ui: uiReducer,
+  },
 });

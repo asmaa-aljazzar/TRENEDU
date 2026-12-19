@@ -1,14 +1,24 @@
 import { createBrowserRouter } from "react-router-dom";
-import App from "../App";
-import ShowAllCourses from "../pages/student/ShowAllCourses";
-import { loadBrowseCourses } from "../pages/student/loadBrowseCourses";
+import App from "./App";
+import { PublicLayout } from "../layouts/PublicLayout";
+import { Studio } from "../layouts/Studio";
+
+import { Home } from "../pages/public/Home";
+import { Directory } from "../pages/public/Directory";
+import { PublicProfile } from "../pages/public/PublicProfile";
+import { CatalogEntry } from "../pages/public/CatalogEntry";
+import { CourseEntry } from "../pages/public/CourseEntry";
+import { Login } from "../pages/public/Login";
 import CoursePerformance from "../pages/instructor/CoursePerformance";
 import EnrolledStudents from "../pages/instructor/EnrolledStudents";
 import { loadEnrolledStudents } from "../pages/instructor/loadEnrolledStudents";
+import { InstructorProfile } from "../pages/instructor/InstructorProfile";
+import { QuizStudio } from "../pages/instructor/QuizStudio";
+import { Assessment } from "../pages/instructor/Assessment";
+import { SubmissionQueue } from "../pages/instructor/SubmissionQueue";
+import { GradeSubmission } from "../pages/instructor/GradeSubmission";
 import BrowseCategories from "../pages/public/BrowseCategories";
 import { loadCategories } from "../pages/public/loadCategories";
-import CourseDetails from "../pages/public/CourseDetails";
-import { loadCourseDetails } from "../pages/public/loadCourseDetails";
 import CourseSearchResults from "../pages/public/CourseSearchResults";
 import { loadCourseSearch } from "../pages/public/loadCourseSearch";
 import CourseMaterials from "../pages/student/CourseMaterials";
@@ -18,8 +28,16 @@ import CourseProgress from "../pages/student/CourseProgress";
 import { loadCourseProgress } from "../pages/student/loadCourseProgress";
 import CourseRecommendations from "../pages/student/CourseRecommendations";
 import { loadCourseRecommendations } from "../pages/student/loadCourseRecommendations";
+import LessonPage from "../pages/student/lesson/LessonPage";
 
-const notFound = <h1>404 — Page not found</h1>;
+import Payment from "../pages/Payment";
+import CheckoutResult from "../pages/CheckoutResult";
+import StudentPaymentHistory from "../pages/StudentPaymentHistory";
+import AdminTransactions from "../pages/AdminTransactions";
+import AdminTransaction from "../pages/AdminTransaction";
+import InstructorAnalytics from "../pages/InstructorAnalytics";
+
+const notFound = <div className="container"><h1>Page not found</h1></div>;
 const enrolledStudentsRoute = {
     element: <EnrolledStudents />,
     loader: loadEnrolledStudents,
@@ -27,74 +45,71 @@ const enrolledStudentsRoute = {
 };
 
 export const router = createBrowserRouter([
-    {
-        path: "/",
-        element: <App />,
+  {
+    path: "/",
+    element: <App />,
+    children: [
+      {
+        element: <PublicLayout />,
         children: [
-            {
-                path: "categories",
-                element: <BrowseCategories />,
-                loader: loadCategories,
-                hydrateFallbackElement: <p role="status">Loading categories…</p>,
-            },
-            {
-                path: "instructor",
-                children: [
-                    { index: true, ...enrolledStudentsRoute },
-                    { path: "enrolled-students", ...enrolledStudentsRoute },
-                    {
-                        path: "course-performance",
-                        element: <CoursePerformance />,
-                    },
-                ],
-            },
-            {
-                path: "student/course-materials",
-                element: <CourseMaterials />,
-                loader: loadCourseMaterials,
-                action: changeStudentSession,
-                hydrateFallbackElement: <p role="status">Loading course materials…</p>,
-            },
-            {
-                path: "student/course-progress",
-                element: <CourseProgress />,
-                loader: loadCourseProgress,
-                action: changeStudentSession,
-                hydrateFallbackElement: <p role="status">Loading course progress…</p>,
-            },
-            {
-                path: "student/course-recommendations",
-                element: <CourseRecommendations />,
-                loader: loadCourseRecommendations,
-                action: changeStudentSession,
-                hydrateFallbackElement: <p role="status">Loading recommendations…</p>,
-            },
-            {
-                path: "courses",
-                element: <ShowAllCourses />,
-                loader: loadBrowseCourses,
-                hydrateFallbackElement: <p role="status">Loading courses…</p>,
-            },
-            {
-                path: "courses/search",
-                element: <CourseSearchResults />,
-                loader: loadCourseSearch,
-                hydrateFallbackElement: <p role="status">Searching courses…</p>,
-            },
-            {
-                path: "courses/:slug",
-                element: <CourseDetails />,
-                loader: loadCourseDetails,
-                hydrateFallbackElement: <p role="status">Loading course details…</p>,
-            },
-            {
-                index: true,
-                element: <h1>TRENEDU</h1>,
-            },
+          { index: true, element: <Home /> },
+          { path: "instructors", element: <Directory /> },
+          { path: "instructors/:id", element: <PublicProfile /> },
+          { path: "categories", element: <BrowseCategories />, loader: loadCategories, hydrateFallbackElement: <p role="status">Loading categories…</p> },
+          { path: "courses", element: <CatalogEntry /> },
+          { path: "courses/search", element: <CourseSearchResults />, loader: loadCourseSearch, hydrateFallbackElement: <p role="status">Searching courses…</p> },
+          { path: "courses/:slug", element: <CourseEntry /> },
+          { path: "login", element: <Login /> },
+          { path: "courses/:slug/checkout", element: <Payment /> },
+          { path: "checkout/success", element: <CheckoutResult /> },
+          { path: "checkout/cancel", element: <CheckoutResult cancelled /> },
+          { path: "student/payment-history", element: <StudentPaymentHistory /> },
+          { path: "admin/transactions", element: <AdminTransactions /> },
+          { path: "admin/transactions/:orderId", element: <AdminTransaction /> },
+          { path: "instructor/analytics", element: <InstructorAnalytics /> },
         ],
-    },
-    {
-        path: "*",
-        element: notFound,
-    },
+      },
+      {
+        path: "instructor",
+        element: <Studio />,
+        children: [
+          { index: true, ...enrolledStudentsRoute },
+          { path: "enrolled-students", ...enrolledStudentsRoute },
+          { path: "course-performance", element: <CoursePerformance /> },
+          { path: "profile", element: <InstructorProfile /> },
+          { path: "quizzes", element: <QuizStudio /> },
+          { path: "quizzes/:course/:lesson/:task", element: <Assessment /> },
+          { path: "submissions", element: <SubmissionQueue /> },
+          { path: "submissions/:course/:lesson/:task", element: <SubmissionQueue /> },
+          { path: "submissions/:course/:lesson/:task/:submission", element: <GradeSubmission /> },
+        ],
+      },
+      {
+        path: "student/course-materials",
+        element: <CourseMaterials />,
+        loader: loadCourseMaterials,
+        action: changeStudentSession,
+        hydrateFallbackElement: <p role="status">Loading course materials…</p>,
+      },
+      {
+        path: "student/course-progress",
+        element: <CourseProgress />,
+        loader: loadCourseProgress,
+        action: changeStudentSession,
+        hydrateFallbackElement: <p role="status">Loading course progress…</p>,
+      },
+      {
+        path: "student/course-recommendations",
+        element: <CourseRecommendations />,
+        loader: loadCourseRecommendations,
+        action: changeStudentSession,
+        hydrateFallbackElement: <p role="status">Loading recommendations…</p>,
+      },
+      {
+        path: "student/courses/:courseId/lessons/:lessonId",
+        element: <LessonPage />,
+      },
+      { path: "*", element: notFound },
+    ],
+  },
 ]);

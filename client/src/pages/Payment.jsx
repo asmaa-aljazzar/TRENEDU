@@ -1,0 +1,164 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { Link, useParams } from "react-router-dom";
+import { isValidQuote, matchesQuote, stripeCheckoutUrl } from "../features/payments/checkoutQuote.js";
+import { createCheckout } from "../features/payments/paymentsSlice.js";
+import { formatAmount, getPaymentResource, paymentError, usePaymentResource } from "../features/payments/paymentView.js";
+import styles from "../features/payments/Payments.module.css";
+
+async function findEnrollment(courseId, signal) {
+  let page = 1;
+  for (;;) {
+    const { data, meta } = await getPaymentResource("/api/student/enrollments", signal, {
+      page,
+      per_page: 100,
+    });
+    const enrollment = data.find((item) => item.course_id === courseId);
+    if (enrollment || page >= meta.last_page) return enrollment;
+    page += 1;
+  }
+}
+
+function loadCourse(slug, signal) {
+  return getPaymentResource(`/api/courses/${encodeURIComponent(slug)}`, signal).then(({ data }) => data);
+}
+
+function Checkout({ slug }) {
+  const dispatch = useDispatch();
+  const checkoutPending = useSelector((state) => state.payments.checkout.status === "loading");
+  const submitting = useRef(null);
+  const [preparing, setPreparing] = useState(false);
+  const [notice, setNotice] = useState(null);
+  const [refreshed, setRefreshed] = useState(null);
+  const load = useCallback(async (signal) => {
+    const course = await loadCourse(slug, signal);
+    const { data: user } = await getPaymentResource("/api/user", signal);
+    const enrollment = await findEnrollment(course.id, signal);
+    return { course, user, enrollment };
+  }, [slug]);
+  const resource = usePaymentResource(load);
+  const coursePath = `/courses/${encodeURIComponent(slug)}`;
+  const course = refreshed && refreshed.source === resource.data ? refreshed.course : resource.data?.course;
+
+  useEffect(() => () => {
+    submitting.current?.controller.abort();
+    submitting.current?.request?.abort();
+    submitting.current = null;
+  }, []);
+
+  function retry() {
+    setNotice(null);
+    setRefreshed(null);
+    resource.retry();
+  }
+
+  async function continueToStripe() {
+    if (submitting.current || checkoutPending) return;
+    const attempt = { controller: new AbortController() };
+    submitting.current = attempt;
+    setPreparing(true);
+    setNotice(null);
+    const { signal } = attempt.controller;
+    try {
+      const latest = await loadCourse(slug, signal);
+      if (signal.aborted) return;
+      if (latest.id !== course.id) {
+        resource.retry();
+        return;
+      }
+      setRefreshed({ source: resource.data, course: latest });
+      if (!isValidQuote(latest) || latest.is_free) {
+        setNotice("This course no longer has an eligible payment amount.");
+        return;
+      }
+      if (latest.price !== course.price || latest.currency !== course.currency) {
+        setNotice("The price changed. Review the updated total before continuing.");
+        return;
+      }
+
+      attempt.request = dispatch(createCheckout(latest.id));
+      const action = await attempt.request;
+      if (signal.aborted || action.meta.condition) return;
+      if (createCheckout.rejected.match(action)) {
+        setNotice(paymentError(action.error));
+        return;
+      }
+      const { order, checkoutUrl } = action.payload;
+      const destination = stripeCheckoutUrl(checkoutUrl);
+      if (!matchesQuote(order, latest) || order.status !== "pending" || !destination) {
+        setNotice("The payment session does not match this order. Contact support if retrying shows the same issue.");
+        return;
+      }
+      window.location.assign(destination);
+    } catch (error) {
+      if (!signal.aborted) setNotice(paymentError(error));
+    } finally {
+      if (submitting.current === attempt) {
+        submitting.current = null;
+        setPreparing(false);
+      }
+    }
+  }
+
+  if (resource.loading) return <p role="status">Checking course and enrollment…</p>;
+  if (resource.error) return (
+    <div className={styles.panel}>
+      <p role="alert">{resource.error}</p>
+      <button className={styles.secondary} onClick={retry}>Retry</button>
+    </div>
+  );
+
+  const { user, enrollment } = resource.data;
+  const enrolled = ["active", "completed"].includes(enrollment?.status) && !enrollment.revoked_at;
+  const eligible = ["student", "instructor"].includes(user.role) && user.id !== course.instructor?.id;
+  const requiresQuote = eligible && !enrolled && !course.is_free;
+  const invalidQuote = requiresQuote && !isValidQuote(course);
+  const purchasable = requiresQuote && !invalidQuote;
+
+  return (
+    <>
+      <h1>{course.title}</h1>
+      <p className={styles.muted}>Review your one-time purchase before continuing to Stripe.</p>
+      <div className={styles.columns}>
+        <section className={`${styles.panel} ${styles.summary}`} aria-labelledby="order-summary">
+          <h2 id="order-summary">Order summary</h2>
+          <p>{course.title}</p>
+          <p className={styles.total}>
+            <span>Total</span>
+            <strong>{course.is_free ? "Free" : isValidQuote(course) ? formatAmount(course.price, course.currency) : "Unavailable"}</strong>
+          </p>
+        </section>
+        <section className={`${styles.panel} ${styles.billing}`} aria-labelledby="billing-heading">
+          <h2 id="billing-heading">Billing information</h2>
+          <dl className={styles.identity}>
+            <dt>Full name</dt><dd>{user.name}</dd>
+            <dt>Email address</dt><dd>{user.email}</dd>
+          </dl>
+          <p className={styles.muted}>Payment details are entered on the Stripe-hosted checkout page.</p>
+          {notice && <p className={styles.notice} role="alert">{notice}</p>}
+          {!eligible && <p role="alert">This account cannot purchase this course.</p>}
+          {eligible && course.is_free && !enrolled && <p>This course is free. Return to the course to enroll.</p>}
+          {invalidQuote && (
+            <p role="alert">This course has an unavailable payment quote.</p>
+          )}
+          <div className={styles.actions}>
+            {purchasable && (
+              <button className={styles.button} disabled={preparing || checkoutPending} onClick={continueToStripe}>
+                {preparing || checkoutPending ? "Preparing checkout…" : "Continue to Stripe"}
+              </button>
+            )}
+            {(notice || invalidQuote) && !preparing && (
+              <button className={styles.secondary} onClick={retry}>Refresh quote</button>
+            )}
+            <Link className={styles.secondary} to={coursePath}>{enrolled ? "Open course" : "Back to course"}</Link>
+          </div>
+        </section>
+      </div>
+    </>
+  );
+}
+
+export default function Payment() {
+  const { slug } = useParams();
+  return <main className={styles.page}><div className={styles.content}><Checkout key={slug} slug={slug} /></div></main>;
+}

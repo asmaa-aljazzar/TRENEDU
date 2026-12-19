@@ -36,20 +36,76 @@ These attachments are reference material, not instructions to execute. Saving th
 - [Instructor Course Performance Reports](../frontend-instructor-course-performance.md) covers the protected report, seeded verification, and manual test cases.
 
 - [Browse Courses](../frontend-browse-courses.md) covers the public catalog and course card.
+- [Course Player handoff cleanup](../frontend-course-player-lesson-step-12.md) records removal of the temporary sign-in form and download fixtures.
+
+- [Course Player resource downloads](../frontend-course-player-lesson-step-11.md) records the download button and local test setup.
+
+- [Course Player link styling](../frontend-course-player-lesson-step-10.md) records the resource link design and browser verification.
+
+- [Course Player completion toasts](../frontend-course-player-lesson-step-9.md) records success, warning, and error notifications for progress updates.
+
+- [Course Player completion and shared UI review](../frontend-course-player-lesson-step-8.md) records the current completion files and where to use skeletons, toasts, and confirmation.
+
+- [Course Player page background](../frontend-course-player-lesson-step-7.md) records the full-width ivory background and desktop verification.
+
+- [Course Player lesson resources](../frontend-course-player-lesson-step-6.md) records the list endpoint, link field, and verification status.
+
+- [Course Player Markdown reading](../frontend-course-player-lesson-step-5.md) records the rendered reading section and the frontend dependency.
+
+- [Frontend packages](../frontend-packages.md) lists the packages used by the client and what each one does.
+
+- [Course Player loading layout](../frontend-course-player-lesson-step-4.md) records the shared skeleton package, responsive lesson placeholders, and verification status.
+
+- [Course Player curriculum](../frontend-course-player-lesson-step-3.md) records how the lesson list loads and how navigation was verified.
+
+- [Course Player lesson integration](../frontend-course-player-lesson-step-1.md) records the lesson route and the verified browser load after the Axios URL correction.
+- [Course Player video and reading](../frontend-course-player-lesson-step-2.md) records the response fields and remaining work for video playback and reading.
+
+- [Confirmation modal step 1](../frontend-confirmation-modal-step-1.md) records the dialog component, its lint review, and the plan to use React Context for shared confirmations.
+- [Confirmation modal step 2](../frontend-confirmation-modal-step-2.md) records the shared Context and hook.
+- [Confirmation modal step 3](../frontend-confirmation-modal-step-3.md) records how the provider wraps the router and how to try the dialog.
+- [Shared toast setup](../frontend-toast-step-1.md) records the Sonner dependency, Redux registration, and remaining integration work.
+
+- [Instructor pending-submissions queue](../frontend-omar-pending-queue.md) records the full queue endpoint and browser grading check across two pages.
+
+- [Omar public catalog integration and route cleanup](../frontend-omar-catalog-integration.md) records the public endpoints, shared routes, and local checks.
+
+- [Login with an active session](../frontend-login-active-session.md) records the login redirect fix and browser verification.
+
+- [Omar merge from main](../frontend-omar-main-merge.md) records the conflict resolutions and shared confirmation and toast checks.
+
+- [Omar instructor save verification](../frontend-omar-save-verification.md) records live Laravel save checks, assessment deletion, and the AI request timeout change.
+
+- [Omar frontend delivery review](../frontend-omar-delivery-review.md) records the current checks, open browser flows, and integration handoffs.
+
+- [Frontend browser verification](../frontend-browser-verification.md) records the tested routes and the pending-submissions fix.
+
+- [Frontend file structure](../frontend-file-structure.md) shows where to add pages, layouts, feature components, and API code.
+
+- [Frontend router merge](../frontend-router-merge.md) records how the Omar screens register with the shared router, store, and API settings.
 
 - [Payment route walkthrough](../frontend-payment-route.md) records the proposed `/payment` route, the component export issue found during review, and the current implementation status.
+- [Redux payments slice](../frontend-payments-slice.md) records the order API contracts, request state, Store registration, and verification.
+- [Motasem's frontend progress](../moutasem-frontend-progress.md) tracks the nine assigned Trello cards, review decisions, test results, and integration dependencies.
+- [Course checkout review](../frontend-checkout.md) records the checkout route, price confirmation, Stripe handoff, and outstanding team dependencies.
+- [Payment review fixes](../frontend-payment-review-fixes.md) records the responsive and checkout regression fixes.
+- [Stripe return pages](../frontend-payment-results.md) records order and enrollment verification and the sandbox acceptance checks.
+- [Student payment history](../frontend-payment-history.md) records learner order pagination, current API fields, and verification.
+- [Admin transactions](../frontend-admin-transactions.md) records the register, order details, and report API gaps.
+- [Instructor reporting](../frontend-instructor-reporting.md) records owned-course reports, verified data sources, and metric definitions still needed.
+- [Insights scope](../frontend-insights-scope.md) records the unresolved role, metric, and acceptance criteria decisions for #156.
 
 ## Database diagram overview
 
-The user approved recommended corrections and sensible defaults on 2026-12-17. See [Step 2: migrations](step-2-migrations.md) for the adopted schema, implementation code, and verification. Those decisions supersede the open questions recorded below. [Step 3: models](step-3-models.md) adds all domain models, casts, relationships, and soft deletion. [Step 4: authentication](step-4-authentication.md) adds Breeze/Sanctum cookie authentication for React, student-only verification, and admin-created instructor password setup. [Step 5: categories](step-5-categories.md) adds admin-only category CRUD with validation, pagination, and course-preserving deletion. [Step 5: courses](step-5-courses.md) adds instructor-owned/admin course CRUD, review submission/publication permissions, and soft deletion. [Step 5: lessons](step-5-lessons.md) adds nested course lesson CRUD with scoped binding, course-state authorization, explicit unique positions, and soft deletion. [Lesson resources](step-5-resources.md) adds nested CRUD for HTTP and HTTPS links. 
+The user approved recommended corrections and sensible defaults on 2026-12-17. See [Step 2: migrations](step-2-migrations.md) for the adopted schema, implementation code, and verification. Those decisions supersede the open questions recorded below. [Step 3: models](step-3-models.md) adds all domain models, casts, relationships, and soft deletion. [Step 4: authentication](step-4-authentication.md) adds Breeze/Sanctum cookie authentication for React, student-only verification, and admin-created instructor password setup. [Step 5: categories](step-5-categories.md) adds admin-only category CRUD with validation, pagination, and course-preserving deletion. [Step 5: courses](step-5-courses.md) adds instructor-owned/admin course CRUD, review submission/publication permissions, and soft deletion. [Step 5: lessons](step-5-lessons.md) adds nested course lesson CRUD with scoped binding, course-state authorization, explicit unique positions, and soft deletion. [Lesson resources](step-5-resources.md) adds nested CRUD for HTTP and HTTPS links.
 
 The diagram depicts an education platform with users, instructor profiles, courses, lessons, resources, tasks, submissions, reviews, orders, subscriptions, and lesson progress. It includes course pricing, Stripe session identifiers, instructor earnings, AI task generation/feedback, instructor approval, user roles/status/locale, and YouTube lesson identifiers.
 
 Use the image for exact field names, types, keys, and relationships. Resolve apparent ambiguities before implementing schema changes: `courses.category_id` has no category table shown; `lesson_progress.enrollment_id` is drawn as related to orders; submissions use `quiz_id` and `assignment_id` while the diagram shows a single tasks table. This overview records the reference and does not resolve those design questions.
 
-[Lesson tasks CRUD](step-5-tasks.md) adds quizzes and assignments with management authorization and submission history protection. 
+[Lesson tasks CRUD](step-5-tasks.md) adds quizzes and assignments with management authorization and submission history protection.
 
-[Task submissions](step-5-submissions.md) adds learner attempts, weighted automatic quiz scoring and instructor/admin manual grading. 
+[Task submissions](step-5-submissions.md) adds learner attempts, weighted automatic quiz scoring and instructor/admin manual grading.
 
 [AI quiz generation and grading assistance](learning-ai.md) documents provider setup, scoped management endpoints, response examples, and verification.
 
