@@ -1,0 +1,85 @@
+import { Link, useLoaderData, useNavigation, useRevalidator, useSearchParams } from "react-router-dom";
+import CourseCard from "../../components/student/ShowAllCourses/CourseCard";
+import CourseSearchForm from "../../components/public/CourseSearchResults/CourseSearchForm";
+import { courseFilters } from "./loadBrowseCourses";
+import "./ShowAllCourses.css";
+
+const filterLabels = { pricing: "Filter by price", level: "Filter by level", sort: "Sort by" };
+
+export default function ShowAllCourses() {
+  const { filters, result, failed } = useLoaderData();
+  const [query, setQuery] = useSearchParams();
+  const navigation = useNavigation();
+  const revalidator = useRevalidator();
+  const loading = navigation.state !== "idle" || revalidator.state !== "idle";
+
+  function updateQuery(key, value) {
+    const next = new URLSearchParams(query);
+    if (key !== "page") next.delete("page");
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setQuery(next);
+  }
+
+  const meta = result?.meta;
+  return (
+    <main className="course-catalog" aria-busy={loading}>
+      <header>
+        <div>
+          <h1>Browse courses</h1>
+          {/* Placeholder for shared catalog navigation. */}
+          <Link to="/categories">Browse categories</Link>
+          {filters.category_id && (
+            <> · <button type="button" disabled={loading} onClick={() => updateQuery("category_id", "")}>
+              Clear category filter
+            </button></>
+          )}
+        </div>
+      </header>
+      <CourseSearchForm />
+      {/* Placeholder for shared filter controls. */}
+      <div className="catalog-filters">
+        {Object.entries(courseFilters).map(([key, options]) => (
+          <div key={key}>
+            <label htmlFor={`catalog-${key}`}>{filterLabels[key]}</label>
+            <select id={`catalog-${key}`} value={filters[key]} disabled={loading}
+              onChange={event => updateQuery(key, event.target.value)}>
+              {Object.entries(options).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </div>
+        ))}
+      </div>
+      {/* Placeholder for shared loading, error, and empty states. */}
+      {loading && <p role="status">Loading courses…</p>}
+      {failed && !loading && (
+        <div>
+          <p role="alert">We couldn’t load the courses.</p>
+          <button type="button" onClick={() => revalidator.revalidate()}>Try again</button>
+        </div>
+      )}
+      {result && (
+        <>
+          <p role="status">
+            {meta.total === 0 ? "No courses found." : `${meta.total} course${meta.total === 1 ? "" : "s"} found`}
+          </p>
+          {meta.total > 0 && result.data.length === 0 && <p>No courses on this page.</p>}
+          {result.data.length > 0 && (
+            <div className="course-grid">
+              {result.data.map(course => <CourseCard key={course.id} course={course} />)}
+            </div>
+          )}
+          {/* Placeholder for shared pagination. */}
+          {(meta.last_page > 1 || meta.current_page > 1) && (
+            <nav aria-label="Course pages">
+              <button type="button" disabled={loading || meta.current_page <= 1}
+                onClick={() => updateQuery("page", Math.min(meta.current_page - 1, meta.last_page))}>Previous</button>
+              <span>Page {meta.current_page} of {meta.last_page}</span>
+              <button type="button" disabled={loading || meta.current_page >= meta.last_page}
+                onClick={() => updateQuery("page", meta.current_page + 1)}>Next</button>
+            </nav>
+          )}
+        </>
+      )}
+    </main>
+  );
+}
