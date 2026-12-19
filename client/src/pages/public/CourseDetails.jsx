@@ -9,12 +9,22 @@ export default function CourseDetails() {
   const loading = revalidator.state !== "idle";
   const catalogSearch = typeof state?.catalogSearch === "string" ? state.catalogSearch : "";
   const fromSearch = ["/courses/search", "/courses/search/"].includes(state?.catalogPath);
+  const fromRecommendations = ["/student/course-recommendations", "/student/course-recommendations/"].includes(state?.catalogPath);
+  let backPath = "/courses";
+  let backLabel = "Back to courses";
+  if (fromSearch) {
+    backPath = "/courses/search";
+    backLabel = "Back to search results";
+  } else if (fromRecommendations) {
+    backPath = "/student/course-recommendations";
+    backLabel = "Back to recommendations";
+  }
 
   return (
     <main className="course-details" aria-busy={loading}>
       {/* Placeholder for shared catalog navigation. */}
-      <Link to={{ pathname: fromSearch ? "/courses/search" : "/courses", search: catalogSearch }}>
-        {fromSearch ? "Back to search results" : "Back to courses"}
+      <Link to={{ pathname: backPath, search: catalogSearch }}>
+        {backLabel}
       </Link>
       {/* Placeholder for shared loading, error, and not-found feedback. */}
       {loading && <p role="status">Loading course details…</p>}

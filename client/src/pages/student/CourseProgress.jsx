@@ -18,6 +18,7 @@ export default function CourseProgress() {
       <p><Link to={courseId ? `/student/course-materials?course=${courseId}` : "/student/course-materials"}>
         Course materials
       </Link></p>
+      <p><Link to="/student/course-recommendations">Course recommendations</Link></p>
       <StudentSessionControls session={session} loading={loading} guest={errorCode === 401}
         signedIn={Boolean(courses) || unavailable} signInPrompt="Sign in to view your course progress." />
       {/* Placeholder for shared loading, error, and empty states. */}
