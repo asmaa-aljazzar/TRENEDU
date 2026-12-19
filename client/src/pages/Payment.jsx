@@ -9,7 +9,7 @@ import styles from "../features/payments/Payments.module.css";
 async function findEnrollment(courseId, signal) {
   let page = 1;
   for (;;) {
-    const { data, meta } = await getPaymentResource("/api/student/enrollments", signal, {
+    const { data, meta } = await getPaymentResource("/student/enrollments", signal, {
       page,
       per_page: 100,
     });
@@ -20,7 +20,7 @@ async function findEnrollment(courseId, signal) {
 }
 
 function loadCourse(slug, signal) {
-  return getPaymentResource(`/api/courses/${encodeURIComponent(slug)}`, signal).then(({ data }) => data);
+  return getPaymentResource(`/courses/${encodeURIComponent(slug)}`, signal).then(({ data }) => data);
 }
 
 function Checkout({ slug }) {
@@ -32,7 +32,7 @@ function Checkout({ slug }) {
   const [refreshed, setRefreshed] = useState(null);
   const load = useCallback(async (signal) => {
     const course = await loadCourse(slug, signal);
-    const { data: user } = await getPaymentResource("/api/user", signal);
+    const { data: user } = await getPaymentResource("/user", signal);
     const enrollment = await findEnrollment(course.id, signal);
     return { course, user, enrollment };
   }, [slug]);

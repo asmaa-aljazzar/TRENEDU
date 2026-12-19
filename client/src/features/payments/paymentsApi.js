@@ -1,11 +1,11 @@
 import api from "../../services/api.js";
 
-const studentOrders = "/api/student/orders";
-const adminOrders = "/api/admin/orders";
+const studentOrders = "/student/orders";
+const adminOrders = "/admin/orders";
 const headers = { Accept: "application/json" };
 
 export async function createCheckout(courseId, signal) {
-  const path = `/api/student/courses/${encodeURIComponent(courseId)}/checkout`;
+  const path = `/student/courses/${encodeURIComponent(courseId)}/checkout`;
   const { data } = await api.post(path, {}, { headers, signal });
 
   return { order: data.data, checkoutUrl: data.checkout_url };

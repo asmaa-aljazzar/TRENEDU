@@ -10,7 +10,7 @@ export default function OrderList({ title, listOrders, admin = false }) {
   const [search, setSearch] = useSearchParams();
   const { page, per_page, status } = orderQuery(search);
   const load = useCallback(async (signal) => {
-    const { data: user } = await getPaymentResource("/api/user", signal);
+    const { data: user } = await getPaymentResource("/user", signal);
     if (admin ? user.role !== "admin" : !["student", "instructor"].includes(user.role)) {
       throw { status: 403, message: "Your account does not have access to these orders." };
     }

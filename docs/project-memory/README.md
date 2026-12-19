@@ -15,6 +15,11 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Frontend handoff notes
 
+- [Course details enrollment and checkout](../frontend-course-enrollment-entry.md) records the entry points for free and paid courses.
+
+- [Login destinations by role](../frontend-login-role-redirect.md) records student, instructor, and admin redirects after sign-in.
+
+- [Course details to Course Player](../frontend-course-player-entry.md) records the enrolled student entry point to Asmaa’s lesson page.
 - [Student sign-in styling](../frontend-student-sign-in-style.md) records the button and field spacing fix.
 
 - [Dashboard and main merge](../frontend-dashboard-main-merge.md) records the merged routes, shared API, and verification.

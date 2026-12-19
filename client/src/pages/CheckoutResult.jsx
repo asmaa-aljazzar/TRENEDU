@@ -16,7 +16,7 @@ function VerifyOrder({ orderId, cancelled }) {
     if (order.status === "completed" && order.enrollment_id) {
       try {
         const { data } = await getPaymentResource(
-          `/api/student/enrollments/${encodeURIComponent(order.enrollment_id)}`,
+          `/student/enrollments/${encodeURIComponent(order.enrollment_id)}`,
           signal,
         );
         enrollment = data;
