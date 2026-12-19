@@ -1,4 +1,5 @@
 import { readEnrolledCourses, readPositiveId, readStudentPages } from "./studentCourseData";
+import { studentLessonLinks } from "./studentLessonPaths";
 
 export async function loadCourseProgress({ request }) {
   const query = new URL(request.url).searchParams;
@@ -20,7 +21,10 @@ export async function loadCourseProgress({ request }) {
     }
 
     const completedIds = new Set(progress.items.filter(row => row.is_completed).map(row => row.lesson_id));
-    const lessons = lessonList.items.map(lesson => ({ ...lesson, completed: completedIds.has(lesson.id) }));
+    const course = courses.find(course => Number(course.id) === Number(courseId));
+    if (!course) return { courses, errorCode: 404 };
+    const lessons = studentLessonLinks(course, lessonList.items)
+      .map(lesson => ({ ...lesson, completed: completedIds.has(lesson.id) }));
     return { courses, courseId, summary, lessons };
   } catch (error) {
     if (signal.aborted) throw error;

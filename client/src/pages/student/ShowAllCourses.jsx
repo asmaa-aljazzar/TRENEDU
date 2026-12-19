@@ -1,3 +1,4 @@
+import LoadingState from "../../components/shared/loading/LoadingState";
 import { Link, useLoaderData, useNavigation, useRevalidator, useSearchParams } from "react-router-dom";
 import CourseCard from "../../components/student/ShowAllCourses/CourseCard";
 import CourseSearchForm from "../../components/public/CourseSearchResults/CourseSearchForm";
@@ -28,7 +29,7 @@ export default function ShowAllCourses() {
         <div>
           <h1>Browse courses</h1>
           {/* Placeholder for shared catalog navigation. */}
-          <Link to="/categories">Browse categories</Link>
+          <Link className="button secondary" to="/categories">Browse categories</Link>
           {filters.category_id && (
             <> · <button type="button" disabled={loading} onClick={() => updateQuery("category_id", "")}>
               Clear category filter
@@ -41,23 +42,22 @@ export default function ShowAllCourses() {
       <div className="catalog-filters">
         {Object.entries(courseFilters).map(([key, options]) => (
           <div key={key}>
-            <label htmlFor={`catalog-${key}`}>{filterLabels[key]}</label>
-            <select id={`catalog-${key}`} value={filters[key]} disabled={loading}
-              onChange={event => updateQuery(key, event.target.value)}>
+            <Dropdown label={filterLabels[key]} value={filters[key]} disabled={loading}
+              onChange={value => updateQuery(key, value)}>
               {Object.entries(options).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-            </select>
+            </Dropdown>
           </div>
         ))}
       </div>
       {/* Placeholder for shared loading, error, and empty states. */}
-      {loading && <p role="status">Loading courses…</p>}
+      {loading && <LoadingState label="Loading courses…" variant="cards" />}
       {failed && !loading && (
         <div>
           <p role="alert">We couldn’t load the courses.</p>
           <button type="button" onClick={() => revalidator.revalidate()}>Try again</button>
         </div>
       )}
-      {result && (
+      {!loading && result && (
         <>
           <p role="status">
             {meta.total === 0 ? "No courses found." : `${meta.total} course${meta.total === 1 ? "" : "s"} found`}
@@ -83,3 +83,4 @@ export default function ShowAllCourses() {
     </main>
   );
 }
+import Dropdown from "../../components/shared/Dropdown";

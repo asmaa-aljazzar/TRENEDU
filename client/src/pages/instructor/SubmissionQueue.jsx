@@ -18,7 +18,7 @@ export function SubmissionQueue() {
     <Heading label="Creator’s Studio / Instructor" title="Review student submissions">
       {scoped ? 'Review attempts for this assessment.' : 'Open pending work from your courses.'}
     </Heading>
-    <RequestState resource={resource}><section className="panel">
+    <RequestState resource={resource} loadingVariant="table" loadingLabel="Loading submissions…"><section className="panel">
       {rows?.length ? <ul className="record-list">{rows.map(row => {
         const href = submissionsUrl(course || row.course_id, lesson || row.lesson_id, task || row.task_id)
         return <li key={row.id} className="spread">

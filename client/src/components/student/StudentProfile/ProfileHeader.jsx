@@ -4,7 +4,7 @@ import DashboardIcon from "../StudentDashboard/DashboardIcon";
 export default function ProfileHeader() {
   return (
     <header className="student-profile-heading dashboard-welcome">
-      <Link className="profile-back" to="/student/dashboard">
+      <Link className="button secondary profile-back" to="/student/dashboard">
         <DashboardIcon name="arrow" size={16} />
         Back to dashboard
       </Link>

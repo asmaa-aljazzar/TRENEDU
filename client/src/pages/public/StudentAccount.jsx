@@ -11,7 +11,7 @@ const titles = {
   'reset-password': 'Reset password',
 }
 const returnKey = 'trenedu.verification.return'
-const studentDestination = /^\/(?:courses\/[a-z0-9-]+|student(?:\/[a-z0-9-]+)*)$/i
+const studentDestination = /^\/(?:courses\/[a-z0-9-]+|student(?:\/(?:[a-z0-9-]|%[0-9a-f]{2})+)*)$/i
 
 export function StudentAccount({ action }) {
   const location = useLocation()
@@ -40,7 +40,10 @@ export function StudentAccount({ action }) {
   return <div className="container narrow">
     <Heading label="TRENEDU" title={title} />
     {message ? <p role="status">{message}</p> :
-      reset && !token ? <p role="alert">Open the link in your reset email or <Link to="/forgot-password">request a new link</Link>.</p> :
+      reset && !token ? <>
+        <p role="alert">Open the link in your reset email.</p>
+        <Link className="button secondary" to="/forgot-password">Request a new link</Link>
+      </> :
       <form className="panel" onSubmit={submit}>
         {register && <label>Full name<input name="name" autoComplete="name" maxLength={255} required /></label>}
         <label>Email<input name="email" type="email" autoComplete="email" defaultValue={reset ? search.get('email') ?? '' : ''} required /></label>
@@ -51,7 +54,7 @@ export function StudentAccount({ action }) {
         <button disabled={mutation.pending}>{action === 'forgot-password' ? 'Send reset link' : title}</button>
         <MutationState mutation={mutation} />
       </form>}
-    <Link to="/login" state={location.state}>Back to log in</Link>
+    <Link className="button secondary" to="/login" state={location.state}>Back to log in</Link>
   </div>
 }
 
@@ -103,7 +106,7 @@ export function VerifyStudentEmail() {
       {message && <p role="status">{message}</p>}
       <MutationState mutation={mutation} />
     </section> : session.error?.response?.status === 401
-      ? <Link to="/login" state={{ from }}>Log in to continue</Link>
+      ? <Link className="button secondary" to="/login" state={{ from }}>Log in to continue</Link>
       : <RequestState resource={session} />}
   </div>
 }

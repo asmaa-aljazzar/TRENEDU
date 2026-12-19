@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 
-export default function CourseCard({ course }) {
+export default function CourseCard({ course, catalogPath = "/courses" }) {
   const { pathname, search } = useLocation();
 
   return (
@@ -11,7 +11,7 @@ export default function CourseCard({ course }) {
         <strong>{course.is_free ? "Free" : `${course.price} ${course.currency}`}</strong>
       </header>
       <h2>
-        <Link to={`/courses/${encodeURIComponent(course.slug)}`}
+        <Link className="button secondary" to={`${catalogPath}/${encodeURIComponent(course.slug)}`}
           state={{ catalogPath: pathname, catalogSearch: search }}>
           {course.title}
         </Link>

@@ -41,7 +41,7 @@ export function PublicLayout() {
         aria-label={menuOpen ? "Close navigation" : "Open navigation"}
         onClick={() => setMenuOpen((open) => !open)}
       >
-        <span aria-hidden="true">{menuOpen ? "×" : "☰"}</span>
+        <span className="public-site-header__menu-icon" aria-hidden="true" />
       </button>
 
       <nav

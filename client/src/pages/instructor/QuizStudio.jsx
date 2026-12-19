@@ -1,3 +1,4 @@
+import Dropdown from "../../components/shared/Dropdown";
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { api, learningAiRequestOptions } from '../../services/api'
 import { useMutation, useResource } from '../../hooks/useApi'
@@ -21,17 +22,15 @@ export function QuizStudio() {
     </Heading>
     <RequestState resource={courses}>
       <section className="panel form-grid">
-        <label>Course<select value={courseId || ''} onChange={event => setParams(event.target.value ? { course: event.target.value } : {})}>
+        <Dropdown label="Course" value={courseId || ''} onChange={value => setParams(value ? { course: value } : {})}>
           <option value="">Select a course</option>
           {courses.data?.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
-        </select></label>
-        <RequestState resource={lessons}><label>Lesson
-          <select disabled={!course} value={lessonId || ''} onChange={event =>
-            setParams(event.target.value ? { course: courseId, lesson: event.target.value } : { course: courseId })}>
+        </Dropdown>
+        <RequestState resource={lessons} loadingLabel="Loading lessons…" compact><Dropdown label="Lesson" disabled={!course} value={lessonId || ''} onChange={value =>
+            setParams(value ? { course: courseId, lesson: value } : { course: courseId })}>
             <option value="">Select a lesson</option>
             {lessons.data?.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
-          </select>
-        </label></RequestState>
+          </Dropdown></RequestState>
       </section>
     </RequestState>
     {path && <LessonTasks key={path} path={path} course={course} lessonId={lessonId} />}
@@ -53,7 +52,7 @@ function LessonTasks({ path, course, lessonId }) {
           <li key={task.id} className="spread"><div><strong>{task.title}</strong><p>{task.type}</p></div>
             <div className="actions">
               <Link className="button secondary" to={reviewUrl(task.id)}>{canEdit(course) ? 'Review or edit' : 'View'}</Link>
-              <Link to={submissionsUrl(course.id, lessonId, task.id)}>Submissions</Link>
+              <Link className="button secondary" to={submissionsUrl(course.id, lessonId, task.id)}>Submissions</Link>
             </div>
           </li>)}</ul> : <p>No assessments for this lesson.</p>}
       </RequestState>
@@ -79,8 +78,8 @@ function GenerateQuiz({ path, reviewUrl }) {
     <label>Quiz title<input name="title" required maxLength={255} /></label>
     <div className="form-grid">
       <label>Source material<textarea name="source" maxLength={12000} placeholder="Use the lesson material or paste your notes" /></label>
-      <label>Questions<select name="count" defaultValue="5">{Array.from({ length: 10 }, (_, i) =>
-        <option key={i} value={i + 1}>{i + 1} {i === 0 ? 'question' : 'questions'}</option>)}</select></label>
+      <Dropdown label="Questions" name="count" defaultValue="5">{Array.from({ length: 10 }, (_, i) =>
+        <option key={i} value={i + 1}>{i + 1} {i === 0 ? 'question' : 'questions'}</option>)}</Dropdown>
     </div>
     <MutationState mutation={mutation} />
     <button disabled={mutation.pending}>Generate draft</button>

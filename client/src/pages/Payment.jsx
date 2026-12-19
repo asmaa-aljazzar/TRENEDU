@@ -5,6 +5,7 @@ import { isValidQuote, matchesQuote, stripeCheckoutUrl } from "../features/payme
 import { createCheckout } from "../features/payments/paymentsSlice.js";
 import { formatAmount, getPaymentResource, paymentError, usePaymentResource } from "../features/payments/paymentView.js";
 import { PaymentLoading, PaymentRequestError } from "../features/payments/PaymentRequestState.jsx";
+import LoadingState from "../components/shared/loading/LoadingState";
 import { authApi, getSessionSignal } from "../services/api.js";
 import styles from "../features/payments/Payments.module.css";
 
@@ -25,7 +26,7 @@ function loadCourse(slug, signal) {
   return getPaymentResource(`/courses/${encodeURIComponent(slug)}`, signal).then(({ data }) => data);
 }
 
-function Checkout({ slug }) {
+function Checkout({ slug, catalogPath }) {
   const dispatch = useDispatch();
   const checkoutPending = useSelector((state) => state.payments.checkout.status === "loading");
   const submitting = useRef(null);
@@ -40,7 +41,7 @@ function Checkout({ slug }) {
     return { course, user, eligible, enrollment };
   }, [slug]);
   const resource = usePaymentResource(load);
-  const coursePath = `/courses/${encodeURIComponent(slug)}`;
+  const coursePath = `${catalogPath}/${encodeURIComponent(slug)}`;
   const course = refreshed && refreshed.source === resource.data ? refreshed.course : resource.data?.course;
 
   useEffect(() => () => {
@@ -113,7 +114,7 @@ function Checkout({ slug }) {
     <div className={styles.panel}>
       <h1>Checkout</h1>
       <PaymentRequestError resource={{ ...resource, retry }} />
-      <Link to={coursePath}>Back to course</Link>
+      <Link className="button secondary" to={coursePath}>Back to course</Link>
     </div>
   );
 
@@ -166,13 +167,14 @@ function Checkout({ slug }) {
             {notice?.status === 409 && <Link className={styles.secondary} to="/student/payment-history">Payment history</Link>}
             <Link className={styles.secondary} to={coursePath}>{enrolled ? "Open course" : "Back to course"}</Link>
           </div>
+          {(preparing || checkoutPending) && <LoadingState label="Preparing checkout…" compact />}
         </section>
       </div>
     </>
   );
 }
 
-export default function Payment() {
+export default function Payment({ catalogPath = "/courses" }) {
   const { slug } = useParams();
-  return <div className={styles.page}><div className={styles.content}><Checkout key={slug} slug={slug} /></div></div>;
+  return <div className={styles.page}><div className={styles.content}><Checkout key={slug} slug={slug} catalogPath={catalogPath} /></div></div>;
 }

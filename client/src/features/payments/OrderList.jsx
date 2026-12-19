@@ -1,3 +1,4 @@
+import Dropdown from "../../components/shared/Dropdown";
 import { useCallback } from "react";
 import { useDispatch } from "react-redux";
 import { Link, useSearchParams } from "react-router-dom";
@@ -24,13 +25,12 @@ export default function OrderList({ title, listOrders, admin = false }) {
         <header className={styles.pageHeading}><h1 id="order-list-title">{title}</h1></header>
         <div className={`${styles.panel} ${styles.listPanel}`}>
           <div className={styles.filter}>
-            <label htmlFor="order-status-filter">Payment status</label>
-            <select id="order-status-filter" value={status ?? ""} onChange={(event) => setSearch(orderQueryParams(1, event.target.value))}>
+            <Dropdown label="Payment status" value={status ?? ""} onChange={value => setSearch(orderQueryParams(1, value))}>
               <option value="">All statuses</option>
               {Object.entries(orderStatuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-            </select>
+            </Dropdown>
           </div>
-          {resource.loading && <PaymentLoading label="Loading orders…" />}
+          {resource.loading && <PaymentLoading label="Loading orders…" variant="table" />}
           {resource.error && <PaymentRequestError resource={resource} />}
           {orders?.length === 0 && (
             <p role="status">{meta.current_page > meta.last_page ? "No orders on this page." : "No orders match this view."}</p>
@@ -47,7 +47,7 @@ export default function OrderList({ title, listOrders, admin = false }) {
                 <tbody>{orders.map((order) => (
                   <tr key={order.id}>
                     <th scope="row">
-                      {admin ? <Link to={{ pathname: String(order.id), search: search.toString() }}>#{order.id}</Link> : `#${order.id}`}
+                      {admin ? <Link className="button secondary" to={{ pathname: String(order.id), search: search.toString() }}>#{order.id}</Link> : `#${order.id}`}
                     </th>
                     <td>{formatAmount(order.amount, order.currency)} {order.currency}</td>
                     <td>{orderStatuses[order.status] ?? order.status}</td>

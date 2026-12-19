@@ -1,3 +1,5 @@
+import Dropdown from "../../../components/shared/Dropdown";
+import LoadingState from "../../shared/loading/LoadingState";
 import { useState } from "react";
 import { profileLanguages } from "./profileLanguages";
 
@@ -7,11 +9,14 @@ export default function StudentProfileForm({ profile, onSave, onCancel }) {
   const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
 
-  function updateField(event) {
-    const { name, value } = event.target;
+  function setField(name, value) {
     setDraft((current) => ({ ...current, [name]: value }));
     setErrors((current) => ({ ...current, [name]: undefined }));
     setSaveError("");
+  }
+
+  function updateField(event) {
+    setField(event.target.name, event.target.value);
   }
 
   async function submit(event) {
@@ -65,14 +70,13 @@ export default function StudentProfileForm({ profile, onSave, onCancel }) {
           {errors.name && <p id="profile-name-error" className="profile-error" role="alert">{errors.name[0]}</p>}
         </div>
         <div className="profile-field">
-          <label htmlFor="profile-locale">Preferred language</label>
-          <select id="profile-locale" name="locale" value={draft.locale} onChange={updateField}
-            aria-invalid={Boolean(errors.locale)}
+          <Dropdown label="Preferred language" name="locale" value={draft.locale} onChange={value => setField("locale", value)}
+            isInvalid={Boolean(errors.locale)}
             aria-describedby={errors.locale ? "profile-locale-error" : undefined}>
             {Object.entries(profileLanguages).map(([code, label]) => (
               <option key={code} value={code} lang={code}>{label}</option>
             ))}
-          </select>
+          </Dropdown>
           {errors.locale && <p id="profile-locale-error" className="profile-error" role="alert">{errors.locale[0]}</p>}
         </div>
       </fieldset>
@@ -82,6 +86,7 @@ export default function StudentProfileForm({ profile, onSave, onCancel }) {
         </button>
         <button type="button" className="profile-button" disabled={saving} onClick={onCancel}>Cancel</button>
       </div>
+      {saving && <LoadingState label="Saving profile…" compact />}
     </form>
   );
 }

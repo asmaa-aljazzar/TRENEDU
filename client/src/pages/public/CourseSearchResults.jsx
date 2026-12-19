@@ -1,3 +1,4 @@
+import LoadingState from "../../components/shared/loading/LoadingState";
 import { Link, createSearchParams, useLoaderData, useNavigation, useRevalidator } from "react-router-dom";
 import CourseSearchForm from "../../components/public/CourseSearchResults/CourseSearchForm";
 import CourseCard from "../../components/student/ShowAllCourses/CourseCard";
@@ -18,10 +19,10 @@ export default function CourseSearchResults() {
     <section className="course-catalog" aria-busy={loading}>
       <h1>Course search results</h1>
       {/* Placeholder for shared catalog navigation. */}
-      <p><Link to="/courses">Browse all courses</Link></p>
+      <p><Link className="button secondary" to="/courses">Browse all courses</Link></p>
       <CourseSearchForm term={term} />
       {/* Placeholder for shared loading, error, and empty states. */}
-      {loading && <p role="status">Searching courses…</p>}
+      {loading && <LoadingState label="Searching courses…" variant="cards" />}
       {!loading && !term && <p>Enter a course title or a word from its description.</p>}
       {!loading && invalidTerm && <p role="alert">Enter a search term of 100 characters or fewer.</p>}
       {!loading && failed && (
@@ -47,10 +48,10 @@ export default function CourseSearchResults() {
           {(meta.last_page > 1 || meta.current_page > 1) && (
             <nav aria-label="Search result pages">
               {meta.current_page > 1 && (
-                <Link to={pageLink(Math.min(meta.current_page - 1, meta.last_page))}>Previous</Link>
+                <Link className="button secondary" to={pageLink(Math.min(meta.current_page - 1, meta.last_page))}>Previous</Link>
               )}
               <span>Page {meta.current_page} of {meta.last_page}</span>
-              {meta.current_page < meta.last_page && <Link to={pageLink(meta.current_page + 1)}>Next</Link>}
+              {meta.current_page < meta.last_page && <Link className="button secondary" to={pageLink(meta.current_page + 1)}>Next</Link>}
             </nav>
           )}
         </>

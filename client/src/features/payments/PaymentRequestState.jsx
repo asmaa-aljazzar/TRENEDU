@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import Skeleton from "../../components/shared/loading/Skeleton.jsx";
+import LoadingState from "../../components/shared/loading/LoadingState.jsx";
 import styles from "./Payments.module.css";
 
 export function PaymentRequestError({ resource, retryLabel = "Try again" }) {
@@ -14,11 +14,6 @@ export function PaymentRequestError({ resource, retryLabel = "Try again" }) {
   );
 }
 
-export function PaymentLoading({ label }) {
-  return (
-    <div className={styles.loading}>
-      <p role="status">{label}</p>
-      <Skeleton width="min(100%, 18rem)" />
-    </div>
-  );
+export function PaymentLoading({ label, variant }) {
+  return <LoadingState label={label} variant={variant} />;
 }

@@ -7,7 +7,7 @@ export default function Skeleton({
   borderRadius = "0.375rem",
 }) {
   return (
-    <div aria-hidden="true" style={{ lineHeight: 1 }}>
+    <span aria-hidden="true" style={{ display: "block", lineHeight: 1 }}>
       <LoadingSkeleton
         width={width}
         height={height}
@@ -16,6 +16,6 @@ export default function Skeleton({
         borderRadius={borderRadius}
         inline
       />
-    </div>
+    </span>
   );
 }

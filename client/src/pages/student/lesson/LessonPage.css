@@ -152,11 +152,6 @@
   margin-bottom: 0;
 }
 
-.lesson-page__reading a {
-  color: var(--lesson-accent);
-  text-underline-offset: 0.2em;
-}
-
 .lesson-resources__list {
   display: grid;
   gap: 8px;

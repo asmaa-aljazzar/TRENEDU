@@ -19,7 +19,7 @@ export default function CourseOverview({ course }) {
       </section>
       {/* Placeholder for the shared video component. */}
       {introId && /^[A-Za-z0-9_-]{11}$/.test(introId) && (
-        <p><a href={`https://www.youtube.com/watch?v=${introId}`}>Watch the course introduction on YouTube</a></p>
+        <p><a className="button secondary" href={`https://www.youtube.com/watch?v=${introId}`}>Watch the course introduction on YouTube</a></p>
       )}
     </>
   );

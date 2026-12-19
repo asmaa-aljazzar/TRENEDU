@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { errorText } from '../../services/api'
-import Skeleton from './loading/Skeleton'
+import LoadingState from './loading/LoadingState'
 
 export function Brand() {
   return <Link className="brand" to="/"><span aria-hidden="true">⛶</span> TRENEDU.</Link>
@@ -14,20 +14,19 @@ export function Heading({ label, title, children }) {
   </header>
 }
 
-export function RequestState({ resource, children }) {
+export function RequestState({ resource, children, loadingVariant, loadingLabel, compact = false }) {
   if (resource.error) return <section className="panel request-error">
     <p role="alert">{errorText(resource.error)}</p>
     <button type="button" className="secondary" onClick={resource.reload}>Try again</button>
   </section>
-  return resource.loading ? <div className="request-loading">
-    <p role="status">Loading…</p>
-    <Skeleton width="min(100%, 18rem)" />
-  </div> : children
+  return resource.loading
+    ? <LoadingState label={loadingLabel} variant={loadingVariant} compact={compact} />
+    : children
 }
 
 export function MutationState({ mutation }) {
   if (mutation.error) return <p role="alert" className="error">{errorText(mutation.error)}</p>
-  if (mutation.pending) return <p role="status">Working…</p>
+  if (mutation.pending) return <LoadingState label="Working…" compact />
   return null
 }
 

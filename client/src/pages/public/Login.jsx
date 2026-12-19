@@ -57,10 +57,12 @@ export function Login() {
       <button disabled={mutation.pending}>Log in</button>
       <MutationState mutation={mutation} />
     </form> : <RequestState resource={session} />}
-    {signedOut && <div className="actions">
-      <Link to="/register" state={{ from }}>Create a student account</Link>
-      <Link to="/forgot-password">Forgot password?</Link>
-    </div>}
-    <Link to="/">← Back to home</Link>
+    <div className="actions">
+      {signedOut && <>
+        <Link className="button secondary" to="/register" state={{ from }}>Create a student account</Link>
+        <Link className="button secondary" to="/forgot-password">Forgot password?</Link>
+      </>}
+      <Link className="button secondary" to="/">← Back to home</Link>
+    </div>
   </div>
 }

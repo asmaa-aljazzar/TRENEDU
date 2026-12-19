@@ -6,7 +6,7 @@ export default function CategoryList({ categories }) {
       {categories.map(category => (
         <li key={category.id}>
           {/* Placeholder for the shared category card. */}
-          <Link to={`/courses?category_id=${encodeURIComponent(category.id)}`}>{category.name}</Link>
+          <Link className="button secondary" to={`/courses?category_id=${encodeURIComponent(category.id)}`}>{category.name}</Link>
         </li>
       ))}
     </ul>

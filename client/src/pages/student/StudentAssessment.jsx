@@ -1,21 +1,25 @@
 import { useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useOutletContext, useParams } from "react-router-dom";
 import { Heading, MutationState, RequestState } from "../../components/shared/ui";
 import { isVerificationRequired } from "../../features/student/studentVerification";
 import { useMutation, useResource } from "../../hooks/useApi";
 import { api, authApi } from "../../services/api";
 
 export default function StudentAssessment() {
-  const { courseId, lessonId, taskId } = useParams();
-  const lessonPath = `/student/courses/${courseId}/lessons/${lessonId}`;
-  const path = `${lessonPath}/tasks/${taskId}`;
+  const { taskId } = useParams();
+  const { courseId, lessonId, lessonPath } = useOutletContext();
+  const path = `/student/courses/${courseId}/lessons/${lessonId}/tasks/${taskId}`;
   const task = useResource(path);
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
 
   return <div className="container narrow">
-    <Link to={lessonPath}>← Back to lesson</Link>
-    {task.error?.response?.status === 401 ? <p><Link to="/login" state={{ from: pathname }}>Log in to open this assessment</Link></p>
-      : isVerificationRequired(task.error) ? <p><Link to="/verify-email" state={{ from: pathname }}>Verify your email</Link></p>
+    <div className="actions">
+      <Link className="button secondary" to={lessonPath}>← Back to lesson</Link>
+      {typeof state?.assignmentsSearch === "string" && <Link className="button secondary"
+        to={{ pathname: "/student/assignments", search: state.assignmentsSearch }}>Back to assignments</Link>}
+    </div>
+    {task.error?.response?.status === 401 ? <p><Link className="button secondary" to="/login" state={{ from: pathname }}>Log in to open this assessment</Link></p>
+      : isVerificationRequired(task.error) ? <p><Link className="button secondary" to="/verify-email" state={{ from: pathname }}>Verify your email</Link></p>
         : <RequestState resource={task}>
           {task.data && <Assessment key={path} task={task.data} path={path} />}
         </RequestState>}

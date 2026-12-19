@@ -1,26 +1,27 @@
+import LoadingState from "../../../components/shared/loading/LoadingState";
 import { useEffect, useRef, useState } from "react";
-import api from "../../../api";
+import { readStudentPages } from "../../../pages/student/studentCourseData";
+import { studentLessonLinks } from "../../../pages/student/studentLessonPaths";
 import DashboardIcon from "./DashboardIcon";
+import CourseLessonLinks from "../CourseLessonLinks";
 
 const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
 
-export default function ContinueLearning({ courses, total, query, filter, onFilterChange }) {
+export default function ContinueLearning({ courses, total, filter, onFilterChange }) {
   const dialog = useRef(null);
   const [selected, setSelected] = useState(null);
   const [lessons, setLessons] = useState(null);
   const [lessonError, setLessonError] = useState(false);
-  const search = query.trim().toLowerCase();
-  const shown = courses.filter(({ course, status, progress }) =>
-    (filter !== "completed" || status === "completed" || progress.completion_percentage === 100)
-    && course.title.toLowerCase().includes(search));
+  const shown = courses.filter(({ status, progress }) =>
+    filter !== "completed" || status === "completed" || progress.completion_percentage === 100);
 
   useEffect(() => {
     if (!selected) return;
     dialog.current.showModal();
     const controller = new AbortController();
 
-    api.get("/student/courses/" + selected.id + "/lessons", { params: { per_page: 100 }, signal: controller.signal })
-      .then(({ data }) => { if (!controller.signal.aborted) setLessons(data); })
+    readStudentPages(`/student/courses/${selected.id}/lessons`, controller.signal)
+      .then(({ items }) => { if (!controller.signal.aborted) setLessons(studentLessonLinks(selected, items)); })
       .catch(() => { if (!controller.signal.aborted) setLessonError(true); });
 
     return () => controller.abort();
@@ -36,7 +37,7 @@ export default function ContinueLearning({ courses, total, query, filter, onFilt
     <section className="dashboard-panel continue-learning" id="my-courses" aria-labelledby="courses-title">
       <div className="dashboard-panel-head">
         <div>
-          <h2 id="courses-title" tabIndex={-1}>Continue Learning</h2>
+          <h2 id="courses-title">Continue Learning</h2>
           {total > courses.length && <p>Showing the {courses.length} most recent enrollments.</p>}
         </div>
         <div className="period-controls" role="group" aria-label="Filter courses">
@@ -78,13 +79,8 @@ export default function ContinueLearning({ courses, total, query, filter, onFilt
               <form method="dialog"><button className="course-action" aria-label="Close lessons"><DashboardIcon name="close" size={19} /></button></form>
             </div>
             {lessonError ? <p role="alert">Couldn’t load course lessons.</p>
-              : !lessons ? <p role="status">Loading lessons…</p>
-                : lessons.data.length ? (
-                  <>
-                    {lessons.meta.total > lessons.data.length && <p>Showing the first {lessons.data.length} lessons.</p>}
-                    <ol>{lessons.data.map((lesson) => <li key={lesson.id}>{lesson.title}</li>)}</ol>
-                  </>
-                )
+              : !lessons ? <LoadingState label="Loading lessons…" />
+                : lessons.length ? <CourseLessonLinks lessons={lessons} />
                   : <p>No lessons are available.</p>}
           </>
         )}

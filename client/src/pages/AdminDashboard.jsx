@@ -11,7 +11,7 @@ export default function AdminDashboard() {
   return <section className={styles.page} aria-labelledby="admin-dashboard-title">
     <div className={styles.content}>
       <h1 id="admin-dashboard-title">Admin dashboard</h1>
-      <RequestState resource={dashboard}>
+      <RequestState resource={dashboard} loadingVariant="table" loadingLabel="Loading admin dashboard…">
         {dashboard.data && <DashboardSummary dashboard={dashboard.data} />}
       </RequestState>
     </div>
@@ -37,7 +37,7 @@ function DashboardSummary({ dashboard }) {
     <section className={styles.panel} aria-labelledby="recent-transactions-title">
       <div className="spread">
         <h2 id="recent-transactions-title">Recent transactions</h2>
-        <Link to="/admin/transactions">View all transactions</Link>
+        <Link className="button secondary" to="/admin/transactions">View all transactions</Link>
       </div>
       {orders.length ? <div className={styles.tableScroll} tabIndex={0} role="region" aria-label="Recent transactions table">
         <table className={styles.table}>
@@ -46,7 +46,7 @@ function DashboardSummary({ dashboard }) {
             <th scope="col">Total</th><th scope="col">Status</th>
           </tr></thead>
           <tbody>{orders.map((order) => <tr key={order.id}>
-            <th scope="row"><Link to={`/admin/transactions/${order.id}`}>#{order.id}</Link></th>
+            <th scope="row"><Link className="button secondary" to={`/admin/transactions/${order.id}`}>#{order.id}</Link></th>
             <td>{order.course_title}{order.course_deleted && " (deleted)"}</td>
             <td>{formatOrderDate(order.created_at)}</td>
             <td>{formatAmount(order.amount, order.currency)} {order.currency}</td>
