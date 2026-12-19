@@ -35,7 +35,13 @@ export default function CourseDetails() {
           )}
         </>
       )}
-      {course && <CourseOverview course={course} />}
+      {course && (
+        <>
+          <CourseOverview course={course} />
+          {/* Placeholder for shared navigation to enrolled course content. */}
+          <p><Link to={`/student/course-materials?course=${course.id}`}>View course materials</Link></p>
+        </>
+      )}
     </main>
   );
 }

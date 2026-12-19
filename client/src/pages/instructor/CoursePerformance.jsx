@@ -1,13 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import api from "../../api";
+import api, { sessionRequest } from "../../api";
 import CoursePerformanceReport from "../../components/instructor/CoursePerformance/CoursePerformanceReport";
 import "./CoursePerformance.css";
-
-function sessionRequest(path, data) {
-  const baseURL = new URL("../", new URL(`${api.defaults.baseURL.replace(/\/$/, "")}/`, window.location.origin)).href;
-  return api({ url: path, baseURL, method: path === "sanctum/csrf-cookie" ? "get" : "post", data });
-}
 
 export default function CoursePerformance() {
   const [status, setStatus] = useState("loading");
