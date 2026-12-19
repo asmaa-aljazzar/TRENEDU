@@ -88,7 +88,8 @@ class CatalogCourseController extends Controller
     {
         return Course::query()->where('status', 'published')->with([
             'category:id,name,slug',
-            'instructor' => fn ($instructor) => $instructor->select('id', 'name')->withoutTrashed(),
+            'instructor' => fn ($instructor) => $instructor->select('id', 'name', 'role', 'status')->withoutTrashed()
+                ->withExists(['instructorProfile as has_approved_profile' => fn (Builder $profile) => $profile->where('approval_status', 'approved')]),
         ]);
     }
 }

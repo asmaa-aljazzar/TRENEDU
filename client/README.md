@@ -34,8 +34,8 @@ The build output is in `dist/`. Preview serves that build locally.
 ## Shared configuration
 
 - [main.jsx](src/main.jsx) mounts the Redux provider and React Router.
-- [store.js](src/app/store.js) defines the Redux store. Replace the placeholder reducer with slice reducers as features are added.
+- [store.js](src/app/store.js) defines the Redux store and registers the instructor directory reducer.
 - [router.jsx](src/app/router.jsx) defines the routes. Add pages that use the shared layout to its `children` array.
-- [api.js](src/api.js) exports the shared Axios client. Use paths such as `/api/courses` for API requests.
+- [api.js](src/services/api.js) exports the Axios clients. Use paths such as `/courses` with `api` and web paths such as `/login` with `authApi`.
 
-For Laravel's cookie authentication, use the shared Axios client to request `GET /sanctum/csrf-cookie` before `POST /login`. The client enables credentials and reads the browser's XSRF cookie to set the request header. See the [backend authentication guide](../docs/project-memory/step-4-authentication.md) for the full flow.
+For Laravel's cookie authentication, use `authApi` to request `GET /sanctum/csrf-cookie` before `POST /login`. The client enables credentials and reads the browser's XSRF cookie to set the request header. See the [backend authentication guide](../docs/project-memory/step-4-authentication.md) for the full flow.

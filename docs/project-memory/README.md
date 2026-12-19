@@ -11,6 +11,24 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Frontend handoff notes
 
+- [Instructor pending-submissions queue](../frontend-omar-pending-queue.md) records the full queue endpoint and browser grading check across two pages.
+
+- [Omar public catalog integration and route cleanup](../frontend-omar-catalog-integration.md) records the public endpoints, shared routes, and local checks.
+
+- [Login with an active session](../frontend-login-active-session.md) records the login redirect fix and browser verification.
+
+- [Omar merge from main](../frontend-omar-main-merge.md) records the conflict resolutions and shared confirmation and toast checks.
+
+- [Omar instructor save verification](../frontend-omar-save-verification.md) records live Laravel save checks, assessment deletion, and the AI request timeout change.
+
+- [Omar frontend delivery review](../frontend-omar-delivery-review.md) records the current checks, open browser flows, and integration handoffs.
+
+- [Frontend browser verification](../frontend-browser-verification.md) records the tested routes and the pending-submissions fix.
+
+- [Frontend file structure](../frontend-file-structure.md) shows where to add pages, layouts, feature components, and API code.
+
+- [Frontend router merge](../frontend-router-merge.md) records how the Omar screens register with the shared router, store, and API settings.
+
 - [Payment route walkthrough](../frontend-payment-route.md) records the proposed `/payment` route, the component export issue found during review, and the current implementation status.
 
 ## Database diagram overview
