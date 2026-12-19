@@ -94,7 +94,7 @@ body:has(.student-profile-page) {
 .profile-form { display: grid; gap: 15px; margin-top: 18px; }
 .profile-form fieldset { display: grid; gap: 14px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .profile-field { display: grid; gap: 5px; }
-.profile-field label { font-weight: 700; }
+.profile-field label { margin: 0; font-weight: 700; }
 
 .profile-field :is(input, select) {
   width: 100%;
@@ -109,12 +109,12 @@ body:has(.student-profile-page) {
 
 .profile-field [aria-invalid="true"] { border-color: var(--dashboard-accent); }
 .profile-actions { display: flex; flex-wrap: wrap; gap: 9px; }
-.student-profile-page .profile-button-primary {
+.student-dashboard .profile-button-primary {
   border-color: var(--dashboard-accent);
   background: var(--dashboard-accent);
   color: var(--dashboard-panel);
 }
-.student-profile-page .profile-button-primary:hover:not(:disabled) {
+.student-dashboard .profile-button-primary:hover:not(:disabled) {
   background: var(--dashboard-accent-deep);
 }
 
@@ -133,4 +133,3 @@ body:has(.student-profile-page) {
 
 .student-sign-in { max-width: 480px; }
 .student-dashboard .profile-error { color: var(--dashboard-accent-deep); font-size: 13px; }
-.student-dashboard .profile-button-primary { color: var(--dashboard-panel); }

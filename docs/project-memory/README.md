@@ -11,6 +11,8 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Frontend handoff notes
 
+- [Student sign-in styling](../frontend-student-sign-in-style.md) records the button and field spacing fix.
+
 - [Dashboard and main merge](../frontend-dashboard-main-merge.md) records the merged routes, shared API, and verification.
 
 - [Student dashboard logout](../frontend-student-logout.md) records the sidebar action, Laravel session handling, and verification.
