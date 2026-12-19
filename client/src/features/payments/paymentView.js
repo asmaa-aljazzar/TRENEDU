@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import api from "../../api.js";
+import api from "../../services/api.js";
 
 export function formatAmount(amount, currency) {
   return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(amount);

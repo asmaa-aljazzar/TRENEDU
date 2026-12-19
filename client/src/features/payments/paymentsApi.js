@@ -1,4 +1,4 @@
-import api from "../../api.js";
+import api from "../../services/api.js";
 
 const studentOrders = "/api/student/orders";
 const adminOrders = "/api/admin/orders";
