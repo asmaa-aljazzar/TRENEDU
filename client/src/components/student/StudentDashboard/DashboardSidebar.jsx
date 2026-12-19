@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { sessionRequest } from "../../../services/api";
 import DashboardIcon from "./DashboardIcon";
 
@@ -59,6 +60,12 @@ export default function DashboardSidebar({ studentName, currentPage = "dashboard
               <span>Profile</span>
             </a>
           </li>
+          {studentName && <li>
+            <Link to="/student/payment-history">
+              <DashboardIcon name="payments" />
+              <span>Payment history</span>
+            </Link>
+          </li>}
           {studentName && (
             <li>
               <button type="button" className="dashboard-logout" disabled={loggingOut} onClick={logOut}>

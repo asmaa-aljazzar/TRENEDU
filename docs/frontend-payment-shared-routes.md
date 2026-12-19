@@ -1,0 +1,11 @@
+# Checkout and order screens on the shared frontend
+
+- [Checkout](../client/src/pages/Payment.jsx) now offers a sign-in link with a return path, prepares the Sanctum CSRF cookie before requesting Checkout, and links to payment history when Laravel reports a Checkout conflict. The payment action still verifies the latest quote and the returned order before forwarding to Stripe.
+- The [return screen](../client/src/pages/CheckoutResult.jsx) preserves the order query when a guest signs in. It still verifies Laravel's order and enrollment before showing course access.
+- The [student dashboard sidebar](../client/src/components/student/StudentDashboard/DashboardSidebar.jsx) links to payment history. The [role-aware sign-in](../client/src/pages/public/Login.jsx) sends admins to the existing transaction register. The register exposes shared Laravel logout while the team's admin dashboard and layout are pending integration.
+- The [order table](../client/src/features/payments/OrderList.jsx) places total and status beside the order reference, promotes the last valid page when a URL is out of range, and preserves filters through detail navigation. Laravel authorizes order list and detail requests.
+- [Payment request feedback](../client/src/features/payments/PaymentRequestState.jsx) uses the shared Skeleton, exposes loading and errors to assistive technology, and gives expired sessions a sign-in action. The [stylesheet](../client/src/features/payments/Payments.module.css) uses the palette and fonts recorded in the [Figma handoff](frontend-figma-reference.md).
+
+Run `npm run lint` and `npm run build` in `client/`. Open a paid checkout as a guest and sign in to the same URL. From the student dashboard, open Payment history. From admin sign-in, open a filtered transaction, return to the filter, and sign out. On small screens, tab to the table region and use the arrow keys.
+
+Laravel returned the expected order ownership results and seeded payment statuses. Its unconfigured Checkout response was 503 and left the learner's order count unchanged. Hosted Checkout, pending-session reuse in Stripe, and webhook fulfillment still require a configured sandbox. The [integration report](moutasem-main-integration.md) has browser results and screenshots.

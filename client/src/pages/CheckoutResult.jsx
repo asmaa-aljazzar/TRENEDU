@@ -4,6 +4,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { checkoutOutcome, hasConfirmedEnrollment } from "../features/payments/checkoutOutcome.js";
 import { fetchOrderStatus } from "../features/payments/paymentsSlice.js";
 import { dispatchPayment, formatAmount, getPaymentResource, usePaymentResource } from "../features/payments/paymentView.js";
+import { PaymentLoading, PaymentRequestError } from "../features/payments/PaymentRequestState.jsx";
 import styles from "../features/payments/Payments.module.css";
 
 function VerifyOrder({ orderId, cancelled }) {
@@ -27,10 +28,10 @@ function VerifyOrder({ orderId, cancelled }) {
     return { order, enrollment };
   }, [dispatch, orderId]);
   const resource = usePaymentResource(load);
-  if (resource.loading) return <p role="status">Checking payment and enrollment…</p>;
+  if (resource.loading) return <PaymentLoading label="Checking payment and enrollment…" />;
   if (resource.error) return (
-    <><h1>Payment status unavailable</h1><p role="alert">{resource.error}</p>
-      <button className={styles.secondary} onClick={resource.retry}>Check again</button></>
+    <><h1>Payment status unavailable</h1>
+      <PaymentRequestError resource={resource} retryLabel="Check again" /></>
   );
 
   const { order, enrollment } = resource.data;
@@ -57,11 +58,11 @@ export default function CheckoutResult({ cancelled = false }) {
   const orderId = search.get("order_id");
   const valid = /^[1-9]\d*$/.test(orderId ?? "") && search.getAll("order_id").length === 1;
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <section className={`${styles.panel} ${styles.result}`}>
         {valid ? <VerifyOrder key={orderId} orderId={orderId} cancelled={cancelled} />
           : <><h1>Invalid order reference</h1><p role="alert">Open the return link from your checkout session.</p></>}
       </section>
-    </main>
+    </div>
   );
 }
