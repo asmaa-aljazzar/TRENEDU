@@ -11,6 +11,10 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Frontend handoff notes
 
+- [Student profile](../frontend-student-profile.md) documents the student profile page, self-service API update, and verification.
+
+- [Student dashboard frontend](../frontend-student-dashboard.md) documents the Figma-styled React page, its demo interactions, and desktop and mobile verification.
+
 - [Payment route walkthrough](../frontend-payment-route.md) records the proposed `/payment` route, the component export issue found during review, and the current implementation status.
 
 ## Database diagram overview
