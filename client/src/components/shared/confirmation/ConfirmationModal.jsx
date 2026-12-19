@@ -11,7 +11,7 @@ export default function ConfirmationModal({
 }) {
     // gives us access to the actual <dialog> element,
     // so we can call its native showModal() and close() methods.
-    const dialogRef = useRef(null); 
+    const dialogRef = useRef(null);
     const titleId = useId();
     const messageId = useId();
 

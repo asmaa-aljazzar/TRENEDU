@@ -12,7 +12,7 @@ Add a default-exported component in `client/src/pages/Payment.jsx`. Import it in
 { path: "payment", element: <Payment /> },
 ```
 
-The child path resolves to `/payment` and renders through the `<Outlet />` in [App.jsx](../client/src/App.jsx).
+The child path resolves to `/payment` and renders through the `<Outlet />` in [App.jsx](../client/src/app/App.jsx).
 
 ## Review and verification
 
