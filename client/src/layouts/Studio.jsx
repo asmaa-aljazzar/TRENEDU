@@ -12,7 +12,11 @@ export function Studio() {
     return <Navigate replace to="/login" state={{ from: location.pathname + location.search }} />
   }
   async function signOut() {
-    const done = await logout.run(async () => { await authApi.post('/logout'); return true })
+    const done = await logout.run(async () => {
+      await authApi.get('/sanctum/csrf-cookie')
+      await authApi.post('/logout')
+      return true
+    })
     if (done) navigate('/', { replace: true })
   }
   return <div className="studio">

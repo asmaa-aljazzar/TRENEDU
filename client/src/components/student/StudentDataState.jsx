@@ -1,5 +1,5 @@
 import { useState } from "react";
-import api, { sessionUrl, prepareSession } from "../../api";
+import { sessionRequest } from "../../services/api";
 
 export default function StudentDataState({ error, retry }) {
   const [loginError, setLoginError] = useState("");
@@ -12,8 +12,8 @@ export default function StudentDataState({ error, retry }) {
     setSigningIn(true);
     setLoginError("");
     try {
-      await prepareSession();
-      await api.post(sessionUrl("login"), credentials);
+      await sessionRequest("sanctum/csrf-cookie");
+      await sessionRequest("login", credentials);
       retry();
     } catch (failure) {
       setLoginError(failure.response?.data?.errors?.email?.[0]

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import api, { prepareSession, sessionUrl } from "../../../api";
+import { sessionRequest } from "../../../services/api";
 import DashboardIcon from "./DashboardIcon";
 
 const dashboardPath = "/student/dashboard";
@@ -23,14 +23,12 @@ export default function DashboardSidebar({ studentName, currentPage = "dashboard
     setLogoutError("");
 
     try {
-      await prepareSession();
-      await api.post(sessionUrl("logout"));
-    } catch (error) {
-      if (error.response?.status !== 401) {
-        setLogoutError("Couldn’t log out. Try again.");
-        setLoggingOut(false);
-        return;
-      }
+      await sessionRequest("sanctum/csrf-cookie");
+      await sessionRequest("logout");
+    } catch {
+      setLogoutError("Couldn’t log out. Try again.");
+      setLoggingOut(false);
+      return;
     }
 
     window.location.replace(dashboardPath);
