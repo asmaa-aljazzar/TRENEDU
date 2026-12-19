@@ -1,17 +1,30 @@
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import { authApi } from '../../services/api'
 import { useMutation, useResource } from '../../hooks/useApi'
 import { Heading, MutationState, RequestState } from '../../components/shared/ui'
 
+const landingPages = {
+  instructor: '/instructor/profile',
+  student: '/courses',
+  admin: '/',
+}
+
+function loginDestination(role, requestedPath) {
+  const requestedRole = typeof requestedPath === 'string' &&
+    requestedPath.match(/^\/(instructor|student|admin)(?=\/|\?|#|$)/)?.[1]
+
+  return requestedRole === role ? requestedPath : landingPages[role] ?? '/'
+}
+
 export function Login() {
   const mutation = useMutation()
   const session = useResource('/user')
-  const navigate = useNavigate()
   const location = useLocation()
-  const destination = location.state?.from || '/instructor/profile'
   const signedOut = session.error?.response?.status === 401
 
-  if (session.data) return <Navigate to={destination} replace />
+  if (session.data) {
+    return <Navigate to={loginDestination(session.data.role, location.state?.from)} replace />
+  }
 
   async function signIn(event) {
     event.preventDefault()
@@ -21,7 +34,7 @@ export function Login() {
       await authApi.post('/login', Object.fromEntries(values))
       return true
     })
-    if (loggedIn) navigate(destination, { replace: true })
+    if (loggedIn) session.reload()
   }
   return <div className="container narrow">
     <Heading label="TRENEDU" title="Log in" />
