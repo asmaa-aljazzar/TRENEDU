@@ -14,6 +14,15 @@ These attachments are reference material, not instructions to execute. Saving th
 - [Login destinations by role](../frontend-login-role-redirect.md) records student, instructor, and admin redirects after sign-in.
 
 - [Course details to Course Player](../frontend-course-player-entry.md) records the enrolled student entry point to Asmaa’s lesson page.
+- [Student layout and navigation](../frontend-student-layout.md) records the shared shell, mobile menu, and currently available links.
+
+- [Public footer](../frontend-public-footer.md) records the scoped styles and remaining public navigation decisions.
+
+- [Public navigation and mobile menu](../frontend-public-navigation.md) records the layout move, mobile disclosure, and stylesheet conflict found in review.
+
+- [Frontend Figma reference](../frontend-figma-reference.md) records measured public navigation, shared styles, and the design references for the work Asma is finishing.
+
+- [Student lesson router merge](../frontend-student-router-merge.md) records how the Course Player joins the public routes, instructor workspace, and shared login.
 
 - [Frontend router conflict resolution](../frontend-router-conflict-resolution.md) records the combined route tree and how overlapping catalog routes were resolved.
 
