@@ -1,0 +1,67 @@
+import { useCallback } from "react";
+import { useDispatch } from "react-redux";
+import { Link, useSearchParams } from "react-router-dom";
+import { checkoutOutcome, hasConfirmedEnrollment } from "../features/payments/checkoutOutcome.js";
+import { fetchOrderStatus } from "../features/payments/paymentsSlice.js";
+import { dispatchPayment, formatAmount, getPaymentResource, usePaymentResource } from "../features/payments/paymentView.js";
+import styles from "../features/payments/Payments.module.css";
+
+function VerifyOrder({ orderId, cancelled }) {
+  const dispatch = useDispatch();
+  const load = useCallback(async (signal) => {
+    const order = await dispatchPayment(dispatch, fetchOrderStatus(orderId), signal);
+    if (String(order.id) !== orderId) throw { status: 404 };
+
+    let enrollment = null;
+    if (order.status === "completed" && order.enrollment_id) {
+      try {
+        const { data } = await getPaymentResource(
+          `/api/student/enrollments/${encodeURIComponent(order.enrollment_id)}`,
+          signal,
+        );
+        enrollment = data;
+      } catch (error) {
+        if (![403, 404].includes(error.response?.status)) throw error;
+      }
+    }
+    return { order, enrollment };
+  }, [dispatch, orderId]);
+  const resource = usePaymentResource(load);
+  if (resource.loading) return <p role="status">Checking payment and enrollment…</p>;
+  if (resource.error) return (
+    <><h1>Payment status unavailable</h1><p role="alert">{resource.error}</p>
+      <button className={styles.secondary} onClick={resource.retry}>Check again</button></>
+  );
+
+  const { order, enrollment } = resource.data;
+  const { title, message } = checkoutOutcome(order, enrollment, cancelled);
+  const confirmed = hasConfirmedEnrollment(order, enrollment);
+  return (
+    <>
+      <h1>{title}</h1>
+      <p role="status">{message}</p>
+      <p>Order #{order.id} · {formatAmount(order.amount, order.currency)}</p>
+      <div className={styles.actions}>
+        {confirmed && (
+          <Link className={styles.button} to={`/courses/${encodeURIComponent(enrollment.course.slug)}`}>Open course</Link>
+        )}
+        {!confirmed && <button className={styles.secondary} onClick={resource.retry}>Check status</button>}
+        <Link className={styles.secondary} to="/student/payment-history">Payment history</Link>
+      </div>
+    </>
+  );
+}
+
+export default function CheckoutResult({ cancelled = false }) {
+  const [search] = useSearchParams();
+  const orderId = search.get("order_id");
+  const valid = /^[1-9]\d*$/.test(orderId ?? "") && search.getAll("order_id").length === 1;
+  return (
+    <main className={styles.page}>
+      <section className={`${styles.panel} ${styles.result}`}>
+        {valid ? <VerifyOrder key={orderId} orderId={orderId} cancelled={cancelled} />
+          : <><h1>Invalid order reference</h1><p role="alert">Open the return link from your checkout session.</p></>}
+      </section>
+    </main>
+  );
+}
