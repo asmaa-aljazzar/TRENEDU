@@ -1,6 +1,6 @@
 import { createBrowserRouter } from "react-router-dom";
 import App from "./App";
-import { PublicLayout } from "../layouts/PublicLayout";
+import { PublicLayout } from "../layouts/public/PublicLayout";
 import { Studio } from "../layouts/Studio";
 import { Home } from "../pages/public/Home";
 import { Directory } from "../pages/public/Directory";
@@ -14,6 +14,7 @@ import { Assessment } from "../pages/instructor/Assessment";
 import { SubmissionQueue } from "../pages/instructor/SubmissionQueue";
 import { GradeSubmission } from "../pages/instructor/GradeSubmission";
 import LessonPage from "../pages/student/lesson/LessonPage";
+import StudentLayout from "../layouts/student/StudentLayout";
 
 export const router = createBrowserRouter([
   {
@@ -46,8 +47,14 @@ export const router = createBrowserRouter([
         ],
       },
       {
-        path: "student/courses/:courseId/lessons/:lessonId",
-        element: <LessonPage />,
+        path: "student",
+        element: <StudentLayout />,
+        children: [
+          {
+            path: "courses/:courseId/lessons/:lessonId",
+            element: <LessonPage />,
+          },
+        ],
       },
     ],
   },

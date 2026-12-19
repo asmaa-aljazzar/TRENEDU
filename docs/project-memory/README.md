@@ -11,6 +11,16 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Frontend handoff notes
 
+- [Student layout and navigation](../frontend-student-layout.md) records the shared shell, mobile menu, and currently available links.
+
+- [Public footer](../frontend-public-footer.md) records the scoped styles and remaining public navigation decisions.
+
+- [Public navigation and mobile menu](../frontend-public-navigation.md) records the layout move, mobile disclosure, and stylesheet conflict found in review.
+
+- [Frontend Figma reference](../frontend-figma-reference.md) records measured public navigation, shared styles, and the design references for the work Asma is finishing.
+
+- [Student lesson router merge](../frontend-student-router-merge.md) records how the Course Player joins the public routes, instructor workspace, and shared login.
+
 - [Course Player handoff cleanup](../frontend-course-player-lesson-step-12.md) records removal of the temporary sign-in form and download fixtures.
 
 - [Course Player resource downloads](../frontend-course-player-lesson-step-11.md) records the download button and local test setup.

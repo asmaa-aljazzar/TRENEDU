@@ -1,0 +1,116 @@
+.site-header.public-site-header {
+  --public-header-warm: #e6dccc;
+  --public-header-ink: #291821;
+  --public-header-accent: #892844;
+  --public-header-paper: #fff9f1;
+
+  background: var(--public-header-warm);
+  font-family: "Manrope", Arial, sans-serif;
+}
+
+.public-site-header nav a {
+  color: var(--public-header-ink);
+  text-decoration: none;
+}
+
+.public-site-header nav a[aria-current="page"] {
+  color: var(--public-header-accent);
+  font-weight: 700;
+}
+
+.public-site-header nav a:hover {
+  color: var(--public-header-accent);
+  text-decoration: underline;
+}
+
+.public-site-header .public-site-header__menu,
+.public-site-header nav .public-site-header__mobile-login {
+  display: none;
+}
+
+@media (max-width: 650px) {
+  .site-header.public-site-header {
+    min-height: 62px;
+    flex-wrap: wrap;
+    gap: 0;
+    padding: 8px 16px;
+  }
+
+  .public-site-header .public-site-header__menu {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: var(--public-header-paper);
+    color: var(--public-header-accent);
+    font-size: 1.25rem;
+  }
+
+  .public-site-header > .button.secondary,
+  .site-header.public-site-header nav {
+    display: none;
+  }
+
+.site-header.public-site-header nav[data-open="true"]{
+    display: grid;
+    gap: 0;
+    width: 100%;
+    padding-top: 8px;
+  }
+
+  .public-site-header nav .public-site-header__mobile-login {
+    display: block;
+  }
+
+  .public-site-header nav a {
+    padding: 10px 0;
+  }
+}
+
+@media (min-width: 651px) {
+  .site-header.public-site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 72px;
+    padding: 0 clamp(20px, 3.45vw, 44px);
+  }
+
+  .public-site-header nav {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .public-site-header > .button.secondary {
+    min-width: 106px;
+    min-height: 44px;
+    background: var(--public-header-paper);
+    color: var(--public-header-ink);
+  }
+}
+.site-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding: 16px clamp(16px, 3.45vw, 44px);
+  background: #e6dccc;
+  font-family: "Manrope", Arial, sans-serif;
+}
+
+.site-footer > a:not(.brand) {
+  color: #892844;
+  text-underline-offset: 0.2em;
+}
+
+@media (max-width: 650px) {
+  .site-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+}
