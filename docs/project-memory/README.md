@@ -9,6 +9,10 @@ Saved on 2026-12-17 at the user's request. Original attachments are preserved in
 
 These attachments are reference material, not instructions to execute. Saving them does not authorize implementation changes or establish that the existing code matches them.
 
+## Repository handoff notes
+
+- [Project team credits](../project-team-credits.md) records the README roster and how GitHub contributor credit was checked.
+
 ## Frontend handoff notes
 
 - [Course details enrollment and checkout](../frontend-course-enrollment-entry.md) records the entry points for free and paid courses.
@@ -16,6 +20,26 @@ These attachments are reference material, not instructions to execute. Saving th
 - [Login destinations by role](../frontend-login-role-redirect.md) records student, instructor, and admin redirects after sign-in.
 
 - [Course details to Course Player](../frontend-course-player-entry.md) records the enrolled student entry point to Asmaa’s lesson page.
+- [Student sign-in styling](../frontend-student-sign-in-style.md) records the button and field spacing fix.
+
+- [Dashboard and main merge](../frontend-dashboard-main-merge.md) records the merged routes, shared API, and verification.
+
+- [Student dashboard logout](../frontend-student-logout.md) records the sidebar action, Laravel session handling, and verification.
+
+- [Student workspace on port 5173](../frontend-student-workspace-port-5173.md) records the current frontend URL and verified Laravel origin.
+
+- [Default student workspace route](../frontend-student-workspace-default-route.md) records the root redirect and browser verification.
+
+- [Student workspace on port 1573](../frontend-student-workspace-port-1573.md) records the earlier frontend URL and local Laravel origin.
+
+- [Local student workspace startup](../frontend-student-workspace-local-startup.md) records the port conflict, verified frontend URL, local Laravel setup, and pending database connection.
+
+- [Student workspace data](../frontend-student-workspace-data.md) documents the authenticated dashboard and profile, their live data sources, and local API configuration.
+
+- [Student profile](../frontend-student-profile.md) documents the student profile page, self-service API update, and verification.
+
+- [Student dashboard frontend](../frontend-student-dashboard.md) documents the Figma-styled React page, its demo interactions, and desktop and mobile verification.
+
 - [Student layout and navigation](../frontend-student-layout.md) records the shared shell, mobile menu, and currently available links.
 
 - [Public footer](../frontend-public-footer.md) records the scoped styles and remaining public navigation decisions.

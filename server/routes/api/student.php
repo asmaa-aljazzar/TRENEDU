@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Submission\SubmissionController;
 use App\Http\Controllers\Dashboard\StudentDashboardController;
+use App\Http\Controllers\Student\StudentProfileController;
 use App\Http\Controllers\CourseContent\LearnerLessonController;
 use App\Http\Controllers\CourseContent\LearnerResourceController;
 use App\Http\Controllers\CourseContent\LearnerTaskController;
@@ -14,6 +15,8 @@ use App\Http\Controllers\Review\ReviewReportController;
 use App\Http\Controllers\Catalog\CatalogCourseController;
 
 Route::prefix('student')->name('student.')->group(function () {
+    Route::patch('profile', [StudentProfileController::class, 'update'])
+        ->middleware('cache.headers:private;no_store')->name('profile.update');
     Route::get('dashboard', [StudentDashboardController::class, 'show'])
         ->middleware('cache.headers:private;no_store')->name('dashboard.show');
     Route::get('recommendations', [CatalogCourseController::class, 'recommend'])
