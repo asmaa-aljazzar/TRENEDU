@@ -2,11 +2,12 @@ import { Link, Navigate, useLocation } from 'react-router-dom'
 import { authApi } from '../../services/api'
 import { useMutation, useResource } from '../../hooks/useApi'
 import { Heading, MutationState, RequestState } from '../../components/shared/ui'
+import { isVerificationRequired } from '../../features/student/studentVerification'
 
 const landingPages = {
   instructor: '/instructor/profile',
-  student: '/courses',
-  admin: '/',
+  student: '/',
+  admin: '/admin/dashboard',
 }
 
 function loginDestination(role, requestedPath) {
@@ -24,10 +25,14 @@ export function Login() {
   const mutation = useMutation()
   const session = useResource('/user')
   const location = useLocation()
+  const from = location.state?.from
   const signedOut = session.error?.response?.status === 401
 
   if (session.data) {
-    return <Navigate to={loginDestination(session.data.role, location.state?.from)} replace />
+    return <Navigate to={loginDestination(session.data.role, from)} replace />
+  }
+  if (isVerificationRequired(session.error)) {
+    return <Navigate to="/verify-email" state={{ from }} replace />
   }
 
   async function signIn(event) {
@@ -48,6 +53,10 @@ export function Login() {
       <button disabled={mutation.pending}>Log in</button>
       <MutationState mutation={mutation} />
     </form> : <RequestState resource={session} />}
+    {signedOut && <div className="actions">
+      <Link to="/register" state={{ from }}>Create a student account</Link>
+      <Link to="/forgot-password">Forgot password?</Link>
+    </div>}
     <Link to="/">← Back to home</Link>
   </div>
 }

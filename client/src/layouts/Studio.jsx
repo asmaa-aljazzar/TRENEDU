@@ -12,18 +12,26 @@ export function Studio() {
     return <Navigate replace to="/login" state={{ from: location.pathname + location.search }} />
   }
   async function signOut() {
-    const done = await logout.run(async () => { await authApi.post('/logout'); return true })
-    if (done) navigate('/', { replace: true })
+    const done = await logout.run(async () => {
+      await authApi.get('/sanctum/csrf-cookie')
+      await authApi.post('/logout')
+      return true
+    })
+    if (done) navigate('/login', { replace: true })
   }
   return <div className="studio">
     <aside>
       <Brand />
       <p className="eyebrow">Instructor workspace</p>
-      <nav aria-label="Instructor workspace">
+      {session.data?.role === 'instructor' && <nav aria-label="Instructor workspace">
+        <NavLink to="/instructor/analytics">Teaching overview</NavLink>
+        <NavLink to={location.pathname === '/instructor' ? '/instructor' : '/instructor/enrolled-students'} end>Enrolled students</NavLink>
+        <NavLink to="/instructor/course-performance">Course performance</NavLink>
         <NavLink to="/instructor/profile">Instructor profile</NavLink>
+        <NavLink to="/instructor/courses">My courses</NavLink>
         <NavLink to="/instructor/quizzes">Quiz studio</NavLink>
         <NavLink to="/instructor/submissions">Project feedback</NavLink>
-      </nav>
+      </nav>}
       <div className="studio-account">
         <strong>{session.data?.name}</strong>
         {session.data && <button className="text-button" type="button" onClick={signOut} disabled={logout.pending}>Log out</button>}

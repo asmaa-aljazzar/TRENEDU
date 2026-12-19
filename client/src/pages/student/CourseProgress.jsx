@@ -20,7 +20,7 @@ export default function CourseProgress() {
       </Link></p>
       <p><Link to="/student/course-recommendations">Course recommendations</Link></p>
       <StudentSessionControls session={session} loading={loading} guest={errorCode === 401}
-        signedIn={Boolean(courses) || unavailable} signInPrompt="Sign in to view your course progress." />
+        signedIn={Boolean(courses) || unavailable} />
       {/* Placeholder for shared loading, error, and empty states. */}
       {loading && <p role="status">Loading course progress…</p>}
       {!loading && unavailable && (

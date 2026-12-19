@@ -1,4 +1,5 @@
 import DashboardIcon from "./DashboardIcon";
+import { Link } from "react-router-dom";
 
 const dateTime = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" });
 
@@ -15,7 +16,7 @@ export default function UpcomingClasses({ tasks }) {
             <li key={task.id}>
               <span className="class-icon"><DashboardIcon name={task.type === "quiz" ? "courses" : "assignments"} size={18} /></span>
               <div>
-                <strong>{task.title}</strong>
+                <strong><Link to={`/student/courses/${task.course.id}/lessons/${task.lesson.id}/tasks/${task.id}`}>{task.title}</Link></strong>
                 <p>{task.course.title} · <time dateTime={task.due_at}>{dateTime.format(new Date(task.due_at))}</time></p>
               </div>
             </li>

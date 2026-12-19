@@ -7,6 +7,7 @@ use App\Http\Requests\Course\IndexCourseRequest;
 use App\Http\Requests\Course\StoreCourseRequest;
 use App\Http\Requests\Course\UpdateCourseRequest;
 use App\Http\Resources\Course\CourseResource;
+use App\Models\Category;
 use App\Models\Course;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -16,6 +17,13 @@ use Illuminate\Support\Facades\Gate;
 
 class CourseController extends Controller
 {
+    public function categories(): JsonResponse
+    {
+        return response()->json([
+            'data' => Category::query()->orderBy('name')->orderBy('id')->get(['id', 'name']),
+        ]);
+    }
+
     public function index(IndexCourseRequest $request): AnonymousResourceCollection
     {
         $query = Course::query()->with(['category', 'instructor'])->orderBy('id');

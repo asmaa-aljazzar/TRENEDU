@@ -3,7 +3,7 @@ import { useDispatch } from "react-redux";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { formatOrderDate, orderStatuses } from "../features/payments/orderDisplay.js";
 import { fetchAdminTransaction } from "../features/payments/paymentsSlice.js";
-import { dispatchPayment, formatAmount, getPaymentResource, usePaymentResource } from "../features/payments/paymentView.js";
+import { dispatchPayment, formatAmount, usePaymentResource } from "../features/payments/paymentView.js";
 import styles from "../features/payments/Payments.module.css";
 
 export default function AdminTransaction() {
@@ -12,20 +12,18 @@ export default function AdminTransaction() {
   const dispatch = useDispatch();
   const load = useCallback(async (signal) => {
     if (!/^[1-9]\d*$/.test(orderId)) throw { status: 404 };
-    const { data: user } = await getPaymentResource("/user", signal);
-    if (user.role !== "admin") throw { status: 403, message: "Only administrators can view this transaction." };
     return dispatchPayment(dispatch, fetchAdminTransaction(orderId), signal);
   }, [dispatch, orderId]);
   const resource = usePaymentResource(load);
   const order = resource.data;
 
   return (
-    <main className={styles.page}><div className={styles.content}>
+    <section className={styles.page} aria-labelledby="transaction-title"><div className={styles.content}>
       <Link className={styles.secondary} to={{ pathname: "/admin/transactions", search: search.toString() }}>
         Back to transactions
       </Link>
       <section className={`${styles.panel} ${styles.listPanel}`}>
-        <h1>Transaction #{orderId}</h1>
+        <h1 id="transaction-title">Transaction #{orderId}</h1>
         {resource.loading && <p role="status">Loading transaction…</p>}
         {resource.error && <div><p role="alert">{resource.error}</p>
           <button className={styles.secondary} onClick={resource.retry}>Retry</button></div>}
@@ -43,6 +41,6 @@ export default function AdminTransaction() {
           </dl>
         )}
       </section>
-    </div></main>
+    </div></section>
   );
 }

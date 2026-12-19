@@ -43,15 +43,3 @@
 .performance-table :is(th, td) { border-bottom: 1px solid #dae3ea; padding: 12px; }
 .performance-table thead { background: #edf6f4; }
 .performance-status { text-transform: capitalize; }
-
-.course-performance form {
-  display: grid;
-  gap: 14px;
-  max-width: 26rem;
-  justify-items: start;
-}
-
-.course-performance label { display: grid; gap: 4px; width: 100%; }
-.course-performance :is(input, button) { font: inherit; padding: 8px 12px; border-radius: 6px; border: 1px solid #718a95; }
-.course-performance button { background: #e0f6ef; color: inherit; cursor: pointer; }
-.course-performance button:disabled { cursor: wait; opacity: .65; }

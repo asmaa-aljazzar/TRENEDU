@@ -31,6 +31,7 @@ Route::prefix('instructor')->name('instructor.')->group(function () {
 });
 
 Route::prefix('instructor')->name('instructor.')->can('teach', Course::class)->group(function () {
+    Route::get('course-categories', [CourseController::class, 'categories'])->name('course-categories.index');
     Route::get('submissions/pending', [SubmissionController::class, 'pending'])
         ->middleware('cache.headers:private;no_store')->name('submissions.pending');
     Route::middleware('cache.headers:private;no_store')->group(function () {
