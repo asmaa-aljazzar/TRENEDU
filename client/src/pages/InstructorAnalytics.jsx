@@ -7,7 +7,7 @@ import { fetchInstructorReporting, ownedCourse } from "../features/reporting/ins
 function TeachingReport({ dashboard, courses }) {
   const [search, setSearch] = useSearchParams();
   const course = ownedCourse(courses, search.get("course"));
-  const coursePath = course && `/api/instructor/courses/${course.id}`;
+  const coursePath = course && `/instructor/courses/${course.id}`;
   const metrics = [
     ["Owned courses", dashboard.totals.courses.total],
     ["Enrollment records", dashboard.totals.enrollments.total],
@@ -21,12 +21,13 @@ function TeachingReport({ dashboard, courses }) {
         </section>)}
       </div>
       {courses.length === 0 ? <p>No courses are available for reporting.</p> : (
-        <label className={styles.filter}>Course
-          <select value={course?.id ?? ""} onChange={(event) => setSearch({ course: event.target.value })}>
+        <div className={styles.filter}>
+          <label htmlFor="report-course">Course</label>
+          <select id="report-course" value={course?.id ?? ""} onChange={(event) => setSearch({ course: event.target.value })}>
             {!course && <option value="" disabled>Select a course you own</option>}
             {courses.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
           </select>
-        </label>
+        </div>
       )}
       {!course && courses.length > 0 && <p role="alert">The requested course is unavailable for this account.</p>}
       {course && (
@@ -43,12 +44,12 @@ function TeachingReport({ dashboard, courses }) {
 export default function InstructorAnalytics() {
   const resource = useResource(fetchInstructorReporting);
   return (
-    <main className={styles.page}>
+    <section className={styles.page} aria-labelledby="teaching-overview-title">
       <div className={styles.content}>
-        <h1>Teaching overview</h1>
+        <h1 id="teaching-overview-title">Teaching overview</h1>
         <p className={styles.muted}>Review enrollment, learner progress, assessments, and ratings for your courses.</p>
         <ReportContent resource={resource}>{(data) => <TeachingReport {...data} />}</ReportContent>
       </div>
-    </main>
+    </section>
   );
 }

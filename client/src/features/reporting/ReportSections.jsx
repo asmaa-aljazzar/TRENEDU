@@ -1,14 +1,12 @@
 import { useCallback, useState } from "react";
 import { getPaymentResource as getResource, usePaymentResource as useResource } from "../payments/paymentView.js";
 import styles from "../payments/Payments.module.css";
-import { fetchReportOptions } from "./instructorReports.js";
+import { PaymentRequestError, PaymentLoading } from "../payments/PaymentRequestState.jsx";
+import { allPages } from "../../services/api.js";
 
 export function ReportContent({ resource, children }) {
-  if (resource.loading) return <p role="status">Loading report…</p>;
-  if (resource.error) return (
-    <div><p role="alert">{resource.error}</p>
-      <button className={styles.secondary} onClick={resource.retry}>Retry</button></div>
-  );
+  if (resource.loading) return <PaymentLoading label="Loading report…" />;
+  if (resource.error) return <PaymentRequestError resource={resource} />;
   return children(resource.data);
 }
 
@@ -54,14 +52,14 @@ export function EnrollmentReport({ coursePath }) {
         {(rows, meta) => (
           <>
             <p>{meta.total} enrollment records</p>
-            <label className={styles.filter}>
-              Learner on this page
-              <select value={rows.some((row) => String(row.id) === enrollment) ? enrollment : ""}
+            <div className={styles.filter}>
+              <label htmlFor="report-learner">Learner on this page</label>
+              <select id="report-learner" value={rows.some((row) => String(row.id) === enrollment) ? enrollment : ""}
                 onChange={(event) => setEnrollment(event.target.value || null)}>
                 <option value="">Select a learner</option>
                 {rows.map((row) => <option key={row.id} value={row.id}>#{row.student_id} ({row.status})</option>)}
               </select>
-            </label>
+            </div>
             {rows.some((row) => String(row.id) === enrollment) && (
               <EnrollmentProgress key={enrollment} coursePath={coursePath} enrollment={enrollment} />
             )}
@@ -113,18 +111,19 @@ function AssessmentAttempts({ path }) {
 
 function LessonAssessments({ lessonPath }) {
   const [task, setTask] = useState("");
-  const load = useCallback((signal) => fetchReportOptions(`${lessonPath}/tasks`, signal), [lessonPath]);
+  const load = useCallback((signal) => allPages(`${lessonPath}/tasks`, signal), [lessonPath]);
   const resource = useResource(load);
   return (
     <ReportContent resource={resource}>
       {(tasks) => tasks.length === 0 ? <p>No assessments in this lesson.</p> : (
         <>
-          <label className={styles.filter}>Assessment
-            <select value={task} onChange={(event) => setTask(event.target.value)}>
+          <div className={styles.filter}>
+            <label htmlFor="report-assessment">Assessment</label>
+            <select id="report-assessment" value={task} onChange={(event) => setTask(event.target.value)}>
               <option value="">Select an assessment</option>
               {tasks.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
             </select>
-          </label>
+          </div>
           {task && <AssessmentAttempts key={task} path={`${lessonPath}/tasks/${task}/submissions`} />}
         </>
       )}
@@ -134,7 +133,7 @@ function LessonAssessments({ lessonPath }) {
 
 export function AssessmentReport({ coursePath }) {
   const [lesson, setLesson] = useState("");
-  const load = useCallback((signal) => fetchReportOptions(`${coursePath}/lessons`, signal), [coursePath]);
+  const load = useCallback((signal) => allPages(`${coursePath}/lessons`, signal), [coursePath]);
   const resource = useResource(load);
   return (
     <section className={styles.panel}>
@@ -142,12 +141,13 @@ export function AssessmentReport({ coursePath }) {
       <ReportContent resource={resource}>
         {(lessons) => lessons.length === 0 ? <p>No lessons in this course.</p> : (
           <>
-            <label className={styles.filter}>Lesson
-              <select value={lesson} onChange={(event) => setLesson(event.target.value)}>
+            <div className={styles.filter}>
+              <label htmlFor="report-lesson">Lesson</label>
+              <select id="report-lesson" value={lesson} onChange={(event) => setLesson(event.target.value)}>
                 <option value="">Select a lesson</option>
                 {lessons.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
               </select>
-            </label>
+            </div>
             {lesson && <LessonAssessments key={lesson} lessonPath={`${coursePath}/lessons/${lesson}`} />}
           </>
         )}

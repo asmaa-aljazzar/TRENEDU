@@ -87,7 +87,6 @@ export const router = createBrowserRouter([
           { path: "student/payment-history", element: <StudentPaymentHistory /> },
           { path: "admin/transactions", element: <AdminTransactions /> },
           { path: "admin/transactions/:orderId", element: <AdminTransaction /> },
-          { path: "instructor/analytics", element: <InstructorAnalytics /> },
         ],
       },
       {
@@ -97,6 +96,7 @@ export const router = createBrowserRouter([
           { index: true, ...enrolledStudentsRoute },
           { path: "enrolled-students", ...enrolledStudentsRoute },
           { path: "course-performance", element: <CoursePerformance /> },
+          { path: "analytics", element: <InstructorAnalytics /> },
           { path: "profile", element: <InstructorProfile /> },
           { path: "quizzes", element: <QuizStudio /> },
           { path: "quizzes/:course/:lesson/:task", element: <Assessment /> },

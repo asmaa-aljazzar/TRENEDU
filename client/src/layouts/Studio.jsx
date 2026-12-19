@@ -27,6 +27,7 @@ export function Studio() {
         <NavLink to="/instructor/profile">Instructor profile</NavLink>
         <NavLink to="/instructor/quizzes">Quiz studio</NavLink>
         <NavLink to="/instructor/submissions">Project feedback</NavLink>
+        <NavLink to="/instructor/analytics">Teaching overview</NavLink>
       </nav>
       <div className="studio-account">
         <strong>{session.data?.name}</strong>
