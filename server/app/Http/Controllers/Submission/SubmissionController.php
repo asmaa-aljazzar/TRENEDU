@@ -7,6 +7,7 @@ use App\Http\Requests\Submission\GradeSubmissionRequest;
 use App\Http\Requests\Submission\IndexSubmissionRequest;
 use App\Http\Requests\Submission\StoreSubmissionRequest;
 use App\Http\Resources\Submission\SubmissionResource;
+use App\Http\Resources\Dashboard\PendingDashboardSubmissionResource;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Submission;
@@ -21,6 +22,20 @@ use Illuminate\Validation\ValidationException;
 
 class SubmissionController extends Controller
 {
+    public function pending(Request $request): AnonymousResourceCollection
+    {
+        $request->validate([
+            'page' => ['sometimes', 'integer', 'min:1'],
+            'per_page' => ['sometimes', 'integer', 'between:1,100'],
+        ]);
+
+        return PendingDashboardSubmissionResource::collection(
+            Submission::pendingForInstructor($request->user()->id)->withPendingReviewDetails()
+                ->paginate($request->integer('per_page', 15), ['id', 'task_id', 'student_id', 'attempt_number', 'submitted_at'])
+                ->withQueryString()
+        );
+    }
+
     public function index(IndexSubmissionRequest $request, Course $course, Lesson $lesson, Task $task): AnonymousResourceCollection
     {
         $query = $task->submissions()->with('task')->orderBy('id');

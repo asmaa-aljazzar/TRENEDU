@@ -19,12 +19,14 @@ class InstructorDashboardTest extends TestCase
     public function test_dashboard_requires_an_active_approved_instructor_and_valid_input(): void
     {
         $this->getJson(self::URL)->assertUnauthorized();
+        $this->getJson('/api/instructor/submissions/pending')->assertUnauthorized();
         $unapproved = User::factory()->create(['role' => 'instructor']);
         $unapproved->instructorProfile()->create(['approval_status' => 'pending']);
         $suspended = $this->instructor(['status' => 'suspended']);
 
         foreach ([$unapproved, $suspended, User::factory()->create(), User::factory()->create(['role' => 'admin'])] as $blocked) {
             $this->signInAs($blocked)->getJson(self::URL)->assertForbidden();
+            $this->getJson('/api/instructor/submissions/pending')->assertForbidden();
         }
 
         $this->signInAs($this->instructor())
@@ -92,6 +94,14 @@ class InstructorDashboardTest extends TestCase
             ->assertJsonPath('data.pending_submissions.0.course_id', $archived->id)
             ->assertJsonMissingPath('data.pending_submissions.0.answers')
             ->assertJsonMissingPath('data.pending_submissions.0.file_url');
+
+        $queue = '/api/instructor/submissions/pending';
+        $this->getJson($queue.'?per_page=1')->assertOk()
+            ->assertJsonPath('meta.total', 2)->assertJsonPath('meta.last_page', 2)
+            ->assertJsonPath('data.0.id', $pending->id)->assertJsonMissingPath('data.0.answers');
+        $this->getJson($queue.'?per_page=1&page=2')->assertOk()
+            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.course_id', $published->id);
+        $this->getJson($queue.'?per_page=101')->assertUnprocessable()->assertJsonValidationErrors('per_page');
     }
 
     public function test_earnings_use_completed_unrefunded_orders_by_currency_and_inclusive_utc_dates(): void
