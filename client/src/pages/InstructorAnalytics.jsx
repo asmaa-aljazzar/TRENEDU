@@ -1,3 +1,4 @@
+import Dropdown from "../components/shared/Dropdown";
 import { Link, useSearchParams } from "react-router-dom";
 import { usePaymentResource as useResource } from "../features/payments/paymentView.js";
 import styles from "../features/payments/Payments.module.css";
@@ -18,21 +19,21 @@ function TeachingReport({ dashboard, courses }) {
       <div className={styles.metrics}>
         {metrics.map(([label, value]) => <section className={styles.panel} key={label}>
           <h2>{label}</h2><strong>{value}</strong>
-          {label === "Pending submissions" && <p><Link to="/instructor/submissions">Open grading queue</Link></p>}
+          {label === "Pending submissions" && <p><Link className="button secondary" to="/instructor/submissions">Open grading queue</Link></p>}
         </section>)}
       </div>
       {courses.length === 0 ? <p>No courses are available for reporting.</p> : (
-        <label className={styles.filter}>Course
-          <select value={course?.id ?? ""} onChange={(event) => setSearch({ course: event.target.value })}>
+        <div className={styles.filter}>
+          <Dropdown label="Course" value={course?.id ?? ""} onChange={value => setSearch({ course: value })}>
             {!course && <option value="" disabled>Select a course you own</option>}
             {courses.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
-          </select>
-        </label>
+          </Dropdown>
+        </div>
       )}
       {!course && courses.length > 0 && <p role="alert">The requested course is unavailable for this account.</p>}
       {course && (
         <div className={styles.reportSections} key={course.id}>
-          <Link to={`/instructor/enrolled-students?course=${course.id}`}>View selected course roster</Link>
+          <Link className="button secondary" to={`/instructor/enrolled-students?course=${course.id}`}>View selected course roster</Link>
           <EnrollmentReport coursePath={coursePath} />
           <AssessmentReport coursePath={coursePath} />
           <CourseReviews coursePath={coursePath} />

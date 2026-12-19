@@ -1,3 +1,4 @@
+import LoadingState from "../../../components/shared/loading/LoadingState";
 import useLessonResources from "./useLessonResources";
 import LessonResourceDownload from "./LessonResourceDownload";
 
@@ -10,7 +11,7 @@ export default function LessonResources({ courseId, lessonId }) {
             <h2 id="lesson-resources-heading">Lesson resources</h2>
 
             {!result ? (
-                <p role="status">Loading resources…</p>
+                <LoadingState label="Loading resources…" />
             ) : result.error ? (
                 <p role="alert">Could not load the lesson resources.</p>
             ) : result.resources.length === 0 ? (
@@ -23,7 +24,7 @@ export default function LessonResources({ courseId, lessonId }) {
                         return (
                             <li key={resource.id} className="lesson-resources__item">
                                 <a
-                                    className="lesson-resources__link"
+                                    className="button secondary lesson-resources__link"
                                     href={resource.file_url}
                                     target="_blank"
                                     rel="noreferrer"

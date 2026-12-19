@@ -13,7 +13,7 @@ export function GradeSubmission() {
   const resource = useResource(path)
   const assessment = useResource(assessmentPath)
   return <>
-    <Link to={submissionsUrl(course, lesson, task)}>← Assessment submissions</Link>
+    <Link className="button secondary" to={submissionsUrl(course, lesson, task)}>← Assessment submissions</Link>
     <Heading label="Creator’s Studio / Instructor" title="Review student work">{assessment.data?.title}</Heading>
     <RequestState resource={assessment}><RequestState resource={resource}>
       {resource.data && assessment.data && <GradeForm key={path} initial={resource.data} path={path} task={assessment.data} />}
@@ -57,7 +57,7 @@ function GradeForm({ initial, path, task }) {
           {correct && <dd>Correct answer · {correct.text}</dd>}
         </div>
       })}</dl> : <p className="preserve">{submission.answers?.text}</p>}
-      {/^https?:\/\//i.test(submission.file_url || '') && <p><a href={submission.file_url}
+      {/^https?:\/\//i.test(submission.file_url || '') && <p><a className="button secondary" href={submission.file_url}
         target="_blank" rel="noreferrer">Open attached work ↗</a></p>}
       {!graded && !submission.file_url && (task.type === 'assignment' || questions.some(question => question.type === 'written')) &&
         <button type="button" disabled={busy} onClick={suggest}>Generate AI suggestion</button>}

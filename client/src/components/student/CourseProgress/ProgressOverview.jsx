@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 
-export default function ProgressOverview({ courseId, summary, lessons }) {
+export default function ProgressOverview({ summary, lessons }) {
   return (
     <>
       {/* Placeholder for the shared progress summary. */}
@@ -16,7 +16,7 @@ export default function ProgressOverview({ courseId, summary, lessons }) {
           <ol>
             {lessons.map(lesson => (
               <li key={lesson.id}>
-                <Link to={`/student/course-materials?course=${courseId}&lesson=${lesson.id}`}>{lesson.title}</Link>
+                <Link className="button secondary" to={lesson.path}>{lesson.title}</Link>
                 {" — "}{lesson.completed ? "Completed" : "Incomplete"}
               </li>
             ))}

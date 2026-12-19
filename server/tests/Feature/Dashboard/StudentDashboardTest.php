@@ -16,6 +16,42 @@ class StudentDashboardTest extends TestCase
 
     private const URL = '/api/student/dashboard';
 
+    public function test_assignment_index_is_paginated_and_scoped_to_accessible_courses(): void
+    {
+        [$category, $owner, $student] = $this->fixtures();
+        $first = $this->course($category, $owner, 'assignment-first');
+        $second = $this->course($category, $owner, 'assignment-second');
+        $revoked = $this->course($category, $owner, 'assignment-revoked');
+        $foreign = $this->course($category, $owner, 'assignment-foreign');
+        foreach ([$first, $second] as $course) {
+            $course->enrollments()->create(['student_id' => $student->id]);
+        }
+        $revoked->enrollments()->create(['student_id' => $student->id, 'status' => 'revoked', 'revoked_at' => now()]);
+        $foreign->enrollments()->create(['student_id' => User::factory()->create()->id]);
+
+        $lesson = $first->lessons()->create(['title' => 'First lesson', 'position' => 1]);
+        $dated = $this->task($lesson, 'Past due', now()->subDay());
+        $lesson->tasks()->create(['title' => 'Quiz', 'type' => 'quiz']);
+        $deleted = $first->lessons()->create(['title' => 'Removed lesson', 'position' => 2]);
+        $this->task($deleted, 'Removed lesson assignment', null);
+        $deleted->delete();
+        $this->task($lesson, 'Removed assignment', null)->delete();
+        $undated = $this->task($second->lessons()->create(['title' => 'Second lesson', 'position' => 1]), 'Undated', null);
+        foreach ([$revoked, $foreign] as $course) {
+            $this->task($course->lessons()->create(['title' => 'Unavailable lesson', 'position' => 1]), 'Unavailable assignment', null);
+        }
+
+        $url = '/api/student/assignments';
+        $this->getJson($url)->assertUnauthorized();
+        $this->signInAs($student)->getJson($url.'?per_page=1')->assertOk()
+            ->assertJsonPath('meta.total', 2)->assertJsonPath('data.0.id', $dated->id);
+        $this->getJson($url.'?per_page=1&page=2')->assertOk()
+            ->assertJsonPath('data.0.id', $undated->id);
+        $this->getJson($url.'?course='.$second->id)->assertOk()
+            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.course.id', $second->id);
+        $this->getJson($url.'?course='.$foreign->id)->assertOk()->assertJsonCount(0, 'data');
+    }
+
     public function test_dashboard_scopes_courses_and_computes_progress_using_live_lessons(): void
     {
         [$category, $owner, $student] = $this->fixtures();

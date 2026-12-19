@@ -4,6 +4,7 @@ use App\Http\Controllers\Submission\SubmissionController;
 use App\Http\Controllers\Dashboard\StudentDashboardController;
 use App\Http\Controllers\Student\StudentProfileController;
 use App\Http\Controllers\CourseContent\LearnerLessonController;
+use App\Http\Controllers\CourseContent\LearnerAssignmentController;
 use App\Http\Controllers\CourseContent\LearnerResourceController;
 use App\Http\Controllers\CourseContent\LearnerTaskController;
 use Illuminate\Support\Facades\Route;
@@ -22,6 +23,7 @@ Route::prefix('student')->name('student.')->group(function () {
     Route::get('recommendations', [CatalogCourseController::class, 'recommend'])
         ->middleware('cache.headers:private;no_store')->name('recommendations.index');
     Route::middleware('cache.headers:private;no_store')->group(function () {
+        Route::get('assignments', [LearnerAssignmentController::class, 'index'])->name('assignments.index');
         Route::apiResource('courses.lessons', LearnerLessonController::class)->only(['index', 'show'])->scoped();
         Route::apiResource('courses.lessons.resources', LearnerResourceController::class)->only(['index', 'show'])->scoped();
         Route::apiResource('courses.lessons.tasks', LearnerTaskController::class)->only(['index', 'show'])->scoped();

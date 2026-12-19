@@ -1,3 +1,4 @@
+import Skeleton from "../../../components/shared/loading/Skeleton";
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { showToast } from "../../../features/ui/uiSlice";
@@ -63,11 +64,12 @@ export default function LessonResourceDownload({ resource }) {
     <button
       className="lesson-resources__download"
       type="button"
-      aria-label={`Download ${resource.title || "lesson resource"}`}
+      aria-label={`${isDownloading ? "Downloading" : "Download"} ${resource.title || "lesson resource"}`}
+      aria-busy={isDownloading}
       onClick={handleDownload}
       disabled={isDownloading}
     >
-      {isDownloading ? "Downloading…" : "Download"}
+      {isDownloading ? <Skeleton width="4.5rem" height=".75rem" /> : "Download"}
     </button>
   );
 }

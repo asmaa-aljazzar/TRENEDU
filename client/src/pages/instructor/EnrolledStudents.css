@@ -1,9 +1,6 @@
 .enrolled-students {
   max-width: 1100px;
-  margin: 40px auto;
-  padding: 0 4%;
-  color: #172846;
-  font: 1rem/1.5 system-ui, sans-serif;
+  margin-inline: auto;
 }
 
 .enrollment-controls, .enrolled-students nav {
@@ -26,7 +23,12 @@
   padding: 6px 10px;
 }
 
-.enrollment-table { overflow-x: auto; }
-.enrollment-table table { width: 100%; border-collapse: collapse; text-align: left; }
-.enrollment-table :is(th, td) { padding: 10px; border-bottom: 1px solid #dae3ea; }
-.enrollment-table thead { background: #edf6f4; }
+.enrollment-table {
+  overflow-x: auto;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+}
+.enrollment-table table { width: 100%; min-width: 32rem; border-collapse: collapse; text-align: start; }
+.enrollment-table :is(th, td) { padding: .75rem; border-bottom: 1px solid var(--line); }
+.enrollment-table thead { background: var(--sand); }

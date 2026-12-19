@@ -10,7 +10,7 @@ export function PublicProfile() {
   const profile = instructor.data
   const courses = useResource(profile && '/courses?instructor_id=' + profile.id, true)
   return <div className="container">
-    <Link to="/instructors">← All instructors</Link>
+    <Link className="button secondary" to="/instructors">← All instructors</Link>
     {instructor.error?.response?.status === 404 ? <h1>Instructor not found</h1> : <RequestState resource={instructor}>
       {profile ? <>
         <section className="public-profile">
@@ -22,7 +22,7 @@ export function PublicProfile() {
           </div>
         </section>
         <h2>Courses by {profile.name}</h2>
-        <RequestState resource={courses}>
+        <RequestState resource={courses} loadingVariant="cards" loadingLabel="Loading instructor courses…">
           {courses.data?.length ? <div className="cards">{courses.data.map(course => <CourseCard key={course.id} course={course} />)}</div>
             : <p>No published courses yet.</p>}
         </RequestState>

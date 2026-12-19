@@ -1,3 +1,4 @@
+import Dropdown from "../../components/shared/Dropdown";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Heading, MutationState, RequestState } from "../../components/shared/ui";
@@ -25,12 +26,10 @@ export default function InstructorCourses() {
       <section className="panel" aria-labelledby="course-lectures">
         <h2 id="course-lectures">Course lectures</h2>
         {courses.data?.length ? <>
-          <label>Course
-            <select value={selected?.id ?? ""} onChange={(event) => setSearch({ course: event.target.value })}>
+          <Dropdown label="Course" value={selected?.id ?? ""} onChange={value => setSearch({ course: value })}>
               {!selected && <option value="" disabled>Select a course</option>}
               {courses.data.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}
-            </select>
-          </label>
+            </Dropdown>
           {selected ? <Lectures key={selected.id} course={selected} /> : <p>Choose one of your courses to view its lectures.</p>}
         </> : <p>Create a course to add its first lecture.</p>}
       </section>
@@ -71,18 +70,16 @@ function NewCourse({ onCreated }) {
           <label>Course title<input name="title" value={title} onChange={(event) => setTitle(event.target.value)} maxLength={255} required /></label>
           <label>Course URL slug<input name="slug" value={customSlug ?? slug} onChange={(event) => setCustomSlug(event.target.value)}
             placeholder="example-course" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" maxLength={255} required /></label>
-          <label>Category
-            <select name="category_id" defaultValue="" required>
+          <Dropdown label="Category" name="category_id" defaultValue="" required>
               <option value="" disabled>Select a category</option>
               {categories.data.map((category) => <option value={category.id} key={category.id}>{category.name}</option>)}
-            </select>
-          </label>
+            </Dropdown>
           <label>Description<textarea name="description" maxLength={10000} required /></label>
-          <label>Language<select name="language" defaultValue="en"><option value="en">English</option><option value="ar">Arabic</option></select></label>
-          <label>Level<select name="level" defaultValue="all_levels">
+          <Dropdown label="Language" name="language" defaultValue="en"><option value="en">English</option><option value="ar">Arabic</option></Dropdown>
+          <Dropdown label="Level" name="level" defaultValue="all_levels">
             <option value="all_levels">All levels</option><option value="beginner">Beginner</option>
             <option value="intermediate">Intermediate</option><option value="advanced">Advanced</option>
-          </select></label>
+          </Dropdown>
           <label>Price (USD)<input name="price" type="number" min="0" max="9999999999.99" step="0.01" defaultValue="0" required /></label>
         </fieldset>
         <button disabled={mutation.pending}>Create draft course</button>
@@ -104,7 +101,7 @@ function Lectures({ course }) {
       {lessons.data?.length ? <ul className="record-list">
         {lessons.data.map((lesson) => <li className="spread" key={lesson.id}>
           <span>{lesson.position}. {lesson.title}</span>
-          <Link to={`/instructor/quizzes?course=${course.id}&lesson=${lesson.id}`}>Open assessments</Link>
+          <Link className="button secondary" to={`/instructor/quizzes?course=${course.id}&lesson=${lesson.id}`}>Open assessments</Link>
         </li>)}
       </ul> : <p>No lectures yet.</p>}
       {lessons.data && (editable

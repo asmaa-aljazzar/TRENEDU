@@ -1,0 +1,25 @@
+.my-courses-heading {
+  margin-block-end: 1rem;
+}
+
+.my-courses-heading h1 {
+  margin: 0;
+}
+
+.my-course-card {
+  gap: .75rem;
+}
+
+.my-course-card__title {
+  display: -webkit-box;
+  min-block-size: 2lh;
+  max-block-size: 2lh;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.my-course-card__action {
+  margin-block-start: auto;
+}

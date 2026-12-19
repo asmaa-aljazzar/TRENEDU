@@ -24,7 +24,6 @@ body:has(.student-profile-page) {
 }
 
 .profile-back svg { transform: rotate(180deg); }
-.profile-back:hover { text-decoration: underline; }
 
 .profile-grid {
   display: grid;

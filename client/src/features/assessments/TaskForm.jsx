@@ -1,3 +1,4 @@
+import Dropdown from "../../components/shared/Dropdown";
 import { useState } from 'react'
 import { api } from '../../services/api'
 import { useMutation } from '../../hooks/useApi'
@@ -58,9 +59,9 @@ export function TaskForm({ path, task, readOnly, onSaved, onDeleted }) {
     <fieldset key={formVersion} disabled={readOnly || mutation.pending || deletion.pending}>
       <div className="form-grid">
         <label>Title<input name="title" defaultValue={task?.title} required maxLength={255} /></label>
-        <label>Type<select value={type} onChange={event => setType(event.target.value)}>
+        <Dropdown label="Type" value={type} onChange={value => setType(value)}>
           <option value="quiz">Quiz</option><option value="assignment">Assignment</option>
-        </select></label>
+        </Dropdown>
       </div>
       <label>Instructions<textarea name="instructions" defaultValue={task?.instructions || ''} maxLength={10000} /></label>
       <label>Pass score (%)<input type="number" name="pass_score" min="0" max="100" required defaultValue={task?.pass_score ?? 60} /></label>
@@ -88,10 +89,10 @@ function QuestionEditor({ question, index, patch, remove, prefix }) {
     <legend>Question {index + 1}</legend>
     <label>Question<input value={question.prompt} required onChange={event => patch({ prompt: event.target.value })} /></label>
     <div className="form-grid">
-      <label>Answer type<select value={question.type} onChange={event => {
+      <Dropdown label="Answer type" value={question.type} onChange={value => {
         const nextOptions = options.length >= 2 ? options : [option(), option()]
-        patch({ type: event.target.value, options: nextOptions, correct_option_id: question.correct_option_id || nextOptions[0].id })
-      }}><option value="multiple_choice">Multiple choice</option><option value="written">Written</option></select></label>
+        patch({ type: value, options: nextOptions, correct_option_id: question.correct_option_id || nextOptions[0].id })
+      }}><option value="multiple_choice">Multiple choice</option><option value="written">Written</option></Dropdown>
       <label>Points<input type="number" min="1" max="100" required value={question.points}
         onChange={event => patch({ points: event.target.value === '' ? '' : Number(event.target.value) })} /></label>
     </div>

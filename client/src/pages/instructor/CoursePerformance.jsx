@@ -19,11 +19,11 @@ export default function CoursePerformance() {
       </header>
       {report.error?.response?.status === 403
         ? <p role="alert">An active, approved instructor account is required.</p>
-        : <RequestState resource={report}>
+        : <RequestState resource={report} loadingVariant="table" loadingLabel="Loading course performance…">
           {report.data && <>
             <div className="actions">
-              <Link to="/instructor/enrolled-students">View enrolled students</Link>
-              <Link to="/instructor/analytics">View teaching analytics</Link>
+              <Link className="button secondary" to="/instructor/enrolled-students">View enrolled students</Link>
+              <Link className="button secondary" to="/instructor/analytics">View teaching analytics</Link>
             </div>
             <CoursePerformanceReport report={report.data} />
           </>}

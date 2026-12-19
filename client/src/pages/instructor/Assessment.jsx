@@ -12,7 +12,7 @@ export function Assessment() {
   const path = tasksPath(course, lesson)
   const resource = useResource(path + '/' + task)
   return <>
-    <Link to={studioUrl}>← Quiz studio</Link>
+    <Link className="button secondary" to={studioUrl}>← Quiz studio</Link>
     <RequestState resource={courseResource}><RequestState resource={resource}>
       {resource.data && <>
         <Heading label="Creator’s Studio / Instructor" title={resource.data.is_ai_generated ? 'Review generated quiz' : resource.data.title}>

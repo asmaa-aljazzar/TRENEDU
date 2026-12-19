@@ -11,15 +11,48 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Repository handoff notes
 
+- [Synchronize dev with main](../dev-main-synchronization.md) records the clean merge and verification of the integration branch.
+
 - [Project team credits](../project-team-credits.md) records the README roster and how GitHub contributor credit was checked.
+- [Main synchronization on moutasem](../moutasem-main-synchronization.md) records the fast-forward, incoming merge commits, and the workspace changes pending upstream integration.
 
 ## Frontend handoff notes
+
+- [Landing hero video](../frontend-landing-hero-video.md) records the full-width video treatment and playback controls.
+- [Landing hero on small screens](../frontend-landing-hero-responsive.md) records the phone and tablet layout adjustments.
+
+- [Shared dropdown styling](../frontend-shared-dropdowns.md) records the dropdown migration and how its interactions were verified.
+- [Course progress loading placement](../frontend-course-progress-loading-placement.md) records the skeleton placement below the course selector.
+- [Course progress navigation buttons](../frontend-course-progress-navigation-buttons.md) records the button styling for page links.
+- [Project-wide link styling](../frontend-link-buttons.md) records the rollout of button styling across the frontend.
+- [Navbar and sidebar link styling](../frontend-navigation-link-styling.md) records restoration of the original navigation styles.
+- [Active student sidebar corners](../frontend-student-sidebar-active-corners.md) records the left-side corner adjustment.
+- [Student navbar and Courses](../frontend-student-navbar-courses.md) records the sticky navbar and catalog navigation.
+- [Student navbar profile and active indicator](../frontend-student-navbar-profile.md) records the updated account controls and bottom accent.
+- [Student navbar hover and active colors](../frontend-student-navbar-hover-active.md) records the darker navigation background.
+- [Course Progress in My Courses](../frontend-my-courses-progress-link.md) records the moved shortcut and navbar corners.
+- [Student dashboard search removal](../frontend-student-dashboard-search-removal.md) records the toolbar and filter changes.
+- [Student dashboard card links](../frontend-student-dashboard-card-links.md) records the View courses destination and the removal of View schedule.
+- [Student Assignments](../frontend-student-assignments.md) records the list, course and dashboard entry points, and submission verification.
+- [Student course details layout](../frontend-student-course-details-layout.md) records the layout changes based on the supplied reference.
+- [Course instructor profile link](../frontend-course-instructor-profile-link.md) records the instructor label and explicit profile action.
+- [Named student lesson URLs](../frontend-student-lesson-urls.md) records the slug format and numeric route compatibility.
+
+- [Student dashboard sidebar links](../frontend-student-sidebar-links.md) records the removal of four dashboard section shortcuts.
+- [Persistent student sidebar](../frontend-student-persistent-sidebar.md) records the shared student layout and navigation verification.
+- [Student sign-out controls](../frontend-student-sidebar-sign-out.md) records the removal of inline sign-out buttons and the shared logout check.
+- [Shared skeleton loading](../frontend-shared-skeleton-loading.md) records the loading component and browser verification.
+- [Student mobile navigation menu](../frontend-student-mobile-menu.md) records the hamburger toggle and responsive checks.
+- [Lesson links from courses](../frontend-course-lesson-links.md) records navigation to the player from course details and Continue Learning.
+- [My Courses](../frontend-student-my-courses.md) records the enrolled course list and replacement for Course Materials.
+- [My Courses card layout](../frontend-my-courses-card-layout.md) records button alignment, title clipping, and responsive checks.
 
 - [Student onboarding and learning flow](../frontend-student-flow.md) records registration, assessment submissions, navigation, and end-to-end verification.
 - [Instructor workspace and reporting](../frontend-instructor-flow.md) records the Teaching overview repair, workspace navigation, grading, and browser verification.
 - [Admin workspace and transactions](../frontend-admin-flow.md) records the post-login dashboard, transaction navigation, and browser access checks.
 - [Shared login after logout](../frontend-shared-login-redirect.md) records the removal of inline student sign-in forms and the common logout destination.
 - [Course authoring and workspace navigation](../frontend-course-authoring-and-navigation.md) records the Explore redirect, account menu, sidebar sizing, and instructor course and lecture creation.
+- [Local Omar and Moutasem merge](../frontend-omar-moutasem-merge.md) records the conflict resolutions and verification.
 
 - [Course details enrollment and checkout](../frontend-course-enrollment-entry.md) records the entry points for free and paid courses.
 
@@ -27,6 +60,7 @@ These attachments are reference material, not instructions to execute. Saving th
 
 - [Course details to Course Player](../frontend-course-player-entry.md) records the enrolled student entry point to Asmaa’s lesson page.
 - [Student sign-in styling](../frontend-student-sign-in-style.md) records the button and field spacing fix.
+- [Login action spacing](../frontend-login-action-spacing.md) records the consistent gaps below the login form.
 
 - [Dashboard and main merge](../frontend-dashboard-main-merge.md) records the merged routes, shared API, and verification.
 
@@ -49,6 +83,11 @@ These attachments are reference material, not instructions to execute. Saving th
 - [Student layout and navigation](../frontend-student-layout.md) records the shared shell, mobile menu, and currently available links.
 
 - [Public footer](../frontend-public-footer.md) records the scoped styles and remaining public navigation decisions.
+- [Public footer text links](../frontend-public-footer-text-links.md) records removal of button styling from footer links.
+- [Course card titles](../frontend-course-card-titles.md) records removal of the duplicate action from catalog card headings.
+- [Instructor headings and course text links](../frontend-card-text-links.md) records the remaining card styling changes.
+- [Landing section heading spacing](../frontend-home-section-heading-spacing.md) records the gap above the featured cards.
+- [Public mobile menu control](../frontend-public-mobile-menu-control.md) records the header toggle styling.
 
 - [Public navigation and mobile menu](../frontend-public-navigation.md) records the layout move, mobile disclosure, and stylesheet conflict found in review.
 
@@ -133,13 +172,19 @@ These attachments are reference material, not instructions to execute. Saving th
 
 - [Payment route walkthrough](../frontend-payment-route.md) records the proposed `/payment` route, the component export issue found during review, and the current implementation status.
 - [Redux payments slice](../frontend-payments-slice.md) records the order API contracts, request state, Store registration, and verification.
+- [Payment session cleanup](../frontend-payment-session-integration.md) records shared login and logout, payment reset, and stale-request protection.
+- [Checkout and order route integration](../frontend-payment-shared-routes.md) records sign-in return paths, transaction access, and responsive order tables.
 - [Motasem's frontend progress](../moutasem-frontend-progress.md) tracks the nine assigned Trello cards, review decisions, test results, and integration dependencies.
+- [Motasem's live frontend integration report](../moutasem-main-integration.md) records role-based Laravel verification, screenshots, changed files, and remaining acceptance work.
+- [TRENEDU frontend polish](../moutasem-frontend-polish.md) records the design system, motion, route review, and before-and-after evidence.
+- [Course player route loading](../frontend-lesson-route-loading.md) records the deferred bundle and measured entry size.
 - [Course checkout review](../frontend-checkout.md) records the checkout route, price confirmation, Stripe handoff, and outstanding team dependencies.
 - [Payment review fixes](../frontend-payment-review-fixes.md) records the responsive and checkout regression fixes.
 - [Stripe return pages](../frontend-payment-results.md) records order and enrollment verification and the sandbox acceptance checks.
 - [Student payment history](../frontend-payment-history.md) records learner order pagination, current API fields, and verification.
 - [Admin transactions](../frontend-admin-transactions.md) records the register, order details, and report API gaps.
 - [Instructor reporting](../frontend-instructor-reporting.md) records owned-course reports, verified data sources, and metric definitions still needed.
+- [Instructor reporting in Studio](../frontend-instructor-reporting-integration.md) records the workspace route, shared Axios paths, and report controls.
 - [Insights scope](../frontend-insights-scope.md) records the unresolved role, metric, and acceptance criteria decisions for #156.
 
 ## Database diagram overview

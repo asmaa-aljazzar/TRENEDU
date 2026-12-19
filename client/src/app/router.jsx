@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import App from "./App";
+import LoadingState from "../components/shared/loading/LoadingState";
 import StudentDashboard from "../pages/StudentDashboard";
 import StudentProfile from "../pages/StudentProfile";
 
@@ -30,15 +31,15 @@ import { Assessment } from "../pages/instructor/Assessment";
 import { SubmissionQueue } from "../pages/instructor/SubmissionQueue";
 import { GradeSubmission } from "../pages/instructor/GradeSubmission";
 
-import CourseMaterials from "../pages/student/CourseMaterials";
-import { loadCourseMaterials } from "../pages/student/loadCourseMaterials";
+import MyCourses from "../pages/student/MyCourses";
 import CourseProgress from "../pages/student/CourseProgress";
 import { loadCourseProgress } from "../pages/student/loadCourseProgress";
 import CourseRecommendations from "../pages/student/CourseRecommendations";
 import { loadCourseRecommendations } from "../pages/student/loadCourseRecommendations";
-import { changeStudentSession } from "../pages/student/changeStudentSession";
-import LessonPage from "../pages/student/lesson/LessonPage";
 import StudentAssessment from "../pages/student/StudentAssessment";
+import StudentAssignments from "../pages/student/StudentAssignments";
+import StudentLessonRoute from "../pages/student/lesson/StudentLessonRoute";
+import { loadStudentLesson } from "../pages/student/lesson/loadStudentLesson";
 
 import Payment from "../pages/Payment";
 import CheckoutResult from "../pages/CheckoutResult";
@@ -49,15 +50,15 @@ import AdminDashboard from "../pages/AdminDashboard";
 import InstructorAnalytics from "../pages/InstructorAnalytics";
 
 const notFound = (
-  <div className="container">
+  <main className="container">
     <h1>Page not found</h1>
-  </div>
+  </main>
 );
 
 const enrolledStudentsRoute = {
   element: <EnrolledStudents />,
   loader: loadEnrolledStudents,
-  hydrateFallbackElement: <p role="status">Loading enrollments…</p>,
+  hydrateFallbackElement: <section className="enrolled-students"><LoadingState label="Loading enrollments…" variant="table" /></section>,
 };
 
 export const router = createBrowserRouter([
@@ -75,14 +76,14 @@ export const router = createBrowserRouter([
             path: "categories",
             element: <BrowseCategories />,
             loader: loadCategories,
-            hydrateFallbackElement: <p role="status">Loading categories…</p>,
+            hydrateFallbackElement: <section className="browse-categories"><LoadingState label="Loading categories…" variant="cards" /></section>,
           },
           { path: "courses", element: <CatalogEntry /> },
           {
             path: "courses/search",
             element: <CourseSearchResults />,
             loader: loadCourseSearch,
-            hydrateFallbackElement: <p role="status">Searching courses…</p>,
+            hydrateFallbackElement: <section className="course-catalog"><LoadingState label="Searching courses…" variant="cards" /></section>,
           },
           { path: "courses/:slug", element: <CourseEntry /> },
           { path: "login", element: <Login /> },
@@ -129,44 +130,41 @@ export const router = createBrowserRouter([
           },
         ],
       },
-      { path: "student/dashboard", element: <StudentDashboard /> },
-      { path: "student/profile", element: <StudentProfile /> },
       {
         path: "student",
         element: <StudentLayout />,
         children: [
           { index: true, element: <Navigate to="dashboard" replace /> },
+          { path: "dashboard", element: <StudentDashboard /> },
+          { path: "profile", element: <StudentProfile /> },
           { path: "payment-history", element: <StudentPaymentHistory /> },
-          {
-            path: "course-materials",
-            element: <CourseMaterials />,
-            loader: loadCourseMaterials,
-            action: changeStudentSession,
-            hydrateFallbackElement: (
-              <p role="status">Loading course materials…</p>
-            ),
-          },
+          { path: "browse", element: <main><CatalogEntry catalogPath="/student/browse" /></main> },
+          { path: "browse/:slug", element: <main><CourseEntry catalogPath="/student/browse" /></main> },
+          { path: "browse/:slug/checkout", element: <main><Payment catalogPath="/student/browse" /></main> },
+          { path: "my-courses", element: <MyCourses /> },
+          { path: "assignments", element: <StudentAssignments /> },
+          { path: "course-materials", element: <Navigate to="/student/my-courses" replace /> },
           {
             path: "course-progress",
             element: <CourseProgress />,
             loader: loadCourseProgress,
-            action: changeStudentSession,
-            hydrateFallbackElement: <p role="status">Loading course progress…</p>,
+            hydrateFallbackElement: <main className="learner-resource-page"><LoadingState label="Loading course progress…" /></main>,
           },
           {
             path: "course-recommendations",
             element: <CourseRecommendations />,
             loader: loadCourseRecommendations,
-            action: changeStudentSession,
-            hydrateFallbackElement: <p role="status">Loading recommendations…</p>,
+            hydrateFallbackElement: <main className="course-catalog"><LoadingState label="Loading recommendations…" variant="cards" /></main>,
           },
           {
-            path: "courses/:courseId/lessons/:lessonId",
-            element: <LessonPage />,
-          },
-          {
-            path: "courses/:courseId/lessons/:lessonId/tasks/:taskId",
-            element: <StudentAssessment />,
+            path: "courses/:courseKey/lessons/:lessonKey",
+            element: <StudentLessonRoute />,
+            loader: loadStudentLesson,
+            hydrateFallbackElement: <main className="container"><LoadingState label="Loading lesson…" /></main>,
+            children: [
+              { index: true, lazy: async () => ({ Component: (await import("../pages/student/lesson/LessonPage")).default }) },
+              { path: "tasks/:taskId", element: <StudentAssessment /> },
+            ],
           },
         ],
       },
