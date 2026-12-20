@@ -27,10 +27,13 @@ export async function readStudentPages(path, signal) {
   return { items, summary };
 }
 
-export async function readEnrolledCourses(signal) {
+export async function readActiveEnrollments(signal) {
   const { items } = await readStudentPages("/student/enrollments", signal);
-  return items
-    .filter(row => ["active", "completed"].includes(row.status) && !row.revoked_at
-      && row.course?.status === "published" && !row.course.deleted)
-    .map(row => row.course);
+  return items.filter(row => ["active", "completed"].includes(row.status) && !row.revoked_at
+    && row.course?.status === "published" && !row.course.deleted);
+}
+
+export async function readEnrolledCourses(signal) {
+  const enrollments = await readActiveEnrollments(signal);
+  return enrollments.map(row => row.course);
 }

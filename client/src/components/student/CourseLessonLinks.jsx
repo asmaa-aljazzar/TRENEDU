@@ -1,12 +1,16 @@
 import { Link } from "react-router-dom";
 import LessonMetadata from "./LessonMetadata";
+import LessonCompletedBadge from "./LessonCompletedBadge";
 import "./CourseLessonLinks.css";
 
 function LessonRow({ lesson }) {
   return <>
     <span className="course-lesson-links__position" aria-hidden="true">{lesson.position}</span>
     <span className="course-lesson-links__content">
-      <strong>{lesson.title}</strong>
+      <span className="course-lesson-links__title">
+        <strong>{lesson.title}</strong>
+        {lesson.is_completed && <LessonCompletedBadge />}
+      </span>
       <LessonMetadata lesson={lesson} />
     </span>
     {lesson.path

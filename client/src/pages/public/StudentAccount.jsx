@@ -7,12 +7,11 @@ import { isVerificationRequired, leaveVerificationSession } from '../../features
 import PasswordField from '../../components/shared/PasswordField'
 
 const titles = {
-  register: 'Create a student account',
   'forgot-password': 'Forgot password',
   'reset-password': 'Reset password',
 }
 const returnKey = 'trenedu.verification.return'
-const studentDestination = /^\/(?:courses\/[a-z0-9-]+|student(?:\/(?:[a-z0-9-]|%[0-9a-f]{2})+)*)$/i
+const studentDestination = /^\/(?:courses\/[a-z0-9-]+|student(?:\/(?:[a-z0-9-]|%[0-9a-f]{2})+)*|instructors\/[1-9]\d*(?:#write-instructor-review)?)$/i
 
 export function StudentAccount({ action }) {
   const location = useLocation()
@@ -42,6 +41,22 @@ export function StudentAccount({ action }) {
     else setMessage(result.message)
   }
 
+  if (register) return <section className="auth-panel">
+    <Heading label="New account" title="Create your account." />
+    <form className="auth-panel__form" onSubmit={submit}>
+      <label>Full name<input name="name" autoComplete="name" placeholder="Your name" maxLength={255} required /></label>
+      <label>Email<input name="email" type="email" autoComplete="email" placeholder="name@example.com" required /></label>
+      <div className="auth-panel__passwords">
+        <PasswordField label="Password" name="password" autoComplete="new-password" minLength={8}
+          placeholder="At least 8 characters" />
+        <PasswordField label="Confirm password" name="password_confirmation" autoComplete="new-password" minLength={8} />
+      </div>
+      <button className="auth-panel__submit" type="submit" disabled={mutation.pending}>Create account</button>
+      <MutationState mutation={mutation} />
+    </form>
+    <p className="auth-panel__links">Already have an account? <Link to="/login" state={location.state}>Log in</Link></p>
+  </section>
+
   return <div className="container narrow">
     <Heading label="TRENEDU" title={title} />
     {message ? <p role="status">{message}</p> :
@@ -50,9 +65,8 @@ export function StudentAccount({ action }) {
         <Link className="button secondary" to="/forgot-password">Request a new link</Link>
       </> :
       <form className="panel" onSubmit={submit}>
-        {register && <label>Full name<input name="name" autoComplete="name" maxLength={255} required /></label>}
         <label>Email<input name="email" type="email" autoComplete="email" defaultValue={reset ? search.get('email') ?? '' : ''} required /></label>
-        {(register || reset) && <>
+        {reset && <>
           <PasswordField label="New password" name="password" autoComplete="new-password" minLength={8} />
           <PasswordField label="Confirm password" name="password_confirmation" autoComplete="new-password" minLength={8} />
         </>}
@@ -92,10 +106,12 @@ export function VerifyStudentEmail() {
   if (session.data) {
     const requested = from ?? localStorage.getItem(returnKey)
     const target = session.data.role === 'student' && studentDestination.test(requested ?? '') ? requested : '/student/dashboard'
+    const label = target.startsWith('/courses/') ? 'Return to course'
+      : target.startsWith('/instructors/') ? 'Return to instructor profile' : 'Continue to student workspace'
     return <div className="container narrow">
       <Heading label="TRENEDU" title={session.data.role === 'student' ? 'Email verified' : 'Verification is not required'} />
       <Link className="button" to={session.data.role === 'student' ? target : '/'} onClick={() => localStorage.removeItem(returnKey)}>
-        {session.data.role !== 'student' ? 'Back to home' : target.startsWith('/courses/') ? 'Return to course' : 'Continue to student workspace'}
+        {session.data.role !== 'student' ? 'Back to home' : label}
       </Link>
     </div>
   }

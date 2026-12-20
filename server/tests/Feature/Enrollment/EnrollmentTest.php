@@ -74,6 +74,26 @@ class EnrollmentTest extends TestCase
         $this->getJson(str_replace('/instructor/', '/admin/', $url))->assertForbidden();
     }
 
+    public function test_learner_list_shows_course_cover_and_progress_for_current_lessons(): void
+    {
+        [$course, $student] = $this->scenario();
+        $course->update(['cover_image' => 'catalog/courses/laravel.webp']);
+        $enrollment = $course->enrollments()->create(['student_id' => $student->id]);
+        $completed = $course->lessons()->create(['title' => 'Starter lesson', 'position' => 1]);
+        $course->lessons()->create(['title' => 'Next lesson', 'position' => 2]);
+        $deleted = $course->lessons()->create(['title' => 'Removed lesson', 'position' => 3]);
+        $enrollment->lessonProgress()->create(['lesson_id' => $completed->id, 'completed_at' => now()]);
+        $enrollment->lessonProgress()->create(['lesson_id' => $deleted->id, 'completed_at' => now()]);
+        $deleted->delete();
+
+        $this->actingAs($student, 'web')->getJson('/api/student/enrollments')
+            ->assertOk()
+            ->assertJsonPath('data.0.course.cover_url', asset('catalog/courses/laravel.webp'))
+            ->assertJsonPath('data.0.course.category_name', 'Development')
+            ->assertJsonPath('data.0.progress.total_lessons', 2)
+            ->assertJsonPath('data.0.progress.completed_lessons', 1);
+    }
+
     public function test_admin_revocation_blocks_submissions_and_restoration_preserves_progress(): void
     {
         [$course, $student] = $this->scenario();

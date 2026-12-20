@@ -19,6 +19,8 @@ class LearnerLessonResource extends JsonResource
             'study_minutes' => $this->studyMinutes(),
             'has_video' => $this->youtube_id !== null && $this->youtube_id !== '',
             'resources_count' => $this->whenCounted('resources'),
+            'is_completed' => $this->whenHas('is_completed'),
+            'is_last_viewed' => $this->whenHas('is_last_viewed', fn () => (bool) $this->is_last_viewed),
             'youtube_id' => $this->when($detail, $this->youtube_id),
             'content' => $this->when($detail, $this->content),
         ];

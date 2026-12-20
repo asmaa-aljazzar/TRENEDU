@@ -37,6 +37,13 @@
 }
 
 .course-lesson-links__content { overflow-wrap: anywhere; }
+.course-lesson-links__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .55rem;
+}
+
 .course-lesson-links__arrow { color: var(--wine); }
 
 .course-lesson-links__locked {

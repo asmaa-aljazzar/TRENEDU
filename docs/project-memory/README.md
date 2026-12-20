@@ -85,12 +85,15 @@ These attachments are reference material, not instructions to execute. Saving th
 - [Recommendation catalog cards](../student-recommendation-catalog-cards.md) records the shared cards and course details links.
 
 - [Course curriculum preview](../course-curriculum-public-preview.md) records the public outline and protected lesson access.
+- [Course detail layout](../course-detail-layout.md) covers responsive image and description placement.
+- [Story course cover](../story-cover.md) records the landing and catalog photo replacement.
 
 - [Course details enrollment action](../course-details-enrollment-action.md) records the prominent enrollment control and protected curriculum.
 
 - [Course details attributes](../course-entry-attribute-cards.md) records the labeled course properties and removed assignments shortcut.
 
 - [Course curriculum study time](../course-curriculum-study-time.md) records the lesson list layout, enrollment gate, time estimates, and resource counts.
+- [Lesson completion and resume](../frontend-lesson-progress-and-resume.md) records completed lesson markers, next-lesson navigation, and the saved resume lesson.
 
 - [Course rating after lesson completion](../student-rating-after-completion.md) records the review rule and lesson page entry point.
 
@@ -184,6 +187,7 @@ These attachments are reference material, not instructions to execute. Saving th
 - [Student Assignments](../frontend-student-assignments.md) records the list, course and dashboard entry points, and submission verification.
 - [Student course details layout](../frontend-student-course-details-layout.md) records the layout changes based on the supplied reference.
 - [Course instructor profile link](../frontend-course-instructor-profile-link.md) records the instructor label and explicit profile action.
+- [Public instructor profile and reviews](../frontend-instructor-profile-figma.md) records the redesigned profile and the additive review seeder.
 - [Named student lesson URLs](../frontend-student-lesson-urls.md) records the slug format and numeric route compatibility.
 
 - [Student dashboard sidebar links](../frontend-student-sidebar-links.md) records the removal of four dashboard section shortcuts.
@@ -194,6 +198,7 @@ These attachments are reference material, not instructions to execute. Saving th
 - [Lesson links from courses](../frontend-course-lesson-links.md) records navigation to the player from course details and Continue Learning.
 - [My Courses](../frontend-student-my-courses.md) records the enrolled course list and replacement for Course Materials.
 - [My Courses card layout](../frontend-my-courses-card-layout.md) records button alignment, title clipping, and responsive checks.
+- [My Courses library](../frontend-my-courses-library.md) records the course covers, lesson progress, and the migration required by course details.
 
 - [Student onboarding and learning flow](../frontend-student-flow.md) records registration, assessment submissions, navigation, and end-to-end verification.
 - [Instructor workspace and reporting](../frontend-instructor-flow.md) records the Teaching overview repair, workspace navigation, grading, and browser verification.
@@ -213,6 +218,8 @@ These attachments are reference material, not instructions to execute. Saving th
 - [Course details to Course Player](../frontend-course-player-entry.md) records the enrolled student entry point to Asmaa’s lesson page.
 - [Student sign-in styling](../frontend-student-sign-in-style.md) records the button and field spacing fix.
 - [Login action spacing](../frontend-login-action-spacing.md) records the consistent gaps below the login form.
+- [Login and registration Figma alignment](../frontend-auth-figma.md) records the split layout, account options, and verification.
+- [Compact login and registration forms](../frontend-compact-auth-forms.md) records the simplified role experience and viewport checks.
 
 - [Dashboard and main merge](../frontend-dashboard-main-merge.md) records the merged routes, shared API, and verification.
 

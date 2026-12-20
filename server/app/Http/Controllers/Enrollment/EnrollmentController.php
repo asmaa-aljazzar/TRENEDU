@@ -20,7 +20,10 @@ class EnrollmentController extends Controller
 {
     public function mine(IndexEnrollmentRequest $request): AnonymousResourceCollection
     {
-        return $this->listing($request, $request->user()->enrollments());
+        $enrollments = $request->user()->enrollments();
+        $enrollments->withLessonProgressCounts()->with('course.category:id,name');
+
+        return $this->listing($request, $enrollments);
     }
 
     public function index(IndexEnrollmentRequest $request, Course $course): AnonymousResourceCollection

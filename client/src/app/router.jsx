@@ -5,6 +5,7 @@ import StudentDashboard from "../pages/StudentDashboard";
 import StudentProfile from "../pages/StudentProfile";
 
 import { PublicLayout } from "../layouts/public/PublicLayout";
+import { AuthLayout } from "../layouts/public/AuthLayout";
 import { Studio } from "../layouts/Studio";
 import AdminLayout from "../layouts/AdminLayout";
 import StudentLayout from "../layouts/student/StudentLayout";
@@ -74,6 +75,13 @@ export const router = createBrowserRouter([
     element: <App />,
     children: [
       {
+        element: <AuthLayout />,
+        children: [
+          { path: "login", element: <Login /> },
+          { path: "register", element: <StudentAccount key="register" action="register" /> },
+        ],
+      },
+      {
         element: <PublicLayout />,
         children: [
           { index: true, element: <Home /> },
@@ -93,8 +101,6 @@ export const router = createBrowserRouter([
             hydrateFallbackElement: <section className="course-catalog"><LoadingState label="Searching courses…" variant="cards" /></section>,
           },
           { path: "courses/:slug", element: <CourseEntry /> },
-          { path: "login", element: <Login /> },
-          { path: "register", element: <StudentAccount key="register" action="register" /> },
           { path: "forgot-password", element: <StudentAccount key="forgot" action="forgot-password" /> },
           { path: "reset-password", element: <StudentAccount key="reset" action="reset-password" /> },
           { path: "verify-email", element: <VerifyStudentEmail /> },

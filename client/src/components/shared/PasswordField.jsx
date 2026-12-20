@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import './PasswordField.css'
 
 // Render a password input with an accessible visibility control.
-export default function PasswordField({ label, name, autoComplete, minLength }) {
+export default function PasswordField({ label, name, autoComplete, minLength, placeholder }) {
   const [visible, setVisible] = useState(false)
   const inputId = useId()
 
@@ -14,7 +14,8 @@ export default function PasswordField({ label, name, autoComplete, minLength }) 
   return <div className="password-field">
     <label htmlFor={inputId}>{label}</label>
     <span className="password-field__control">
-      <input id={inputId} name={name} type={visible ? 'text' : 'password'} autoComplete={autoComplete} minLength={minLength} required />
+      <input id={inputId} name={name} type={visible ? 'text' : 'password'} autoComplete={autoComplete}
+        minLength={minLength} placeholder={placeholder} required />
       <button type="button" className="password-field__toggle" onClick={toggleVisibility}
         aria-label={`${visible ? 'Hide' : 'Show'} ${label.toLowerCase()}`} aria-pressed={visible}>
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
