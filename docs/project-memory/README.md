@@ -50,6 +50,10 @@ These attachments are reference material, not instructions to execute. Saving th
 
 - [Creative catalog data](../creative-catalog-data.md) records the local database replacement, catalog media, and verification.
 
+- [Creative catalog lesson videos](../creative-catalog-lesson-videos.md) records the YouTube IDs added to existing lessons.
+
+- [Remaining creative catalog lesson videos](../creative-catalog-remaining-lesson-videos.md) lists the source videos that completed the existing lesson catalog.
+
 - [Vite dependency recovery](../frontend-vite-dependency-recovery.md) records the local install repair and verification of the shared dropdown import.
 
 - [Shared dropdown styling](../frontend-shared-dropdowns.md) records the dropdown migration and how its interactions were verified.
