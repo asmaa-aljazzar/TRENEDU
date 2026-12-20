@@ -4,6 +4,7 @@ return [
     [
         'title' => 'The Art of Seeing', 'category' => 'Photography', 'image' => 'photography',
         'instructor' => 'maya', 'level' => 'beginner', 'price' => 0,
+        'videos' => [1 => 'TZ-0_bSdpUI'],
         'description' => 'Build a small documentary photography series using available light, deliberate framing, and a consistent point of view. Photograph one familiar place three ways, then edit your strongest frames into a sequence that can stand on its own.',
         'lessons' => [
             ['Read the light', 'Choose a subject next to a window. Before touching the camera, trace where the shadow begins and notice whether its edge is hard or soft. Photograph the subject from the light side and the shadow side, exposing for the same point in each frame. Compare how the direction changes the apparent shape.'],
@@ -16,6 +17,7 @@ return [
     [
         'title' => 'Cinematic Filmmaking', 'category' => 'Filmmaking', 'image' => 'filmmaking',
         'instructor' => 'andre', 'level' => 'intermediate', 'price' => 49,
+        'videos' => [1 => 'iW0bKUfvH2c'],
         'description' => 'Plan and shoot a narrative scene with a small crew. Use blocking, screen direction, and purposeful coverage to carry a performance from the storyboard through the final cut.',
         'lessons' => [
             ['Block the scene for camera', 'Rehearse the scene without equipment and mark the moment each character changes their mind. Choices about distance, eye line, and position should support that turn. Sketch the camera axis once the movement feels natural.'],
@@ -28,6 +30,7 @@ return [
     [
         'title' => 'The Editor’s Eye', 'category' => 'Editing', 'image' => 'editing',
         'instructor' => 'juno', 'level' => 'beginner', 'price' => 35,
+        'videos' => [2 => 'FVR8zz8ci2k'],
         'description' => 'Turn a folder of rushes into a short film with a point of view. Learn video editing from selects and continuity through sound bridges, rhythm, and a clean final export.',
         'lessons' => [
             ['Organize your selects', 'Make bins by scene or idea and mark usable moments instead of trimming every shot immediately. Build a selects sequence in source order so useful context stays visible. Duplicate the sequence before rearranging it.'],
@@ -40,6 +43,7 @@ return [
     [
         'title' => 'Color as Story', 'category' => 'Editing', 'image' => 'color',
         'instructor' => 'juno', 'level' => 'intermediate', 'price' => 59,
+        'videos' => [1 => 'OrEcXbET1Y4'],
         'description' => 'Use color grading to support the emotional arc of a scene. Balance exposure, match shots, and build a restrained look that holds together across skin tones and lighting changes.',
         'lessons' => [
             ['Balance before styling', 'Set the input color space for each clip, then correct exposure and white balance. Use a waveform to judge where important values sit and check a neutral object when the scene contains one. Keep corrective work separate from the look.'],
@@ -52,6 +56,7 @@ return [
     [
         'title' => 'Shape the Light', 'category' => 'Photography', 'image' => 'lighting',
         'instructor' => 'maya', 'level' => 'intermediate', 'price' => 39,
+        'videos' => [2 => 'fM6ADmsuYhU'],
         'description' => 'Make dimensional portraits with one light and a modest kit. Practice light placement, negative fill, background separation, and simple adjustments you can repeat on location.',
         'lessons' => [
             ['Separate size from distance', 'Place a diffused light close to your subject and note the shadow edge and brightness falloff. Move it farther away and compensate for exposure. Compare the edge and how much light now reaches the background.'],

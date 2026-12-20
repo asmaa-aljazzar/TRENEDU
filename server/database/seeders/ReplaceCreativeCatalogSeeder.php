@@ -132,9 +132,11 @@ class ReplaceCreativeCatalogSeeder extends Seeder
         ]);
 
         $lessons = [];
-        foreach ($entry['lessons'] as $position => [$title, $content]) {
+        foreach ($entry['lessons'] as $indexInCourse => [$title, $content]) {
+            $position = $indexInCourse + 1;
             $lessons[] = $course->lessons()->create([
-                'title' => $title, 'position' => $position + 1, 'content' => $content,
+                'title' => $title, 'position' => $position, 'content' => $content,
+                'youtube_id' => $entry['videos'][$position] ?? null,
             ]);
         }
         $lessons[0]->resources()->create([
