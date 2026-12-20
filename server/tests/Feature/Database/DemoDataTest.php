@@ -39,7 +39,7 @@ class DemoDataTest extends TestCase
         Http::preventStrayRequests();
         Notification::fake();
 
-        $this->seed();
+        $this->seed(DemoDataSeeder::class);
         $counts = $this->counts();
         foreach ($counts as $table => $count) {
             $this->assertGreaterThan(0, $count, "No fixture rows in $table.");
@@ -48,7 +48,7 @@ class DemoDataTest extends TestCase
         $admin = User::query()->where('email', 'admin@trenedu.test')->sole();
         $demoInstructor = User::query()->where('email', 'instructor@trenedu.test')->sole();
         $demoInstructor->instructorProfile->update(['headline' => 'Edited after first seed']);
-        $this->seed();
+        $this->seed(DemoDataSeeder::class);
         $this->assertSame($counts, $this->counts());
         $this->assertSame('Edited after first seed', $demoInstructor->instructorProfile()->sole()->headline);
         $this->assertSame($admin->id, $demoInstructor->instructorProfile()->sole()->approved_by);

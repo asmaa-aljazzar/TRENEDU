@@ -75,17 +75,26 @@ function LessonTasks({ path, course, lessonId }) {
 
 function GenerateQuiz({ path, onGenerated }) {
   const mutation = useMutation()
+  const premium = useResource('/instructor/premium')
+  const access = premium.data
+  const remaining = access ? Math.max(0, access.monthly_limit - access.used) : 0
   async function generate(event) {
     event.preventDefault()
     const title = new FormData(event.currentTarget).get('title').trim()
     const draft = await mutation.run(async () =>
       (await api.post(path + '/generate-quiz', { title, preview: true }, learningAiRequestOptions)).data.data)
     if (draft) onGenerated(draft)
+    premium.reload()
   }
   return <form className="panel" onSubmit={generate}>
     <h2>Generate questions with AI</h2>
-    <label>Quiz title<input name="title" required maxLength={255} /></label>
+    <RequestState resource={premium} loadingLabel="Checking Premium access…" compact>
+      {access && (access.active ? <>
+        <p>{remaining} of {access.monthly_limit} AI quiz generations left this month.</p>
+        <label>Quiz title<input name="title" required maxLength={255} /></label>
+        <button disabled={mutation.pending || remaining === 0}>Generate 5 questions</button>
+      </> : <Link className="button secondary" to="/instructor/billing">Get Premium for AI quizzes</Link>)}
+    </RequestState>
     <MutationState mutation={mutation} />
-    <button disabled={mutation.pending}>Generate 5 questions</button>
   </form>
 }

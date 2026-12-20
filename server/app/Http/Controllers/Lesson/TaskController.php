@@ -13,6 +13,7 @@ use App\Models\Lesson;
 use App\Models\Task;
 use App\Services\LearningAi\QuizGenerator;
 use App\Services\LearningAi\QuizSourceFile;
+use App\Services\Subscription\InstructorPremium;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -41,7 +42,7 @@ class TaskController extends Controller
         return $this->createdResponse($request->user()->role, $course, $lesson, $task);
     }
 
-    public function generate(GenerateQuizRequest $request, Course $course, Lesson $lesson, QuizGenerator $generator, QuizSourceFile $files): JsonResponse
+    public function generate(GenerateQuizRequest $request, Course $course, Lesson $lesson, QuizGenerator $generator, QuizSourceFile $files, InstructorPremium $premium): JsonResponse
     {
         $preview = $request->boolean('preview');
         abort_unless($preview || in_array($course->status, ['draft', 'rejected'], true), 409, 'Preview the generated questions before saving them.');
@@ -53,9 +54,9 @@ class TaskController extends Controller
         if ((! $preview && $text === '' && $attachment === null) || mb_strlen($text) > 12000) {
             throw ValidationException::withMessages(['source_text' => 'Provide between 1 and 12,000 characters of lesson text.']);
         }
-        $questions = $generator->generate($text, $course->language, $request->integer('question_count', 5),
+        $questions = $premium->generate($request->user(), fn () => $generator->generate($text, $course->language, $request->integer('question_count', 5),
             $request->validated('title'), $lesson->title, $course->title,
-            $preview && ! $titleOnly && $source === null && ! $slides, $attachment);
+            $preview && ! $titleOnly && $source === null && ! $slides, $attachment));
 
         if ($preview) {
             return response()->json(['data' => ['title' => $request->validated('title'), 'questions' => $questions]]);

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useOutletContext } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { RequestState } from '../../components/shared/ui'
 import { useResource } from '../../hooks/useApi'
 import { InstructorCard } from '../../features/instructors/InstructorCard'
@@ -22,8 +22,6 @@ const disciplines = [
   { slug: 'content-creation', title: 'Content creation', description: 'Create work that connects with an audience.' },
 ]
 
-const disciplineCopies = 8
-
 function disciplinePath(title) {
   return '/courses?' + new URLSearchParams({ search: title })
 }
@@ -33,12 +31,14 @@ function DisciplineStrip() {
 
   return <nav className="discipline-strip" aria-label="Creative disciplines">
     <div className="discipline-strip__viewport">
-      <div className="discipline-strip__track" data-paused={paused} style={{ '--discipline-copies': disciplineCopies }}>
-        {Array.from({ length: disciplineCopies }, (_, index) => <ul className="discipline-strip__list" role="list" key={index}
+      <div className="discipline-strip__track" data-paused={paused}>
+        {[0, 1].map(index => <ul className="discipline-strip__list" role="list" key={index}
           aria-hidden={index > 0 || undefined}>
           {disciplines.map(({ slug, title }) => <li key={slug}>
-            <Link to={disciplinePath(title)} tabIndex={index > 0 ? -1 : undefined}>{title}</Link>
-            <span aria-hidden="true">/</span>
+            <Link className="discipline-strip__frame" to={disciplinePath(title)} tabIndex={index > 0 ? -1 : undefined}
+              style={{ '--discipline-art': `url("${courseArtwork.get(slug)}")` }}>
+              <span>{title}</span>
+            </Link>
           </li>)}
         </ul>)}
       </div>
@@ -102,7 +102,6 @@ function HeroVideo() {
 }
 
 export function Home() {
-  const account = useOutletContext()
   const courses = useResource('/courses?per_page=3')
   const instructors = useResource('/instructors?per_page=3')
   return <>
@@ -111,8 +110,7 @@ export function Home() {
       <div className="hero-copy">
         <h1 id="home-title">Don’t just consume.<br /><em>Create.</em></h1>
         <p>The creative academy for photographers, filmmakers and visual storytellers.</p>
-        <div className="actions"><Link className="button" to="/courses">Explore courses</Link>
-          {account && <Link className="button secondary" to={account.path}>{account.label}</Link>}</div>
+        <div className="actions"><Link className="button" to="/courses">Explore courses</Link></div>
       </div>
     </section>
     <DisciplineStrip />

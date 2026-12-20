@@ -1,0 +1,53 @@
+.course-lesson-links {
+  display: grid;
+  gap: .55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.course-lesson-links .course-lesson-links__row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .8rem;
+  padding: .85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.course-lesson-links a.course-lesson-links__row:is(:hover, :focus-visible) {
+  border-color: var(--wine);
+  background: var(--selected);
+}
+
+.course-lesson-links__position {
+  display: grid;
+  place-items: center;
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  padding-inline: .3rem;
+  border-radius: var(--control-radius);
+  background: var(--canvas);
+  color: var(--wine);
+  font-weight: 700;
+}
+
+.course-lesson-links__content { overflow-wrap: anywhere; }
+.course-lesson-links__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .25rem .55rem;
+}
+
+.course-lesson-links__arrow { color: var(--wine); }
+
+.course-lesson-links__locked {
+  color: var(--muted);
+  font-size: .75rem;
+  font-weight: 700;
+}

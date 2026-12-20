@@ -1,41 +1,80 @@
 import { Link, useOutletContext } from "react-router-dom";
 import { RequestState } from "../../components/shared/ui";
 import StudentDataState from "../../components/student/StudentDataState";
+import { CourseCover } from "../../features/courses/CourseCover";
 import useStudentData from "../../features/student/useStudentData";
-import { readEnrolledCourses } from "./studentCourseData";
+import { readActiveEnrollments } from "./studentCourseData";
 import "./MyCourses.css";
+
+function EnrolledCourseCard({ course, progress }) {
+  const total = progress?.total_lessons ?? 0;
+  const completed = progress?.completed_lessons ?? 0;
+  const percent = total ? Math.floor(100 * completed / total) : 0;
+  const status = percent === 100 ? "Completed" : completed > 0 ? "In progress" : "Not started";
+  const action = percent === 100 ? "Revisit course" : completed > 0 ? "Continue course" : "Open course";
+
+  return (
+    <article className="my-course-card">
+      <div className="my-course-card__cover">
+        {course.cover_url ? <CourseCover course={course} /> : <span aria-hidden="true">⛶</span>}
+      </div>
+      <div className="my-course-card__body">
+        {course.category_name && <p className="my-course-card__category">{course.category_name}</p>}
+        <h2>{course.title}</h2>
+        {progress && (
+          <div className="my-course-card__progress">
+            {total > 0 ? (
+              <>
+                <div className="my-course-card__progress-label">
+                  <span className="my-course-card__status" data-complete={percent === 100}>{status}</span>
+                  <strong aria-hidden="true">{percent}%</strong>
+                </div>
+                <progress value={completed} max={total} aria-label={`Progress in ${course.title}`} />
+                <p>{completed} of {total} {total === 1 ? "lesson" : "lessons"} completed</p>
+              </>
+            ) : <p>No lessons available yet</p>}
+          </div>
+        )}
+        <Link className="button my-course-card__action" to={`/student/browse/${encodeURIComponent(course.slug)}`}
+          state={{ fromMyCourses: true }} aria-label={`${action} – ${course.title}`}>
+          {action}<span aria-hidden="true">→</span>
+        </Link>
+      </div>
+    </article>
+  );
+}
 
 export default function MyCourses() {
   const { profile } = useOutletContext();
   const instructor = profile.role === "instructor";
-  const { data: courses, error, retry } = useStudentData(readEnrolledCourses);
-  const resource = { loading: !courses && !error, error, reload: retry };
+  const { data: enrollments, error, retry } = useStudentData(readActiveEnrollments);
+  const resource = { loading: !enrollments && !error, error, reload: retry };
 
   if (error?.response?.status === 401) return <StudentDataState error={error} retry={retry} />;
 
   return (
-    <main className="container" aria-labelledby="my-courses-title">
-      <div className="spread my-courses-heading">
-        <h1 id="my-courses-title">{instructor ? "My learning" : "My Courses"}</h1>
+    <main className="container my-courses" aria-labelledby="my-courses-title">
+      <header className="my-courses-heading">
+        <div>
+          <h1 id="my-courses-title">{instructor ? "My learning" : "My Courses"}</h1>
+          {!!enrollments?.length && (
+            <p>{enrollments.length} {enrollments.length === 1 ? "course" : "courses"} in your library</p>
+          )}
+        </div>
         {!instructor && <Link className="button secondary" to="/student/course-progress">Course Progress</Link>}
-      </div>
+      </header>
       <RequestState resource={resource} loadingVariant="cards" loadingLabel="Loading your courses…">
-        {courses?.length ? (
-          <div className="cards">
-            {courses.map((course) => (
-              <article className="panel course-card my-course-card" key={course.id}>
-                <h2 className="my-course-card__title" title={course.title}>{course.title}</h2>
-                <Link className="button my-course-card__action" to={`/student/browse/${encodeURIComponent(course.slug)}`}
-                  state={{ fromMyCourses: true }} aria-label={`Open ${course.title}`}>
-                  Open course
-                </Link>
-              </article>
+        {enrollments?.length ? (
+          <div className="my-courses-grid">
+            {enrollments.map(({ id, course, progress }) => (
+              <EnrolledCourseCard key={id} course={course} progress={progress} />
             ))}
           </div>
         ) : (
-          <div className="panel">
-            <p>You haven’t enrolled in any courses yet.</p>
-            <Link className="button secondary" to="/student/browse">Browse courses</Link>
+          <div className="panel my-courses-empty">
+            <h2>Your library is empty</h2>
+            <p>Enroll in a course to start learning.</p>
+            <Link className="button" to="/student/browse">Browse courses <span aria-hidden="true">→</span></Link>
           </div>
         )}
       </RequestState>

@@ -16,6 +16,7 @@ class LessonResource extends JsonResource
             'youtube_id' => $this->youtube_id,
             'content' => $this->content,
             'position' => $this->position,
+            'estimated_minutes' => $this->estimated_minutes,
             'created_at' => $this->created_at?->toISOString(),
             'updated_at' => $this->updated_at?->toISOString(),
         ];

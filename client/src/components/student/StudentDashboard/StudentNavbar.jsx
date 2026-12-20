@@ -1,22 +1,43 @@
 import { useRef, useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { sessionRequest } from "../../../services/api";
 import DashboardIcon from "./DashboardIcon";
 import LoadingState from "../../shared/loading/LoadingState";
 
-const navigation = [
-  { label: "Dashboard", to: "/student/dashboard", icon: "dashboard" },
-  { label: "Payment history", to: "/student/payment-history", icon: "payments" },
-  { label: "Courses", to: "/student/browse", icon: "courses" },
-  { label: "My Courses", to: "/student/my-courses", icon: "courses" },
-  { label: "Assignments", to: "/student/assignments", icon: "courses" },
-  { label: "Progress", to: "/student/course-progress", icon: "dashboard" },
+const exploreLinks = [
+  { label: "Browse courses", to: "/student/browse", icon: "courses" },
   { label: "Recommendations", to: "/student/course-recommendations", icon: "courses" },
 ];
 
-const instructorNavigation = navigation.filter(({ to }) =>
-  ["/student/payment-history", "/student/browse", "/student/my-courses"].includes(to),
-);
+const learningLinks = [
+  { label: "My Courses", to: "/student/my-courses", icon: "courses" },
+  { label: "Assignments", to: "/student/assignments", icon: "courses" },
+  { label: "Progress", to: "/student/course-progress", icon: "dashboard" },
+  { label: "My Reviews", to: "/student/my-reviews", icon: "courses" },
+];
+
+function NavigationGroup({ label, links, active, onNavigate }) {
+  const group = useRef(null);
+  return <li>
+    <details ref={group} className="student-navbar__group" name="learner-navbar-disclosure" onBlur={(event) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+    }}>
+      <summary data-active={active}>
+        <DashboardIcon name="courses" />
+        <span>{label}</span>
+      </summary>
+      <ul className="student-navbar__group-links">
+        {links.map(({ label: text, to, icon }) => <li key={to}>
+          <NavLink to={to} onClick={() => {
+            group.current.querySelector("summary").focus();
+            group.current.open = false;
+            onNavigate();
+          }}><DashboardIcon name={icon} /><span>{text}</span></NavLink>
+        </li>)}
+      </ul>
+    </details>
+  </li>;
+}
 
 export default function StudentNavbar({ studentName, role = "student" }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -26,7 +47,9 @@ export default function StudentNavbar({ studentName, role = "student" }) {
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const instructor = role === "instructor";
+  const isActive = links => links.some(({ to }) => pathname === to || pathname.startsWith(`${to}/`));
   const profilePath = instructor ? "/instructor/profile" : "/student/profile";
   const initials = studentName?.trim().split(/\s+/).slice(0, 2)
     .map((name) => Array.from(name)[0]).join("").toUpperCase();
@@ -44,9 +67,10 @@ export default function StudentNavbar({ studentName, role = "student" }) {
 
   function dismissMenu(event) {
     if (event.key !== "Escape") return;
-    if (accountMenu.current?.open && accountMenu.current.contains(event.target)) {
-      closeAccountMenu();
-      accountToggle.current?.focus();
+    const disclosure = event.target.closest("details[open]");
+    if (disclosure) {
+      disclosure.open = false;
+      disclosure.querySelector("summary")?.focus();
       event.preventDefault();
     } else if (event.target.closest("#student-workspace-navigation, .dashboard-menu-toggle")) {
       closeMenu();
@@ -72,8 +96,8 @@ export default function StudentNavbar({ studentName, role = "student" }) {
 
   return (
     <header className="student-navbar" onKeyDown={dismissMenu}>
-      <Link className="dashboard-brand" to={instructor ? "/instructor/analytics" : "/student/dashboard"} onClick={() => setMenuOpen(false)}
-        aria-label="TRENEDU dashboard">
+      <Link className="dashboard-brand" to="/" onClick={() => setMenuOpen(false)}
+        aria-label="TRENEDU home">
         <span className="dashboard-brand-mark"><DashboardIcon name="focus" size={20} /></span>
         <span>TRENEDU<span className="dashboard-brand-dot">.</span></span>
       </Link>
@@ -92,9 +116,14 @@ export default function StudentNavbar({ studentName, role = "student" }) {
 
       <nav id="student-workspace-navigation" aria-label="Student workspace" data-open={menuOpen}>
         <ul className="dashboard-nav">
-          {(instructor ? instructorNavigation : navigation).map(({ label, to, icon }) => <li key={to}>
-            <NavLink to={to} onClick={closeMenu}><DashboardIcon name={icon} /><span>{label}</span></NavLink>
-          </li>)}
+          {!instructor && <li><NavLink to="/student/dashboard" onClick={closeMenu}><DashboardIcon name="dashboard" /><span>Dashboard</span></NavLink></li>}
+          {instructor ? <>
+            <li><NavLink to="/student/browse" onClick={closeMenu}><DashboardIcon name="courses" /><span>Explore courses</span></NavLink></li>
+            <li><NavLink to="/student/my-courses" onClick={closeMenu}><DashboardIcon name="courses" /><span>My Courses</span></NavLink></li>
+          </> : <>
+            <NavigationGroup label="Explore" links={exploreLinks} active={isActive(exploreLinks)} onNavigate={closeMenu} />
+            <NavigationGroup label="My Learning" links={learningLinks} active={isActive(learningLinks) || pathname.startsWith("/student/courses/")} onNavigate={closeMenu} />
+          </>}
           {instructor && <li><NavLink to="/instructor/analytics" onClick={closeMenu}><DashboardIcon name="dashboard" /><span>Back to Studio</span></NavLink></li>}
         </ul>
       </nav>
@@ -105,7 +134,7 @@ export default function StudentNavbar({ studentName, role = "student" }) {
             <span className="sidebar-avatar" aria-hidden="true">{initials}</span>
             <span><strong>{studentName}</strong><small>{instructor ? "Instructor" : "Student"}</small></span>
           </NavLink>
-          <details ref={accountMenu} onBlur={(event) => {
+          <details ref={accountMenu} name="learner-navbar-disclosure" onBlur={(event) => {
             if (!event.currentTarget.contains(event.relatedTarget)) closeAccountMenu();
           }}>
             <summary ref={accountToggle} aria-label="Account menu" onClick={() => setMenuOpen(false)} />
@@ -116,6 +145,13 @@ export default function StudentNavbar({ studentName, role = "student" }) {
               }}>
                 <DashboardIcon name="profile" />
                 <span>Profile</span>
+              </NavLink>
+              <NavLink className="student-navbar__profile-option" to="/student/payment-history" onClick={() => {
+                accountToggle.current?.focus();
+                closeAccountMenu();
+              }}>
+                <DashboardIcon name="payments" />
+                <span>Payment history</span>
               </NavLink>
               <button type="button" className="dashboard-logout" disabled={loggingOut} onClick={logOut}>
                 <DashboardIcon name="logout" />

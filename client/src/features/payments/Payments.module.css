@@ -99,7 +99,6 @@
 .metrics, .reportSections { display: grid; gap: 1rem; margin-block: 1.5rem; }
 .metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
 .metrics strong { font-size: 1.7rem; }
-.dashboardActions { margin-block: 1.5rem; }
 .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; }
 .chart h2 { margin-bottom: 1rem; }
 .chart ul { display: grid; gap: 0.9rem; margin: 0; padding: 0; list-style: none; }

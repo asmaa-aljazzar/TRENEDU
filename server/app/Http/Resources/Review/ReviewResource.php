@@ -12,6 +12,11 @@ class ReviewResource extends JsonResource
         return [
             'id' => $this->id,
             'course_id' => $this->course_id,
+            'course' => $this->whenLoaded('course', fn () => [
+                'title' => $this->course->title,
+                'slug' => $this->course->status === 'published' && ! $this->course->trashed()
+                    ? $this->course->slug : null,
+            ]),
             'rating' => $this->rating,
             'comment' => $this->comment,
             'is_hidden' => $this->is_hidden,

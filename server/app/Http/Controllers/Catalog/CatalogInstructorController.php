@@ -26,7 +26,15 @@ class CatalogInstructorController extends Controller
     public function show(int $instructor): CatalogInstructorResource
     {
         return new CatalogInstructorResource($this->publicInstructors()
-            ->with('instructorProfile:user_id,headline,bio')->findOrFail($instructor));
+            ->with([
+                'instructorProfile:user_id,headline,bio',
+                'publicCourseReviews' => fn ($reviews) => $reviews
+                    ->with(['student:id,name', 'course:id,title,slug'])
+                    ->latest('reviews.created_at')->orderByDesc('reviews.id')->limit(6),
+            ])
+            ->withCount('publicCourseReviews as review_count')
+            ->withAvg('publicCourseReviews as average_rating', 'rating')
+            ->findOrFail($instructor));
     }
 
     private function publicInstructors(): Builder

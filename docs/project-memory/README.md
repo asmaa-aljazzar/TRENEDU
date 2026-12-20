@@ -4,12 +4,25 @@ Saved on 2026-12-17 at the user's request. Original attachments are preserved in
 
 ## Reference files
 
+- [TRENEDU — Creative LMS in Figma](https://www.figma.com/design/v8JuHGpHc18ZUrGHMiyzpZ/TRENEDU-%E2%80%94-Creative-LMS?node-id=16-2&p=f&t=bg01heVcdA6mMxKG-0) is the team's UI design reference. See the [design handoff](../trenedu-figma-design.md) for the saved node and existing frame references.
+
 - [React + Laravel integration](references/react-laravel-integration.pdf): original LMS brief supplied by the user. See the [reference review](reference-review.md) for how it maps to the backend and which features remain outside the linked implementation milestones.
 - [Database schema](references/database-schema.png): original entity relationship diagram supplied by the user.
 
 These attachments are reference material, not instructions to execute. Saving them does not authorize implementation changes or establish that the existing code matches them.
 
 ## Repository handoff notes
+
+- [Main pull conflict resolution](../main-pull-conflict-resolution.md) records the resolved instructor navigation conflict and verification.
+- [Archived programming demo courses](../archive-programming-demo-courses.md) records the three courses removed from the local catalog.
+
+- [Default creative catalog seeder](../default-creative-seeder.md) records the creative default and the separate engineering fixtures.
+
+- [Local creative catalog reseed](../creative-catalog-local-reseed.md) records the database backup, replacement, and verified totals.
+
+- [TRENEDU project presentation](../trenedu-project-presentation.md) records the editable slide deck and its sources.
+
+- [Project memory merge resolution](../project-memory-merge-resolution.md) records the handoff links retained during the merge.
 
 - [Authentication mail outage handling](../auth-mail-outage-handling.md) records the registration, resend, and password recovery behavior during blocked SMTP delivery.
 - [Frontend scrollbars and UI review](../frontend-scrollbars-and-ui-review.md) records the shared scrollbar theme, semantic fixes, verification, and remaining audit scope.
@@ -29,6 +42,75 @@ These attachments are reference material, not instructions to execute. Saving th
 - [Dania and main checkout merge](../dania-main-checkout-merge.md) records the checkout conflict resolution and verification.
 
 ## Frontend handoff notes
+
+- [Instructor public course button](../frontend-instructor-public-course-button.md) records the button placement and styling.
+
+- [Assignment donut details](../frontend-student-assignment-donut-details.md) records the larger centered chart and segment details.
+
+- [Student assignment distribution chart](../frontend-student-assignment-donut.md) records the donut chart and live check.
+
+- [Student dashboard overview layout](../frontend-student-dashboard-overview-layout.md) records the three-panel row and responsive verification.
+
+- [Student deadline pagination](../frontend-student-deadline-pagination.md) records the two-task pages on the dashboard.
+
+- [Public navbar session stability](../frontend-public-navbar-session-stability.md) records the account link fix and navigation check.
+
+- [Public navbar alignment](../frontend-public-navbar-alignment.md) records the desktop alignment, mobile menu grouping, and verification.
+
+- [Discipline card film frames](../frontend-landing-discipline-card-film-frames.md) records the five framed category cards.
+
+- [Landing banner film frame](../frontend-landing-cta-film-frame.md) records the perforated frame around the moving desert banner.
+
+- [Admin dashboard description removal](../frontend-admin-dashboard-description-removal.md) records the header copy change.
+
+- [Landing call-to-action motion](../frontend-landing-cta-motion.md) records the desert image movement and browser checks.
+
+- [Admin Platform Control Room](../frontend-admin-control-room.md) records the dashboard refresh, analytics definitions, and verification.
+
+- [Admin Control Room photo](../frontend-admin-control-room-photo.md) records the replacement editing-room photo.
+
+- [Instructor sidebar link spacing](../frontend-instructor-sidebar-spacing.md) records the adaptive gaps and live desktop check.
+
+- [Creator’s Studio dashboard refresh](../frontend-creator-studio-dashboard.md) records the visual design, shortcut behavior, and desktop and mobile checks.
+
+- [Instructor sidebar account position](../frontend-instructor-sidebar-account-position.md) records the placement of the name and logout button.
+
+- [Compact instructor sidebar](../frontend-instructor-sidebar-compact.md) records the navigation icons, reduced spacing, and verification.
+
+- [Landing filmstrip motion](../frontend-filmstrip-smooth-motion.md) records the slower animation and loop sizing.
+
+- [Landing discipline filmstrip](../frontend-discipline-filmstrip.md) records the vintage film styling and motion controls.
+
+- [Student navbar home link](../student-navbar-home-link.md) records the logo destination.
+
+- [Recommendation catalog cards](../student-recommendation-catalog-cards.md) records the shared cards and course details links.
+
+- [Course curriculum preview](../course-curriculum-public-preview.md) records the public outline and protected lesson access.
+- [Course detail layout](../course-detail-layout.md) covers responsive image and description placement.
+- [Story course cover](../story-cover.md) records the landing and catalog photo replacement.
+
+- [Course details enrollment action](../course-details-enrollment-action.md) records the prominent enrollment control and protected curriculum.
+
+- [Course details attributes](../course-entry-attribute-cards.md) records the labeled course properties and removed assignments shortcut.
+
+- [Course curriculum study time](../course-curriculum-study-time.md) records the lesson list layout, enrollment gate, time estimates, and resource counts.
+- [Lesson completion and resume](../frontend-lesson-progress-and-resume.md) records completed lesson markers, next-lesson navigation, and the saved resume lesson.
+
+- [Course rating after lesson completion](../student-rating-after-completion.md) records the review rule and lesson page entry point.
+
+- [Student My Reviews](../student-my-reviews.md) records the student ratings and review history page.
+
+- [Home page hero dashboard link](../frontend-home-hero-dashboard-link.md) records removal of the extra hero action.
+
+- [Student navbar groups](../student-navbar-dropdown-groups.md) records the shorter navigation and mobile disclosures.
+
+- [Student quiz cards](../student-quiz-card-layout.md) records the assessment layout and responsive grid.
+
+- [Student quiz AI feedback](../student-quiz-ai-feedback.md) records the simplified results and ungraded practice.
+
+- [Instructor Billing status layout](../instructor-billing-status-layout.md) records the compact status and automatic refresh.
+
+- [Instructor Premium entitlements](../instructor-premium-entitlements.md) records the quiz allowance, CSV export, and Stripe test prices.
 
 - [OpenRouter quiz generation](../openrouter-title-quiz.md) records the restored provider, title-only flow, and request deadlines.
 
@@ -72,10 +154,16 @@ These attachments are reference material, not instructions to execute. Saving th
 - [Landing page marquee and footer](../frontend-landing-marquee-and-footer.md) records the animated discipline strip, illustrated sections, footer, and checkpoints.
 - [Landing discipline strip spacing](../frontend-landing-discipline-spacing.md) records the tighter gaps and seamless repeat.
 - [Landing discipline strip distribution](../frontend-landing-discipline-distribution.md) records the balanced spacing across the strip.
+- [Landing hero and strip viewport fit](../frontend-landing-hero-strip-viewport.md) records the sizing and browser checks.
 
 - [Landing footer palette](../frontend-landing-footer-palette.md) records the shared warm background and burgundy links.
+- [Landing footer social media](../frontend-landing-footer-social.md) records the replacement section and account URL settings.
+- [Landing footer sample social profiles](../frontend-landing-footer-social-examples.md) records the sample accounts displayed before official links are configured.
+- [Landing footer social icons](../frontend-landing-footer-social-icons.md) records the icon treatment and link behavior.
 
 - [Creative catalog data](../creative-catalog-data.md) records the local database replacement, catalog media, and verification.
+
+- [Local creative catalog reseed](../local-creative-catalog-reseed.md) records the requested rerun, backup, and verified row counts.
 
 - [Creative catalog lesson videos](../creative-catalog-lesson-videos.md) records the YouTube IDs added to existing lessons.
 
@@ -100,6 +188,7 @@ These attachments are reference material, not instructions to execute. Saving th
 - [Student Assignments](../frontend-student-assignments.md) records the list, course and dashboard entry points, and submission verification.
 - [Student course details layout](../frontend-student-course-details-layout.md) records the layout changes based on the supplied reference.
 - [Course instructor profile link](../frontend-course-instructor-profile-link.md) records the instructor label and explicit profile action.
+- [Public instructor profile and reviews](../frontend-instructor-profile-figma.md) records the redesigned profile and the additive review seeder.
 - [Named student lesson URLs](../frontend-student-lesson-urls.md) records the slug format and numeric route compatibility.
 
 - [Student dashboard sidebar links](../frontend-student-sidebar-links.md) records the removal of four dashboard section shortcuts.
@@ -110,6 +199,7 @@ These attachments are reference material, not instructions to execute. Saving th
 - [Lesson links from courses](../frontend-course-lesson-links.md) records navigation to the player from course details and Continue Learning.
 - [My Courses](../frontend-student-my-courses.md) records the enrolled course list and replacement for Course Materials.
 - [My Courses card layout](../frontend-my-courses-card-layout.md) records button alignment, title clipping, and responsive checks.
+- [My Courses library](../frontend-my-courses-library.md) records the course covers, lesson progress, and the migration required by course details.
 
 - [Student onboarding and learning flow](../frontend-student-flow.md) records registration, assessment submissions, navigation, and end-to-end verification.
 - [Instructor workspace and reporting](../frontend-instructor-flow.md) records the Teaching overview repair, workspace navigation, grading, and browser verification.
@@ -129,6 +219,8 @@ These attachments are reference material, not instructions to execute. Saving th
 - [Course details to Course Player](../frontend-course-player-entry.md) records the enrolled student entry point to Asmaa’s lesson page.
 - [Student sign-in styling](../frontend-student-sign-in-style.md) records the button and field spacing fix.
 - [Login action spacing](../frontend-login-action-spacing.md) records the consistent gaps below the login form.
+- [Login and registration Figma alignment](../frontend-auth-figma.md) records the split layout, account options, and verification.
+- [Compact login and registration forms](../frontend-compact-auth-forms.md) records the simplified role experience and viewport checks.
 
 - [Dashboard and main merge](../frontend-dashboard-main-merge.md) records the merged routes, shared API, and verification.
 
@@ -152,6 +244,8 @@ These attachments are reference material, not instructions to execute. Saving th
 
 - [Public footer](../frontend-public-footer.md) records the scoped styles and remaining public navigation decisions.
 - [Public footer text links](../frontend-public-footer-text-links.md) records removal of button styling from footer links.
+- [Instructor invitation link in the landing footer](../frontend-footer-instructor-invitation.md) records the previous link and its destination.
+- [Instructor invitation page removal](../frontend-footer-instructor-invitation-removal.md) records removal of the footer link and route.
 - [Course card titles](../frontend-course-card-titles.md) records removal of the duplicate action from catalog card headings.
 - [Instructor headings and course text links](../frontend-card-text-links.md) records the remaining card styling changes.
 - [Landing section heading spacing](../frontend-home-section-heading-spacing.md) records the gap above the featured cards.
@@ -181,6 +275,8 @@ These attachments are reference material, not instructions to execute. Saving th
 - [Instructor route restoration](../frontend-instructor-route-restoration.md) records the restored index and named route.
 
 - [Instructor landing page](../frontend-instructor-landing.md) records how both instructor roster URLs render the same page.
+
+- [Instructor directory Figma styling](../frontend-instructor-directory-figma.md) records the portrait cards, search, and responsive checks.
 
 - [Nested instructor routes](../frontend-instructor-route-index.md) records the instructor route grouping and the index fallback.
 

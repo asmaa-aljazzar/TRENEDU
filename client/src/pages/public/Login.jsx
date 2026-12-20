@@ -3,7 +3,6 @@ import { authApi } from '../../services/api'
 import { useMutation, useResource } from '../../hooks/useApi'
 import { Heading, MutationState, RequestState } from '../../components/shared/ui'
 import LoadingState from '../../components/shared/loading/LoadingState'
-import Skeleton from '../../components/shared/loading/Skeleton'
 import PasswordField from '../../components/shared/PasswordField'
 import { isVerificationRequired } from '../../features/student/studentVerification'
 
@@ -16,7 +15,7 @@ const landingPages = {
 // Keep return navigation inside the signed-in role's workspace or a permitted course flow.
 function loginDestination(role, requestedPath) {
   if (typeof requestedPath === 'string' &&
-    /^\/(?:courses\/[a-z0-9-]+|student\/browse\/[a-z0-9-]+)$/i.test(requestedPath)) {
+    /^\/(?:courses\/[a-z0-9-]+|student\/browse\/[a-z0-9-]+|instructors\/[1-9]\d*(?:#write-instructor-review)?)$/i.test(requestedPath)) {
     return requestedPath
   }
   if (['student', 'instructor'].includes(role) && typeof requestedPath === 'string' &&
@@ -56,22 +55,19 @@ export function Login() {
     })
     if (loggedIn) session.reload()
   }
-  return <div className="container narrow">
-    <Heading label="TRENEDU" title="Log in" />
-    {session.loading ? <section className="panel" aria-busy="true"><LoadingState label="Checking your session…" variant="form" /></section>
-      : signedOut ? <form className="panel" onSubmit={signIn}>
-      <label>Email<input name="email" type="email" autoComplete="username" required /></label>
-      <PasswordField label="Password" name="password" autoComplete="current-password" />
-      <button disabled={mutation.pending}>Log in</button>
-      <MutationState mutation={mutation} />
-    </form> : <RequestState resource={session} />}
-    <div className="actions">
-      {session.loading && <><Skeleton width="12rem" height="2.75rem" /><Skeleton width="10rem" height="2.75rem" /></>}
-      {signedOut && <>
-        <Link className="button secondary" to="/register" state={{ from }}>Create a student account</Link>
-        <Link className="button secondary" to="/forgot-password">Forgot password?</Link>
-      </>}
-      <Link className="button secondary" to="/">← Back to home</Link>
-    </div>
-  </div>
+  return <section className="auth-panel">
+    <Heading label="Creator access" title="Enter the studio." />
+    {session.loading ? <LoadingState label="Checking your session…" variant="form" />
+      : signedOut ? <>
+        <form className="auth-panel__form" onSubmit={signIn}>
+          <label>Email address<input name="email" type="email" autoComplete="username"
+            placeholder="name@example.com" required /></label>
+          <PasswordField label="Password" name="password" autoComplete="current-password" />
+          <Link className="auth-panel__forgot" to="/forgot-password">Forgot password?</Link>
+          <button className="auth-panel__submit" type="submit" disabled={mutation.pending}>Log in</button>
+          <MutationState mutation={mutation} />
+        </form>
+        <p className="auth-panel__links">New to TRENEDU? <Link to="/register" state={{ from }}>Create an account</Link></p>
+      </> : <RequestState resource={session} />}
+  </section>
 }

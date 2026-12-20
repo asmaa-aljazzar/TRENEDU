@@ -1,33 +1,14 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useDispatch } from "react-redux";
-import Skeleton from "../../../components/shared/loading/Skeleton";
+import { Link } from "react-router-dom";
 import LoadingState from "../../../components/shared/loading/LoadingState";
 import { showToast } from "../../../features/ui/uiSlice";
-import { getLessonProgress, updateLessonProgress } from "./lessonProgressApi";
+import { updateLessonProgress } from "./lessonProgressApi";
 
-export default function LessonCompletion({ courseId, lessonId }) {
+export default function LessonCompletion({ courseId, lessonId, isCompleted, onCompletionChange, nextLesson }) {
     const dispatch = useDispatch();
-    const [isCompleted, setIsCompleted] = useState(null);
     const [isSaving, setIsSaving] = useState(false);
     const [error, setError] = useState("");
-
-    useEffect(() => {
-        const controller = new AbortController();
-
-        getLessonProgress(courseId, lessonId, controller.signal)
-            .then(({ data }) => {
-                if (!controller.signal.aborted) {
-                    setIsCompleted(data.is_completed);
-                }
-            })
-            .catch(() => {
-                if (!controller.signal.aborted) {
-                    setError("Could not load lesson progress.");
-                }
-            });
-
-        return () => controller.abort();
-    }, [courseId, lessonId]);
 
     async function toggleCompletion() {
         setIsSaving(true);
@@ -38,7 +19,7 @@ export default function LessonCompletion({ courseId, lessonId }) {
                 is_completed: !isCompleted,
             });
 
-            setIsCompleted(data.is_completed);
+            onCompletionChange(data.is_completed);
             dispatch(showToast({
                 id: crypto.randomUUID(),
                 type: "success",
@@ -62,37 +43,22 @@ export default function LessonCompletion({ courseId, lessonId }) {
         }
     }
 
-    if (isCompleted === null) {
-        return error ? (
-            <p role="alert">{error}</p>
-        ) : (
-            <div>
-                <p className="lesson-loading__status" role="status">
-                    Loading lesson progress…
-                </p>
-                <Skeleton width="12rem" height="2.75rem" />
-            </div>
-        );
-    }
-
     const buttonLabel = isCompleted ? "Mark as incomplete" : "Mark lesson complete";
 
     return (
         <div className="lesson-completion">
             <p role="status">{isCompleted ? "Completed" : "Incomplete"}</p>
 
-            <button
-                type="button"
-                className={
-                    isCompleted
-                        ? "secondary lesson-completion__button"
-                        : "lesson-completion__button"
-                }
-                onClick={toggleCompletion}
-                disabled={isSaving}
-            >
-                {isSaving ? "Saving…" : buttonLabel}
-            </button>
+            <div className="lesson-completion__actions">
+                <button type="button"
+                    className={isCompleted ? "secondary lesson-completion__button" : "lesson-completion__button"}
+                    onClick={toggleCompletion} disabled={isSaving}>
+                    {isSaving ? "Saving…" : buttonLabel}
+                </button>
+                {nextLesson && <Link className={isCompleted ? "button" : "button secondary"} to={nextLesson.path}>
+                    Next lesson <span aria-hidden="true">→</span>
+                </Link>}
+            </div>
 
             {isSaving && <LoadingState label="Saving lesson progress…" compact />}
             {error && <p>{error}</p>}

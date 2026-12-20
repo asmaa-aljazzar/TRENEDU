@@ -2,8 +2,8 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { Brand } from '../../components/shared/ui'
 import { useMutation, useResource } from '../../hooks/useApi'
 import { isVerificationRequired, leaveVerificationSession } from '../../features/student/studentVerification'
-import { errorText } from '../../services/api'
-import { useRef, useState } from "react";
+import { errorText, getSessionSignal, subscribeToSessionChanges } from '../../services/api'
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import "./PublicLayout.css";
 
 const accountLinks = {
@@ -12,7 +12,29 @@ const accountLinks = {
   admin: { path: '/admin/dashboard', label: 'Admin dashboard' },
 };
 
-function LandingFooter({ account }) {
+const socialLinks = [
+  {
+    label: 'Instagram',
+    url: import.meta.env.VITE_SOCIAL_INSTAGRAM_URL,
+    icon: <g fill="none" stroke="currentColor" strokeWidth="1.8">
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.4" cy="6.8" r="1" fill="currentColor" stroke="none" />
+    </g>,
+  },
+  {
+    label: 'LinkedIn',
+    url: import.meta.env.VITE_SOCIAL_LINKEDIN_URL,
+    icon: <path d="M5.5 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM4 9h3v12H4zm6 0h3v1.5c.7-1.1 1.8-1.7 3.3-1.7 2.8 0 4.2 1.7 4.2 4.7V21h-3v-7c0-1.5-.6-2.4-2-2.4S13 12.7 13 14v7h-3z" />,
+  },
+  {
+    label: 'Facebook',
+    url: import.meta.env.VITE_SOCIAL_FACEBOOK_URL,
+    icon: <path d="M14 22v-9h3l.5-3H14V8.1c0-1 .3-1.6 1.7-1.6H18V3.8a20 20 0 0 0-2.6-.2c-2.6 0-4.4 1.6-4.4 4.6V10H8v3h3v9z" />,
+  },
+];
+
+function LandingFooter() {
   return <footer className="landing-footer">
     <div className="landing-footer__grid">
       <div className="landing-footer__intro">
@@ -25,11 +47,17 @@ function LandingFooter({ account }) {
         <Link to="/categories">Categories</Link>
         <Link to="/instructors">Instructors</Link>
       </nav>
-      <nav className="landing-footer__links" aria-labelledby="landing-footer-account">
-        <h2 id="landing-footer-account">Your account</h2>
-        <Link to={account?.path ?? '/login'}>{account?.label ?? 'Log in'}</Link>
-        {(!account || account.path === '/login') && <Link to="/register">Create a student account</Link>}
-      </nav>
+      <section className="landing-footer__links" aria-labelledby="landing-footer-social">
+        <h2 id="landing-footer-social">Social media</h2>
+        <div className="landing-footer__social-icons">
+          {socialLinks.map(({ label, icon, url }) => {
+            const graphic = <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{icon}</svg>
+            return url?.startsWith('https://')
+              ? <a key={label} href={url} aria-label={label} title={label}>{graphic}</a>
+              : <span key={label} role="img" aria-label={label} title={label}>{graphic}</span>
+          })}
+        </div>
+      </section>
     </div>
     <div className="landing-footer__bottom">
       <small>© {new Date().getFullYear()} TRENEDU</small>
@@ -44,13 +72,17 @@ export function PublicLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const isLanding = pathname === '/';
-  const session = useResource('/user', false, pathname);
+  const isVerificationPage = pathname === '/verify-email' || pathname === '/email-verified';
+  const sessionSignal = useSyncExternalStore(subscribeToSessionChanges, getSessionSignal);
+  const sessionKey = useMemo(() => ({ sessionSignal, isVerificationPage }), [sessionSignal, isVerificationPage]);
+  const session = useResource('/user', false, sessionKey);
   const pendingVerification = isVerificationRequired(session.error);
   const leaving = useMutation();
   const guestAccount = pendingVerification
     ? { path: '/verify-email', label: 'Verify email' }
     : session.error?.response?.status === 401 ? { path: '/login', label: 'Log in' } : null;
   const account = accountLinks[session.data?.role] ?? guestAccount;
+  const hasAccountActions = account || isLanding;
 
   function dismissMenu(event) {
     if (menuOpen && event.key === "Escape") {
@@ -66,9 +98,20 @@ export function PublicLayout() {
       navigate(destination, { replace: true });
     }
   }
+  const accountActions = <>
+    {account && <Link className="button secondary" to={account.path} onClick={() => setMenuOpen(false)}>{account.label}</Link>}
+    {pendingVerification && <>
+      <button type="button" className="public-site-header__switch" disabled={leaving.pending} onClick={() => switchAccount('/login')}>Log in</button>
+      <button type="button" className="public-site-header__switch" disabled={leaving.pending} onClick={() => switchAccount('/register')}>Sign up</button>
+    </>}
+    {isLanding && <Link className="button public-site-header__create" to="/courses" onClick={() => setMenuOpen(false)}>
+      Start creating <span aria-hidden="true">↗</span>
+    </Link>}
+  </>;
+
   return <>
     <a className="button skip-content" href="#site-content">Skip to content</a>
-    <header className="site-header public-site-header" data-landing={isLanding} onKeyDown={dismissMenu}>
+    <header className="site-header public-site-header" onKeyDown={dismissMenu}>
       <Brand />
 
       <button
@@ -91,35 +134,16 @@ export function PublicLayout() {
         <NavLink to="/" end onClick={() => setMenuOpen(false)}>Explore</NavLink>
         <NavLink to="/courses" onClick={() => setMenuOpen(false)}>Courses</NavLink>
         <NavLink to="/instructors" onClick={() => setMenuOpen(false)}>Instructors</NavLink>
-        {!session.data && <NavLink to="/instructor/analytics" onClick={() => setMenuOpen(false)}>My Studio</NavLink>}
-        {account && <Link
-          className="public-site-header__mobile-login"
-          to={account.path}
-          onClick={() => setMenuOpen(false)}
-        >
-          {account.label}
-        </Link>}
-        {pendingVerification && <>
-          <button type="button" className="public-site-header__mobile-switch" disabled={leaving.pending} onClick={() => switchAccount('/login')}>Log in</button>
-          <button type="button" className="public-site-header__mobile-switch" disabled={leaving.pending} onClick={() => switchAccount('/register')}>Sign up</button>
-        </>}
-        {isLanding && <Link className="public-site-header__mobile-create" to="/courses" onClick={() => setMenuOpen(false)}>Start creating</Link>}
+        {hasAccountActions && <div className="public-site-header__actions public-site-header__actions--mobile">{accountActions}</div>}
       </nav>
 
-      {(account || isLanding) && <div className="public-site-header__account-actions">
-        {account && <Link className="button secondary" to={account.path}>{account.label}</Link>}
-        {pendingVerification && <>
-          <button type="button" className="public-site-header__switch" disabled={leaving.pending} onClick={() => switchAccount('/login')}>Log in</button>
-          <button type="button" className="public-site-header__switch" disabled={leaving.pending} onClick={() => switchAccount('/register')}>Sign up</button>
-        </>}
-        {isLanding && <Link className="button public-site-header__create" to="/courses">Start creating</Link>}
-      </div>}
+      {hasAccountActions && <div className="public-site-header__actions public-site-header__actions--desktop">{accountActions}</div>}
       {leaving.error && <p role="alert" className="public-site-header__error">{errorText(leaving.error)}</p>}
     </header>
 
     <main className="site-main" id="site-content" tabIndex={-1}><Outlet context={account} /></main>
 
-    {isLanding ? <LandingFooter account={account} /> : <footer className="site-footer">
+    {isLanding ? <LandingFooter /> : <footer className="site-footer">
       <Brand />
       <Link to="/instructors">Find an instructor</Link>
     </footer>}

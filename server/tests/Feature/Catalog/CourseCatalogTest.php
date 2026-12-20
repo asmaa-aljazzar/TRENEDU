@@ -40,6 +40,44 @@ class CourseCatalogTest extends TestCase
         $this->getJson('/api/courses/suspended-instructors-course')->assertJsonPath('data.instructor.has_public_profile', false);
     }
 
+    public function test_public_instructor_ratings_only_include_visible_reviews_on_public_courses(): void
+    {
+        [$category, $instructor] = $this->fixtures();
+        $instructor->instructorProfile()->create(['approval_status' => 'approved']);
+        $course = $this->course($category, $instructor, 'portrait-lighting');
+        $draft = $this->course($category, $instructor, 'private-draft', ['status' => 'draft']);
+        $deletedCourse = $this->course($category, $instructor, 'deleted-course');
+        $anotherInstructor = User::factory()->instructor()->create();
+        $otherCourse = $this->course($category, $anotherInstructor, 'another-course');
+
+        foreach ([
+            [$course, 'Lina Haddad', 5, 'Framing became much clearer.', false, false],
+            [$course, 'Noor Sami', 4, 'Clear lighting notes.', false, false],
+            [$course, 'Hidden Reviewer', 1, 'Hidden review', true, false],
+            [$course, 'Deleted Reviewer', 1, 'Deleted reviewer', false, true],
+            [$draft, 'Draft Reviewer', 1, 'Draft course review', false, false],
+            [$deletedCourse, 'Archived Reviewer', 1, 'Deleted course review', false, false],
+            [$otherCourse, 'Other Reviewer', 1, 'Another instructor’s review', false, false],
+        ] as [$reviewedCourse, $name, $rating, $comment, $hidden, $deleted]) {
+            $student = User::factory()->create(['name' => $name]);
+            $reviewedCourse->reviews()->create([
+                'student_id' => $student->id, 'rating' => $rating, 'comment' => $comment, 'is_hidden' => $hidden,
+            ]);
+            if ($deleted) {
+                $student->delete();
+            }
+        }
+        $deletedCourse->delete();
+
+        $this->getJson('/api/instructors/'.$instructor->id)->assertOk()
+            ->assertJsonPath('data.average_rating', 4.5)
+            ->assertJsonPath('data.review_count', 2)
+            ->assertJsonCount(2, 'data.recent_reviews')
+            ->assertJsonPath('data.recent_reviews.0.author', 'Noor')
+            ->assertJsonPath('data.recent_reviews.1.comment', 'Framing became much clearer.')
+            ->assertJsonMissingPath('data.recent_reviews.0.student_id');
+    }
+
     public function test_guests_can_browse_and_view_only_published_courses_and_public_fields(): void
     {
         [$category, $instructor] = $this->fixtures();

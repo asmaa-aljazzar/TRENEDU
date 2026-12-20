@@ -13,6 +13,7 @@ class AdminDashboardResource extends JsonResource
     {
         return [
             'totals' => $this->resource['totals'],
+            'analytics' => $this->resource['analytics'],
             'recent_users' => ManagedUserResource::collection($this->resource['users']),
             'recent_courses' => DashboardCourseSummaryResource::collection($this->resource['courses']),
             'recent_enrollments' => EnrollmentResource::collection($this->resource['enrollments']),

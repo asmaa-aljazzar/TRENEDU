@@ -31,7 +31,7 @@ class LessonController extends Controller
         $lesson = DB::transaction(function () use ($request, $course): Lesson {
             $parent = Course::query()->lockForUpdate()->findOrFail($course->id);
             Gate::authorize('create', [Lesson::class, $parent]);
-            $fields = $request->safe()->only(['title', 'position', 'youtube_id', 'content']);
+            $fields = $request->safe()->only(['title', 'position', 'youtube_id', 'content', 'estimated_minutes']);
             $fields['position'] = isset($fields['position'])
                 ? (int) $fields['position']
                 : $this->nextPosition($parent);
@@ -59,7 +59,7 @@ class LessonController extends Controller
             $locked = $parent->lessons()->lockForUpdate()->findOrFail($lesson->id);
             $locked->setRelation('course', $parent);
             Gate::authorize('update', $locked);
-            $locked->fill($request->safe()->only(['title', 'position', 'youtube_id', 'content']));
+            $locked->fill($request->safe()->only(['title', 'position', 'youtube_id', 'content', 'estimated_minutes']));
             $this->ensurePositionAvailable($parent, $locked->position, $locked);
             $locked->save();
 

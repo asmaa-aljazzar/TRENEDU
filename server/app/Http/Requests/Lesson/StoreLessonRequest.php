@@ -27,6 +27,7 @@ class StoreLessonRequest extends FormRequest
                     ->ignore($this->route('lesson'))],
             'youtube_id' => ['sometimes', 'nullable', 'string', 'regex:/^[A-Za-z0-9_-]{11}$/'],
             'content' => ['sometimes', 'nullable', 'string', 'max:100000'],
+            'estimated_minutes' => ['sometimes', 'nullable', 'integer', 'between:1,1440'],
             'course_id' => ['prohibited'],
             'deleted_at' => ['prohibited'],
             'created_at' => ['prohibited'],

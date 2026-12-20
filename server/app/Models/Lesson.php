@@ -19,13 +19,26 @@ class Lesson extends Model
         'youtube_id',
         'content',
         'position',
+        'estimated_minutes',
     ];
 
     protected function casts(): array
     {
         return [
             'position' => 'integer',
+            'estimated_minutes' => 'integer',
         ];
+    }
+
+    public function studyMinutes(): int
+    {
+        if ($this->estimated_minutes !== null) {
+            return $this->estimated_minutes;
+        }
+
+        $words = preg_match_all('/[\p{L}\p{N}]+/u', strip_tags($this->content ?? ''));
+        // Older lessons do not store video runtimes, so use a planning allowance for videos.
+        return max(1, (int) ceil($words / 200) + ($this->youtube_id ? 10 : 0));
     }
 
     public function course(): BelongsTo

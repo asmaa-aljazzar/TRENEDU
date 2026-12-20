@@ -2,7 +2,7 @@ import LoadingState from "../../components/shared/loading/LoadingState";
 import { Link, useLoaderData, useNavigation, useRevalidator } from "react-router-dom";
 import RecommendationList from "../../components/student/CourseRecommendations/RecommendationList";
 import { StudentLoginRedirect } from "../../components/student/StudentDataState";
-import "./ShowAllCourses.css";
+import "../public/CatalogEntry.css";
 
 export default function CourseRecommendations() {
   const { courses, errorCode } = useLoaderData();
@@ -12,11 +12,15 @@ export default function CourseRecommendations() {
   if (errorCode === 401) return <StudentLoginRedirect />;
 
   return (
-    <main className="course-catalog" aria-busy={loading}>
-      <h1>Course recommendations</h1>
-      {/* Placeholder for shared learner navigation. */}
-      <p><Link className="button secondary" to="/student/browse">Browse all courses</Link></p>
-      {/* Placeholder for shared loading and error feedback. */}
+    <main className="container catalog-entry" aria-busy={loading}>
+      <header className="catalog-entry__heading catalog-entry__results-heading">
+        <div>
+          <p className="eyebrow">For you</p>
+          <h1>Course recommendations</h1>
+          <p className="catalog-entry__intro">Find courses related to what you’ve been learning.</p>
+        </div>
+        <Link className="button secondary" to="/student/browse">Browse all courses</Link>
+      </header>
       {loading && <LoadingState label="Loading recommendations…" variant="cards" />}
       {!loading && errorCode === 403 && <p role="alert">You don’t have access to course recommendations.</p>}
       {!loading && errorCode && ![401, 403].includes(errorCode) && (

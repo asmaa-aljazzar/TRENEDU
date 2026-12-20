@@ -8,11 +8,37 @@
 .instructor-course-builder > * {
   min-width: 0;
   margin: 0;
+  scroll-margin-block-start: 1rem;
 }
 
 .instructor-course-builder fieldset {
   display: grid;
   gap: .65rem;
+}
+
+.instructor-course-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem 1rem;
+  margin-bottom: .85rem;
+}
+
+.instructor-course-summary p {
+  flex: 1 1 10rem;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.instructor-course-summary .button.secondary {
+  padding-inline: .85rem;
+  border-color: var(--wine);
+  color: var(--wine);
+}
+
+.instructor-course-summary .button.secondary:hover {
+  background: var(--selected);
 }
 
 .instructor-course-review {

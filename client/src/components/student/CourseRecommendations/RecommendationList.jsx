@@ -1,14 +1,11 @@
-import CourseCard from "../ShowAllCourses/CourseCard";
+import { CourseCard } from "../../../features/courses/CourseCard";
 
 export default function RecommendationList({ courses }) {
-  return (
-    <>
-      {/* Placeholder for the shared recommendation list and empty state. */}
-      {courses.length === 0 ? <p>No course recommendations available.</p> : (
-        <div className="course-grid">
-          {courses.map(course => <CourseCard key={course.id} course={course} catalogPath="/student/browse" />)}
-        </div>
-      )}
-    </>
-  );
+  if (!courses.length) {
+    return <p className="catalog-entry__empty">No course recommendations available yet.</p>;
+  }
+
+  return <div className="cards">
+    {courses.map(course => <CourseCard key={course.id} course={course} catalogPath="/student/browse" catalog />)}
+  </div>;
 }

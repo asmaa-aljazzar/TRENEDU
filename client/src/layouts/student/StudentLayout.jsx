@@ -28,7 +28,7 @@ export default function StudentLayout() {
     <div className={instructor ? "student-layout studio instructor-learning-layout" : "student-layout"}>
       <a className="button secondary dashboard-skip" href="#student-content">Skip to student content</a>
       {instructor
-        ? <WorkspaceSidebar label="Instructor workspace" name={profile.name} links={instructorLinks} />
+        ? <WorkspaceSidebar label="Instructor workspace" name={profile.name} links={instructorLinks} compact />
         : profile && <StudentNavbar studentName={profile.name} role={profile.role} />}
       <div className="student-layout__content" id="student-content" tabIndex={-1}>
         {profile ? <Outlet context={{ profile, setProfile }} /> :

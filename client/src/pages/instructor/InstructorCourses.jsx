@@ -1,6 +1,6 @@
 import Dropdown from "../../components/shared/Dropdown";
-import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { Heading, MutationState, RequestState } from "../../components/shared/ui";
 import { useConfirmation } from "../../components/shared/confirmation/confirmationContext";
 import { useMutation, useResource } from "../../hooks/useApi";
@@ -20,11 +20,19 @@ const courseStatuses = {
 
 export default function InstructorCourses() {
   const courses = useResource(coursesPath, true);
+  const { hash } = useLocation();
   const [search, setSearch] = useSearchParams();
   const requested = search.get("course");
   const selected = requested === null
     ? courses.data?.find((course) => ["draft", "rejected"].includes(course.status)) ?? courses.data?.[0]
     : courses.data?.find((course) => String(course.id) === requested);
+
+  useEffect(() => {
+    if (courses.loading || !["#new-course", "#course-lessons"].includes(hash)) return;
+    const section = document.getElementById(hash.slice(1));
+    section?.focus({ preventScroll: true });
+    section?.scrollIntoView({ block: "start" });
+  }, [hash, courses.loading]);
 
   function showCourse(course) {
     courses.reload();
@@ -36,7 +44,7 @@ export default function InstructorCourses() {
     <RequestState resource={courses}>
       <div className="instructor-course-builder">
         <NewCourse onCreated={showCourse} />
-        <section className="panel" id="course-lessons" aria-labelledby="course-lectures">
+        <section className="panel" id="course-lessons" aria-labelledby="course-lectures" tabIndex={-1}>
           <h2 id="course-lectures">Course lessons</h2>
           {courses.data?.length ? <>
             <Dropdown label="Course" value={selected?.id ?? ""} onChange={value => setSearch({ course: value })}>
@@ -81,7 +89,7 @@ function NewCourse({ onCreated }) {
     }
   }
 
-  return <section className="panel" id="new-course" aria-labelledby="new-course-title">
+  return <section className="panel" id="new-course" aria-labelledby="new-course-title" tabIndex={-1}>
     <h2 id="new-course-title">Create a course</h2>
     <p>Start with a draft, then add lessons and submit the course for review.</p>
     <RequestState resource={categories}>
@@ -141,10 +149,12 @@ function CourseLessons({ course, onStatusChanged }) {
   }
 
   return <>
-    <p><strong>{course.title}</strong> · {courseStatuses[course.status] ?? course.status}</p>
-    {published && <div className="actions">
-      <Link className="button secondary" to={`/courses/${encodeURIComponent(course.slug)}`}>View public course</Link>
-    </div>}
+    <div className="instructor-course-summary">
+      <p><strong>{course.title}</strong> · {courseStatuses[course.status] ?? course.status}</p>
+      {published && <Link className="button secondary" to={`/courses/${encodeURIComponent(course.slug)}`}>
+        View public course <span aria-hidden="true">↗</span>
+      </Link>}
+    </div>
     {course.status === "pending_review" && <p>Lesson additions are paused while this course is in review.</p>}
     {course.status === "archived" && <p>This course is archived. An administrator can reopen it for changes.</p>}
     <RequestState resource={lessons}>
@@ -182,6 +192,7 @@ function NewLesson({ path, published, onCreated }) {
     const fields = Object.fromEntries(formData);
     delete fields.youtube_url;
     if (!fields.position) delete fields.position;
+    if (!fields.estimated_minutes) delete fields.estimated_minutes;
     fields.youtube_id = youtubeId;
     const lesson = await mutation.run(async () => {
       await authApi.get("/sanctum/csrf-cookie");
@@ -214,6 +225,8 @@ function NewLesson({ path, published, onCreated }) {
       {detectedVideoId && <p role="status">YouTube link recognized.</p>}
       {youtubeUrlError && <p role="alert" className="error">{youtubeUrlError}</p>}
       <label>Lesson notes (optional)<textarea name="content" maxLength={100000} /></label>
+      <label>Estimated study time in minutes (optional)<input name="estimated_minutes" type="number"
+        min="1" max="1440" step="1" /></label>
     </fieldset>
     <button disabled={mutation.pending}>Add lesson</button>
     <MutationState mutation={mutation} />

@@ -4,7 +4,9 @@ import LessonPageSkeleton from "./LessonPageSkeleton";
 import LessonReading from "./LessonReading";
 import LessonResources from "./LessonResources";
 import LessonCompletion from "./LessonCompletion";
+import LessonMetadata from "../../../components/student/LessonMetadata";
 import { RequestState } from "../../../components/shared/ui";
+import { CourseReviewForm } from "../../../features/courses/CourseReviewForm";
 import { useResource } from "../../../hooks/useApi";
 
 import { useEffect, useState } from "react";
@@ -98,44 +100,78 @@ function LessonPageContent() {
     );
   }
 
-  const lesson = result.lesson;
+  return <LessonDetails key={endpoint} endpoint={endpoint} lesson={result.lesson}
+    courseId={courseId} lessonId={lessonId} lessonPath={lessonPath} lessons={lessons} />;
+}
+
+function LessonDetails({ endpoint, lesson, courseId, lessonId, lessonPath, lessons }) {
+  const [savedCompletion, setSavedCompletion] = useState(null);
+  const [visitError, setVisitError] = useState(false);
+  const [visitAttempt, setVisitAttempt] = useState(0);
+  const lessonIndex = lessons.findIndex(item => item.id === lessonId);
+  const isCompleted = savedCompletion ?? Boolean(lessons[lessonIndex]?.is_completed);
+  const nextLesson = lessons[lessonIndex + 1];
   const videoId = lesson.youtube_id;
+
+  useEffect(() => {
+    let active = true;
+    api.put(endpoint + "/visit").catch(() => {
+      if (active) setVisitError(true);
+    });
+    return () => { active = false; };
+  }, [endpoint, visitAttempt]);
 
   return (
     <main className="lesson-page">
       <header>
         {lesson.courseTitle && <p>{lesson.courseTitle}</p>}
         <h1>{lesson.title}</h1>
+        <LessonMetadata lesson={lesson} />
       </header>
 
       <div className="lesson-page__player-row">
-        <div className="lesson-page__video">
-          {videoId ? (
-            <iframe
-              className="lesson-page__iframe"
-              src={`https://www.youtube.com/embed/${encodeURIComponent(videoId)}`}
-              title={lesson.title}
-              allowFullScreen
-            />
-          ) : (
-            <p>No video is available for this lesson.</p>
-          )}
+        <div>
+          <div className="lesson-page__video">
+            {videoId ? (
+              <iframe
+                className="lesson-page__iframe"
+                src={`https://www.youtube.com/embed/${encodeURIComponent(videoId)}`}
+                title={lesson.title}
+                allowFullScreen
+              />
+            ) : (
+              <p>No video is available for this lesson.</p>
+            )}
+          </div>
+          <LessonCompletion
+            courseId={courseId}
+            lessonId={lessonId}
+            isCompleted={isCompleted}
+            onCompletionChange={setSavedCompletion}
+            nextLesson={nextLesson}
+          />
+          {visitError && <div className="actions">
+            <span role="alert">Could not save where you stopped.</span>
+            <button type="button" className="secondary" onClick={() => {
+              setVisitError(false);
+              setVisitAttempt(attempt => attempt + 1);
+            }}>Try again</button>
+          </div>}
         </div>
 
         <CourseCurriculum
           lessonId={lessonId}
           lessons={lessons}
+          isCompleted={isCompleted}
         />
       </div>
 
+      <section className="lesson-course-review" aria-labelledby="lesson-course-review-title">
+        <h2 id="lesson-course-review-title">Course rating & review</h2>
+        <CourseReviewForm courseId={courseId} refreshKey={isCompleted} inline />
+      </section>
+
       <LessonReading content={lesson.content} />
-
-      <LessonCompletion
-        key={`${courseId}:${lessonId}`}
-        courseId={courseId}
-        lessonId={lessonId}
-      />
-
       <LessonResources courseId={courseId} lessonId={lessonId} />
       <LessonAssessments path={endpoint} lessonPath={lessonPath} />
     </main>

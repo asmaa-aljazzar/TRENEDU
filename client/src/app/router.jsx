@@ -5,6 +5,7 @@ import StudentDashboard from "../pages/StudentDashboard";
 import StudentProfile from "../pages/StudentProfile";
 
 import { PublicLayout } from "../layouts/public/PublicLayout";
+import { AuthLayout } from "../layouts/public/AuthLayout";
 import { Studio } from "../layouts/Studio";
 import AdminLayout from "../layouts/AdminLayout";
 import StudentLayout from "../layouts/student/StudentLayout";
@@ -40,6 +41,7 @@ import CourseRecommendations from "../pages/student/CourseRecommendations";
 import { loadCourseRecommendations } from "../pages/student/loadCourseRecommendations";
 import StudentAssessment from "../pages/student/StudentAssessment";
 import StudentAssignments from "../pages/student/StudentAssignments";
+import StudentReviews from "../pages/student/StudentReviews";
 import StudentLessonRoute from "../pages/student/lesson/StudentLessonRoute";
 import { loadStudentLesson } from "../pages/student/lesson/loadStudentLesson";
 
@@ -73,6 +75,13 @@ export const router = createBrowserRouter([
     element: <App />,
     children: [
       {
+        element: <AuthLayout />,
+        children: [
+          { path: "login", element: <Login /> },
+          { path: "register", element: <StudentAccount key="register" action="register" /> },
+        ],
+      },
+      {
         element: <PublicLayout />,
         children: [
           { index: true, element: <Home /> },
@@ -92,8 +101,6 @@ export const router = createBrowserRouter([
             hydrateFallbackElement: <section className="course-catalog"><LoadingState label="Searching courses…" variant="cards" /></section>,
           },
           { path: "courses/:slug", element: <CourseEntry /> },
-          { path: "login", element: <Login /> },
-          { path: "register", element: <StudentAccount key="register" action="register" /> },
           { path: "forgot-password", element: <StudentAccount key="forgot" action="forgot-password" /> },
           { path: "reset-password", element: <StudentAccount key="reset" action="reset-password" /> },
           { path: "verify-email", element: <VerifyStudentEmail /> },
@@ -155,6 +162,7 @@ export const router = createBrowserRouter([
           { path: "browse/:slug/checkout", element: <main><Payment catalogPath="/student/browse" /></main> },
           { path: "my-courses", element: <MyCourses /> },
           { path: "assignments", element: <StudentAssignments /> },
+          { path: "my-reviews", element: <StudentReviews /> },
           { path: "course-materials", element: <Navigate to="/student/my-courses" replace /> },
           {
             path: "course-progress",
@@ -166,7 +174,7 @@ export const router = createBrowserRouter([
             path: "course-recommendations",
             element: <CourseRecommendations />,
             loader: loadCourseRecommendations,
-            hydrateFallbackElement: <main className="course-catalog"><LoadingState label="Loading recommendations…" variant="cards" /></main>,
+            hydrateFallbackElement: <main className="container catalog-entry"><LoadingState label="Loading recommendations…" variant="cards" /></main>,
           },
           {
             path: "courses/:courseKey/lessons/:lessonKey",

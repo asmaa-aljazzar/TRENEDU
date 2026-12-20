@@ -10,6 +10,7 @@ use App\Models\Course;
 use App\Models\Review;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +18,21 @@ use Illuminate\Support\Facades\Gate;
 
 class LearnerReviewController extends Controller
 {
+    public function mine(Request $request): AnonymousResourceCollection
+    {
+        $request->validate([
+            'page' => ['sometimes', 'integer', 'min:1'],
+            'per_page' => ['sometimes', 'integer', 'between:1,100'],
+        ]);
+
+        return ReviewResource::collection(
+            Review::query()->where('student_id', $request->user()->id)
+                ->with('course:id,title,slug,status,deleted_at')
+                ->latest('updated_at')->orderByDesc('id')
+                ->paginate($request->integer('per_page', 15))->withQueryString()
+        );
+    }
+
     public function index(IndexReviewRequest $request, Course $course): AnonymousResourceCollection
     {
         $reviews = $course->reviews()
@@ -27,6 +43,17 @@ class LearnerReviewController extends Controller
             ->withQueryString();
 
         return ReviewResource::collection($reviews);
+    }
+
+    public function status(Request $request, Course $course): JsonResponse
+    {
+        Gate::authorize('viewAny', [Review::class, $course]);
+        $review = $course->reviews()->where('student_id', $request->user()->id)->first();
+
+        return response()->json(['data' => [
+            'can_review' => Gate::allows('create', [Review::class, $course]),
+            'review' => $review ? (new ReviewResource($review))->resolve($request) : null,
+        ]]);
     }
 
     public function store(SaveReviewRequest $request, Course $course): JsonResponse
