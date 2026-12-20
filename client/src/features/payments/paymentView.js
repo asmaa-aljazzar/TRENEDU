@@ -5,6 +5,15 @@ export function formatAmount(amount, currency) {
   return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(amount);
 }
 
+const stripeZeroDecimalCurrencies = new Set([
+  "BIF", "CLP", "DJF", "GNF", "JPY", "KMF", "KRW", "MGA", "PYG", "RWF", "VND", "VUV", "XAF", "XOF", "XPF",
+]);
+
+export function formatMinorAmount(amount, currency) {
+  const decimals = stripeZeroDecimalCurrencies.has(currency) ? 0 : 2;
+  return formatAmount(amount / 10 ** decimals, currency);
+}
+
 export function paymentError(error) {
   const status = error?.status ?? error?.response?.status;
   if (status === 401 || status === 419) return "Sign in again, then retry.";

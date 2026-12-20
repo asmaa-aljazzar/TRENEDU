@@ -12,9 +12,13 @@ export function matchesQuote(order, course) {
 }
 
 export function stripeCheckoutUrl(value) {
+  return stripeHostedUrl(value, "https://checkout.stripe.com");
+}
+
+export function stripeHostedUrl(value, origin) {
   try {
     const url = new URL(value);
-    return url.origin === "https://checkout.stripe.com" && !url.username && !url.password
+    return url.origin === origin && !url.username && !url.password
       ? url.href
       : null;
   } catch {

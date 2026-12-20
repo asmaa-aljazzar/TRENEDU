@@ -20,12 +20,13 @@ class LessonPolicy
 
     public function create(User $user, Course $course): bool
     {
-        return ! $course->trashed() && $user->can('update', $course);
+        return ! $course->trashed() && ($user->can('update', $course)
+            || ($course->status === 'published' && $user->can('view', $course)));
     }
 
     public function update(User $user, Lesson $lesson): bool
     {
-        return $this->create($user, $lesson->course);
+        return ! $lesson->course->trashed() && $user->can('update', $lesson->course);
     }
 
     public function delete(User $user, Lesson $lesson): bool

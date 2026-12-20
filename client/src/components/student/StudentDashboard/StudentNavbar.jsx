@@ -14,12 +14,17 @@ const navigation = [
   { label: "Recommendations", to: "/student/course-recommendations", icon: "courses" },
 ];
 
+const instructorNavigation = navigation.filter(({ to }) =>
+  ["/student/payment-history", "/student/browse", "/student/my-courses"].includes(to),
+);
+
 export default function StudentNavbar({ studentName, role = "student" }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef(null);
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
   const navigate = useNavigate();
+  const instructor = role === "instructor";
   const initials = studentName?.trim().split(/\s+/).slice(0, 2)
     .map((name) => Array.from(name)[0]).join("").toUpperCase();
 
@@ -56,7 +61,7 @@ export default function StudentNavbar({ studentName, role = "student" }) {
 
   return (
     <header className="student-navbar" onKeyDown={dismissMenu}>
-      <Link className="dashboard-brand" to="/student/dashboard" onClick={() => setMenuOpen(false)}
+      <Link className="dashboard-brand" to={instructor ? "/instructor/analytics" : "/student/dashboard"} onClick={() => setMenuOpen(false)}
         aria-label="TRENEDU dashboard">
         <span className="dashboard-brand-mark"><DashboardIcon name="focus" size={20} /></span>
         <span>TRENEDU<span className="dashboard-brand-dot">.</span></span>
@@ -76,10 +81,10 @@ export default function StudentNavbar({ studentName, role = "student" }) {
 
       <nav id="student-workspace-navigation" aria-label="Student workspace" data-open={menuOpen}>
         <ul className="dashboard-nav">
-          {navigation.map(({ label, to, icon }) => <li key={to}>
+          {(instructor ? instructorNavigation : navigation).map(({ label, to, icon }) => <li key={to}>
             <NavLink to={to} onClick={closeMenu}><DashboardIcon name={icon} /><span>{label}</span></NavLink>
           </li>)}
-          {role === "instructor" && <li><NavLink to="/instructor/analytics" onClick={closeMenu}><DashboardIcon name="dashboard" /><span>Back to Studio</span></NavLink></li>}
+          {instructor && <li><NavLink to="/instructor/analytics" onClick={closeMenu}><DashboardIcon name="dashboard" /><span>Back to Studio</span></NavLink></li>}
         </ul>
       </nav>
 

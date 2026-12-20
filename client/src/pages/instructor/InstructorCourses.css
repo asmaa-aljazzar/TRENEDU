@@ -1,6 +1,6 @@
 .instructor-course-builder {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
   align-items: start;
   gap: 1.25rem;
 }
@@ -10,8 +10,11 @@
   margin: 0;
 }
 
-@media (max-width: 26rem) {
-  .instructor-course-builder {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.instructor-course-builder fieldset {
+  display: grid;
+  gap: .65rem;
+}
+
+.instructor-course-review {
+  margin-block-start: 1.25rem;
 }

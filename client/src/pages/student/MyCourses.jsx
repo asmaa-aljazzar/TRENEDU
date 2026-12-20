@@ -17,7 +17,7 @@ export default function MyCourses() {
     <main className="container" aria-labelledby="my-courses-title">
       <div className="spread my-courses-heading">
         <h1 id="my-courses-title">{instructor ? "My learning" : "My Courses"}</h1>
-        <Link className="button secondary" to="/student/course-progress">Course Progress</Link>
+        {!instructor && <Link className="button secondary" to="/student/course-progress">Course Progress</Link>}
       </div>
       <RequestState resource={resource} loadingVariant="cards" loadingLabel="Loading your courses…">
         {courses?.length ? (

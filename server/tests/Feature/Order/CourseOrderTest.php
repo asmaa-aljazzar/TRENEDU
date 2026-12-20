@@ -40,7 +40,7 @@ class CourseOrderTest extends TestCase
         })->andThrow(ApiConnectionException::factory('Simulated timeout'));
         $this->postJson($url)->assertServiceUnavailable();
         $order = Order::query()->sole();
-        $course->update(['price' => '31.00', 'title' => 'Updated']);
+        $course->update(['title' => 'Updated']);
         $session = Session::constructFrom(['id' => 'cs_fixture', 'status' => 'open', 'url' => 'https://checkout.stripe.com/example']);
         $mock->shouldReceive('create')->once()->with($order->checkout_parameters, $order->checkout_key)->andReturn($session);
         $mock->shouldReceive('retrieve')->once()->with('cs_fixture')->andReturn($session);
@@ -51,6 +51,53 @@ class CourseOrderTest extends TestCase
         $this->assertDatabaseHas('orders', ['id' => $order->id, 'platform_fee' => 5, 'instructor_earning' => 19.99]);
         $this->assertDatabaseCount('orders', 1);
         $this->assertDatabaseCount('enrollments', 0);
+    }
+
+    public function test_price_change_expires_the_old_session_before_creating_a_new_order(): void
+    {
+        [$course] = $this->scenario();
+        $buyer = User::factory()->create(['role' => 'instructor']);
+        $order = $this->pending($course, $buyer);
+        $order->update(['stripe_session_id' => null]);
+        $order->checkout_parameters = ['line_items' => [['price_data' => ['unit_amount' => 2499]]]];
+        $order->save();
+        $course->update(['price' => '31.00']);
+
+        $stripe = $this->mock(StripeCheckout::class);
+        $stripe->shouldReceive('create')->once()->ordered()->with($order->checkout_parameters, $order->checkout_key)
+            ->andReturn(Session::constructFrom(['id' => 'cs_old', 'status' => 'open']));
+        $stripe->shouldReceive('expire')->once()->ordered()->with('cs_old', $order->checkout_key)
+            ->andReturn(Session::constructFrom(['id' => 'cs_old', 'status' => 'expired']));
+        $stripe->shouldReceive('create')->once()->ordered()->withArgs(fn (array $params, string $key) =>
+            $params['line_items'][0]['price_data']['unit_amount'] === 3100 && $key !== $order->checkout_key
+        )->andReturn(Session::constructFrom([
+            'id' => 'cs_new', 'status' => 'open', 'url' => 'https://checkout.stripe.com/new',
+        ]));
+
+        $response = $this->signInAs($buyer)->postJson("/api/student/courses/{$course->id}/checkout")
+            ->assertCreated()->assertJsonPath('data.amount', '31.00')->assertJsonPath('checkout_url', 'https://checkout.stripe.com/new');
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'status' => 'cancelled', 'stripe_session_id' => 'cs_old']);
+        $this->assertDatabaseCount('orders', 2);
+        $this->getJson('/api/student/orders')->assertOk()->assertJsonCount(2, 'data');
+        $this->getJson('/api/student/orders/'.$response->json('data.id'))->assertOk();
+    }
+
+    public function test_price_change_does_not_replace_a_checkout_that_completed_during_expiration(): void
+    {
+        [$course, $student] = $this->scenario();
+        $order = $this->pending($course, $student);
+        $course->update(['price' => '31.00']);
+
+        $stripe = $this->mock(StripeCheckout::class);
+        $stripe->shouldReceive('retrieve')->once()->with($order->stripe_session_id)
+            ->andReturn(Session::constructFrom(['id' => $order->stripe_session_id, 'status' => 'open']));
+        $stripe->shouldReceive('expire')->once()->with($order->stripe_session_id, $order->checkout_key)
+            ->andReturn(Session::constructFrom(['id' => $order->stripe_session_id, 'status' => 'complete']));
+        $stripe->shouldNotReceive('create');
+
+        $this->signInAs($student)->postJson("/api/student/courses/{$course->id}/checkout")->assertConflict();
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'status' => 'pending']);
+        $this->assertDatabaseCount('orders', 1);
     }
 
     public function test_webhooks_check_signature_amount_and_payment_before_granting_access_once(): void

@@ -29,6 +29,10 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Frontend handoff notes
 
+- [Course and lesson authoring](../course-and-lesson-authoring.md) records instructor forms, published-course lesson additions, and student visibility.
+- [Instructor Stripe Billing and Payouts](../frontend-instructor-stripe.md) records the Studio pages, Stripe redirects, and verification.
+- [Course checkout recovery and instructor purchases](../stripe-course-checkout-recovery.md) records stale-price session replacement and instructor learner access.
+
 - [Landing hero video](../frontend-landing-hero-video.md) records the full-width video treatment and playback controls.
 - [Landing hero on small screens](../frontend-landing-hero-responsive.md) records the phone and tablet layout adjustments.
 
@@ -245,5 +249,9 @@ Use the image for exact field names, types, keys, and relationships. Resolve app
 [Factories and demo seeders](step-6-factories-and-seeders.md) provides local login accounts and linked fixtures for every application table.
 
 [Backend verification](backend-verification.md) documents the isolated MySQL suite, browser verification, and Stripe sandbox checks.
+
+[Local XAMPP MariaDB recovery](../local-xampp-mariadb-recovery.md) records the privilege-table repair, backup path, TCP verification, and the missing local schema.
+
+[Local TRENEDU database and application key](../local-trenedu-setup-recovery.md) records the subsequent schema creation, demo seeding, and fix for the catalog HTTP 500.
 
 [Postman API collection](../../server/tests/Postman/README.md) explains how to import the backend collection and local environment, create the local database, start Laravel, and run the core smoke tests. The collection and environment JSON files live alongside that guide.

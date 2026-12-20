@@ -19,7 +19,7 @@ function loginDestination(role, requestedPath) {
     /^\/(?:courses\/[a-z0-9-]+|student\/browse\/[a-z0-9-]+)$/i.test(requestedPath)) {
     return requestedPath
   }
-  if (role === 'student' && typeof requestedPath === 'string' &&
+  if (['student', 'instructor'].includes(role) && typeof requestedPath === 'string' &&
     /^\/(?:courses\/[a-z0-9-]+\/checkout|student\/browse\/[a-z0-9-]+\/checkout|checkout\/(?:success|cancel)|student\/payment-history)(?:\?.*)?$/i.test(requestedPath)) {
     return requestedPath
   }

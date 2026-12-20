@@ -6,7 +6,7 @@ export default function CourseCurriculum({ lessonId, lessons }) {
             <h2 id="curriculum-heading">Course curriculum</h2>
             <ol>
                 {lessons.map((item) => (
-                    <li key={item.id}>
+                    <li key={item.id} value={item.position}>
                         <Link to={item.path} aria-current={item.id === lessonId ? "page" : undefined}>
                             {item.title}
                         </Link>

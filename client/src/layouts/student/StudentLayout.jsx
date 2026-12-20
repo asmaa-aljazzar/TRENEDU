@@ -1,4 +1,4 @@
-import { Navigate, Outlet } from "react-router-dom";
+import { matchPath, Navigate, Outlet, useLocation } from "react-router-dom";
 import StudentNavbar from "../../components/student/StudentDashboard/StudentNavbar";
 import StudentDataState from "../../components/student/StudentDataState";
 import { loadLearnerAccount } from "../../features/student/studentApi";
@@ -6,10 +6,20 @@ import useStudentData from "../../features/student/useStudentData";
 import "../../pages/StudentDashboard.css";
 import "./StudentLayout.css";
 
+const instructorLearnerPaths = [
+  "/student/browse/*",
+  "/student/payment-history",
+  "/student/my-courses",
+  "/student/courses/:courseKey/lessons/:lessonKey/*",
+];
+
 export default function StudentLayout() {
+  const { pathname } = useLocation();
   const { data: profile, setData: setProfile, error, retry } = useStudentData(loadLearnerAccount);
 
-  if (profile?.role === "instructor") return <Navigate replace to="/instructor/analytics" />;
+  if (profile?.role === "instructor" && !instructorLearnerPaths.some(path => matchPath(path, pathname))) {
+    return <Navigate replace to="/instructor/analytics" />;
+  }
 
   return (
     <div className="student-layout">
