@@ -19,6 +19,8 @@ class ReviewResource extends JsonResource
             ]),
             'rating' => $this->rating,
             'comment' => $this->comment,
+            'instructor_rating' => $this->instructor_rating,
+            'instructor_comment' => $this->instructor_comment,
             'is_hidden' => $this->is_hidden,
             'is_mine' => $this->student_id === $request->user()->id,
             'created_at' => $this->created_at?->toISOString(),

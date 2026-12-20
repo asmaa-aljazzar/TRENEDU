@@ -85,7 +85,7 @@ function CourseActions({ course, coursePath }) {
   return <>
     {!hasAccess && <EnrollmentAction course={course} coursePath={coursePath}
       session={session} eligible={eligible} lessons={lessons} />}
-    <CourseCurriculum lessons={curriculum} hasAccess={hasAccess} />
+    <CourseCurriculum lessons={curriculum} hasAccess={hasAccess} courseId={course.id} />
   </>
 }
 
@@ -133,7 +133,7 @@ function EnrollmentAction({ course, coursePath, session, eligible, lessons }) {
   </CourseAccessPanel>
 }
 
-function CourseCurriculum({ lessons, hasAccess }) {
+function CourseCurriculum({ lessons, hasAccess, courseId }) {
   const minutes = lessons.reduce((total, lesson) => total + (lesson.study_minutes ?? 0), 0)
   const firstLesson = lessons[0]
   const completedCount = lessons.filter(lesson => lesson.is_completed).length
@@ -161,9 +161,14 @@ function CourseCurriculum({ lessons, hasAccess }) {
           <p className="course-entry__curriculum-summary">{completedCount} of {lessons.length} lessons completed</p>
         )}
       </div>
-      {actionLesson?.path && <Link className="button" to={actionLesson.path}>
-        {actionLabel} <span aria-hidden="true">→</span>
-      </Link>}
+      {actionLesson?.path && <div className="actions course-entry__lesson-actions">
+        {hasAccess && !resumeLesson && (
+          <Link className="button secondary" to={`/student/courses/${courseId}/certificate`}>View certificate</Link>
+        )}
+        <Link className="button" to={actionLesson.path}>
+          {actionLabel} <span aria-hidden="true">→</span>
+        </Link>
+      </div>}
     </div>
     {firstLesson ? <CourseLessonLinks lessons={lessons} />
       : <p>Lessons will appear here when they’re available.</p>}

@@ -22,9 +22,11 @@ export default function StudentReviews() {
             <h2>{review.course?.title ?? "Course review"}</h2>
             <p className="student-reviews__rating">
               <span aria-hidden="true">{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</span>
-              <strong>{review.rating} / 5</strong>
+              <strong>Course {review.rating} / 5</strong>
             </p>
             {review.comment && <p className="student-reviews__comment">{review.comment}</p>}
+            {review.instructor_rating && <strong>Instructor ★ {review.instructor_rating} / 5</strong>}
+            {review.instructor_comment && <p className="student-reviews__comment">{review.instructor_comment}</p>}
             <div className="actions">
               {review.updated_at && <time dateTime={review.updated_at}>{reviewDate.format(new Date(review.updated_at))}</time>}
               {review.is_hidden && <span>Hidden from public view</span>}

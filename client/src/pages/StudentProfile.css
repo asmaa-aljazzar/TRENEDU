@@ -28,6 +28,37 @@ body:has(.student-profile-page) {
 
 .profile-card { padding: clamp(16px, 2.3vw, 25px); }
 
+@media (min-width: 901px) {
+  .profile-grid > :first-child { grid-row: span 2; }
+}
+
+.profile-certificates {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+}
+
+.profile-certificates li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+
+.profile-certificates li + li {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--dashboard-line);
+}
+
+.profile-certificates .catalog-cover { width: 5.5rem; }
+.profile-certificates strong { flex: 1 1 9rem; overflow-wrap: anywhere; }
+.profile-certificates .button { flex: 0 1 auto; }
+
+@media (max-width: 540px) {
+  .profile-certificates .button { width: 100%; }
+}
+
 .profile-card h2 {
   font: 700 21px/1.2 var(--dashboard-display);
   letter-spacing: -.035em;

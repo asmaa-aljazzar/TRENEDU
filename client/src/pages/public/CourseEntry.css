@@ -151,6 +151,21 @@
   font-size: .875rem;
 }
 
+.course-entry__lessons-heading .course-entry__lesson-actions {
+  margin: 0;
+  gap: .65rem;
+}
+
+@media (max-width: 48rem) {
+  .course-entry__lesson-actions {
+    width: 100%;
+  }
+
+  .course-entry__lesson-actions .button {
+    flex: 1 1 10rem;
+  }
+}
+
 .course-entry__lessons > .course-lesson-links {
   margin-block-start: 1rem;
 }

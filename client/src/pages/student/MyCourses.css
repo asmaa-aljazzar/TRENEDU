@@ -120,6 +120,10 @@
   gap: .65rem;
 }
 
+.my-course-card__action + .button {
+  margin-top: .5rem;
+}
+
 .my-courses-empty {
   padding: clamp(1.5rem, 5vw, 3.25rem);
 }

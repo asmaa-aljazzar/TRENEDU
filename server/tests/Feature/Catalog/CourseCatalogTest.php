@@ -62,6 +62,7 @@ class CourseCatalogTest extends TestCase
             $student = User::factory()->create(['name' => $name]);
             $reviewedCourse->reviews()->create([
                 'student_id' => $student->id, 'rating' => $rating, 'comment' => $comment, 'is_hidden' => $hidden,
+                'instructor_rating' => $name === 'Noor Sami' ? 3 : null,
             ]);
             if ($deleted) {
                 $student->delete();
@@ -71,6 +72,7 @@ class CourseCatalogTest extends TestCase
 
         $this->getJson('/api/instructors/'.$instructor->id)->assertOk()
             ->assertJsonPath('data.average_rating', 4.5)
+            ->assertJsonPath('data.instructor_rating', 3)
             ->assertJsonPath('data.review_count', 2)
             ->assertJsonCount(2, 'data.recent_reviews')
             ->assertJsonPath('data.recent_reviews.0.author', 'Noor')

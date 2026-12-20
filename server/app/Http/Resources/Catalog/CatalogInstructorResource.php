@@ -19,6 +19,7 @@ class CatalogInstructorResource extends JsonResource
             'headline' => $this->whenLoaded('instructorProfile', fn () => $this->instructorProfile->headline),
             'bio' => $this->whenLoaded('instructorProfile', fn () => $this->instructorProfile->bio),
             'review_count' => $this->whenHas('review_count', fn ($count) => (int) $count),
+            'instructor_rating' => $this->whenHas('instructor_rating', fn ($rating) => $rating === null ? null : round((float) $rating, 1)),
             'average_rating' => $this->whenHas('average_rating', fn ($rating) => $rating === null ? null : round((float) $rating, 1)),
             'recent_reviews' => $this->whenLoaded('publicCourseReviews', fn () => $this->publicCourseReviews->map(
                 fn (Review $review) => [
@@ -26,6 +27,8 @@ class CatalogInstructorResource extends JsonResource
                     'author' => Str::of($review->student->name)->squish()->before(' ')->toString(),
                     'rating' => $review->rating,
                     'comment' => $review->comment,
+                    'instructor_rating' => $review->instructor_rating,
+                    'instructor_comment' => $review->instructor_comment,
                     'created_at' => $review->created_at?->toISOString(),
                     'course' => ['title' => $review->course->title, 'slug' => $review->course->slug],
                 ],

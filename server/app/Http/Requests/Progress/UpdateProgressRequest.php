@@ -15,7 +15,11 @@ class UpdateProgressRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'is_completed' => ['required', 'boolean'],
+            'is_completed' => ['missing'],
+            'event' => ['required', 'in:open,start,sample'],
+            'position' => ['required_unless:event,open', 'numeric', 'between:0,86400'],
+            'duration' => ['required_unless:event,open', 'numeric', 'between:1,86400'],
+            'video_id' => ['required_unless:event,open', 'string', 'max:32'],
             'enrollment_id' => ['prohibited'],
             'student_id' => ['prohibited'],
             'course_id' => ['prohibited'],

@@ -213,13 +213,7 @@
   margin-block-start: 1rem;
 }
 
-.lesson-completion > p:first-child {
-  margin-block-end: .5rem;
-}
-
-.lesson-completion__button {
-  min-width: min(100%, 12rem);
-}
+.lesson-completion > p { margin: 0 0 .5rem; }
 
 .lesson-course-review {
   margin-block-start: 1rem;

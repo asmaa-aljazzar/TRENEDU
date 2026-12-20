@@ -14,6 +14,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 
 class CourseController extends Controller
 {
@@ -41,11 +42,23 @@ class CourseController extends Controller
 
     public function store(StoreCourseRequest $request): JsonResponse
     {
-        $course = new Course($request->validated());
+        $course = new Course($request->safe()->except('cover_image'));
         $course->instructor_id = $request->user()->role === 'admin'
             ? $request->integer('instructor_id') : $request->user()->id;
         $course->status = 'draft';
-        $course->save();
+        $path = $request->file('cover_image')?->store('course-covers', 'public');
+        abort_if($path === false, 500, 'Could not store course cover.');
+        if ($path) {
+            $course->cover_image = 'storage/'.$path;
+        }
+        try {
+            $course->saveOrFail();
+        } catch (\Throwable $error) {
+            if ($path) {
+                Storage::disk('public')->delete($path);
+            }
+            throw $error;
+        }
         $course->refresh()->load(['category', 'instructor']);
         $route = $request->user()->role === 'admin' ? 'admin.courses.show' : 'instructor.courses.show';
 
@@ -62,17 +75,40 @@ class CourseController extends Controller
 
     public function update(UpdateCourseRequest $request, Course $course): CourseResource
     {
-        DB::transaction(function () use ($request, $course): void {
-            $locked = Course::query()->lockForUpdate()->findOrFail($course->id);
-            Gate::authorize('update', $locked);
-            $locked->fill($request->validated());
+        $newCover = null;
+        $oldCover = null;
+        try {
+            DB::transaction(function () use ($request, $course, &$newCover, &$oldCover): void {
+                $locked = Course::query()->lockForUpdate()->findOrFail($course->id);
+                Gate::authorize('editDetails', $locked);
+                $data = $request->safe()->except('cover_image');
+                if (array_intersect_key($data, array_flip(['status', 'slug', 'price', 'currency']))) {
+                    Gate::authorize('update', $locked);
+                }
+                $locked->fill($data);
 
-            if ($locked->status === 'published' && $locked->published_at === null) {
-                $locked->published_at = now();
+                if ($request->hasFile('cover_image')) {
+                    $path = $request->file('cover_image')->store('course-covers', 'public');
+                    abort_if($path === false, 500, 'Could not store course cover.');
+                    $newCover = $path;
+                    $oldCover = $locked->cover_image;
+                    $locked->cover_image = 'storage/'.$path;
+                }
+
+                if ($locked->isDirty('status') && $locked->status === 'published' && $locked->published_at === null) {
+                    $locked->published_at = now();
+                }
+                $locked->save();
+            });
+        } catch (\Throwable $error) {
+            if ($newCover) {
+                Storage::disk('public')->delete($newCover);
             }
-
-            $locked->save();
-        });
+            throw $error;
+        }
+        if ($oldCover && str_starts_with($oldCover, 'storage/course-covers/')) {
+            Storage::disk('public')->delete(substr($oldCover, strlen('storage/')));
+        }
 
         return new CourseResource($course->refresh()->load(['category', 'instructor']));
     }

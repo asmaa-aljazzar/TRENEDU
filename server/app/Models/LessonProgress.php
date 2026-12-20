@@ -22,6 +22,7 @@ class LessonProgress extends Model
     {
         return [
             'completed_at' => 'datetime',
+            'playback' => 'array',
         ];
     }
 

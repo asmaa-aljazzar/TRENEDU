@@ -155,7 +155,7 @@ class CourseOrderTest extends TestCase
         $enrollment = $order->enrollment()->sole();
         $this->getJson("/api/student/orders/{$order->id}")->assertOk()->assertJsonPath('data.enrollment_id', $enrollment->id);
         $this->getJson($lessonUrl)->assertOk()->assertJsonPath('data.content', 'Paid content');
-        $this->putJson("$lessonUrl/progress", ['is_completed' => true])->assertCreated();
+        $this->putJson("$lessonUrl/progress", ['event' => 'open'])->assertCreated();
 
         $stripe->shouldReceive('refundedPayment')->once()->with('pi_paid_fixture')->andReturn([
             'checkout_key' => $order->checkout_key,

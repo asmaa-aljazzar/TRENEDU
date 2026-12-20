@@ -58,8 +58,12 @@ class LessonController extends Controller
             $parent = Course::query()->lockForUpdate()->findOrFail($course->id);
             $locked = $parent->lessons()->lockForUpdate()->findOrFail($lesson->id);
             $locked->setRelation('course', $parent);
-            Gate::authorize('update', $locked);
-            $locked->fill($request->safe()->only(['title', 'position', 'youtube_id', 'content', 'estimated_minutes']));
+            Gate::authorize('editDetails', $locked);
+            $fields = $request->safe()->only(['title', 'position', 'youtube_id', 'content', 'estimated_minutes']);
+            if (array_key_exists('position', $fields) || array_key_exists('estimated_minutes', $fields)) {
+                Gate::authorize('update', $locked);
+            }
+            $locked->fill($fields);
             $this->ensurePositionAvailable($parent, $locked->position, $locked);
             $locked->save();
 

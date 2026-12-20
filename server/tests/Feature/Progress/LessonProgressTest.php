@@ -19,14 +19,14 @@ class LessonProgressTest extends TestCase
         $url = $this->url($course, $lesson);
         $this->getJson($url)->assertOk()->assertJsonPath('data.id', null)->assertJsonPath('data.is_completed', false);
         $this->assertDatabaseCount('lesson_progress', 0);
-        $response = $this->putJson($url, ['is_completed' => true])->assertCreated()->assertJsonPath('data.is_completed', true);
+        $response = $this->putJson($url, ['event' => 'open'])->assertCreated()->assertJsonPath('data.is_completed', true);
         $stamp = $response->json('data.completed_at');
         $response->assertHeader('Location', route('student.courses.lessons.progress.show', [$course, $lesson]));
         $this->travel(1)->hours();
-        $this->putJson($url, ['is_completed' => true])->assertOk()->assertJsonPath('data.completed_at', $stamp);
+        $this->putJson($url, ['event' => 'open'])->assertOk()->assertJsonPath('data.completed_at', $stamp);
         $this->assertDatabaseCount('lesson_progress', 1);
-        $this->putJson($url, ['is_completed' => false])->assertOk()->assertJsonPath('data.completed_at', null);
-        $this->getJson($url)->assertOk()->assertJsonPath('data.is_completed', false);
+        $this->putJson($url, ['is_completed' => false])->assertUnprocessable();
+        $this->getJson($url)->assertOk()->assertJsonPath('data.is_completed', true);
         $this->assertDatabaseCount('lesson_progress', 1);
         $this->assertSame('active', $enrollment->fresh()->status);
     }
@@ -52,15 +52,15 @@ class LessonProgressTest extends TestCase
     {
         [$course, $lesson, $student, $enrollment] = $this->scenario();
         $url = $this->url($course, $lesson);
-        $this->putJson($url, ['is_completed' => true])->assertUnauthorized();
+        $this->putJson($url, ['event' => 'open'])->assertUnauthorized();
         foreach ([User::factory()->create(), User::factory()->unverified()->create(),
             User::factory()->create(['status' => 'suspended'])] as $user) {
             $this->app['auth']->forgetGuards();
-            $this->actingAs($user, 'web')->putJson($url, ['is_completed' => true])->assertForbidden();
+            $this->actingAs($user, 'web')->putJson($url, ['event' => 'open'])->assertForbidden();
         }
         $enrollment->update(['status' => 'revoked', 'revoked_at' => now()]);
         $this->app['auth']->forgetGuards();
-        $this->actingAs($student, 'web')->putJson($url, ['is_completed' => true])->assertForbidden();
+        $this->actingAs($student, 'web')->putJson($url, ['event' => 'open'])->assertForbidden();
         $this->assertDatabaseCount('lesson_progress', 0);
     }
 
@@ -76,8 +76,8 @@ class LessonProgressTest extends TestCase
             'category_id' => $course->category_id, 'status' => 'published']);
         $wrongLesson = $second->lessons()->create(['title' => 'Other', 'position' => 1]);
         $this->getJson($this->url($course, $wrongLesson))->assertNotFound();
-        $this->putJson($this->url($course, $wrongLesson), ['is_completed' => true])->assertNotFound();
-        $this->putJson($this->url($course, $lesson), ['is_completed' => true, 'enrollment_id' => null])->assertCreated()
+        $this->putJson($this->url($course, $wrongLesson), ['event' => 'open'])->assertNotFound();
+        $this->putJson($this->url($course, $lesson), ['event' => 'open', 'enrollment_id' => null])->assertCreated()
             ->assertJsonPath('data.enrollment_id', $enrollment->id);
         $this->assertDatabaseMissing('lesson_progress', ['enrollment_id' => $other->id]);
     }
@@ -123,15 +123,15 @@ class LessonProgressTest extends TestCase
         $enrollment->update(['status' => 'completed', 'completed_at' => now()]);
         $this->actingAs($student, 'web');
         $url = $this->url($course, $lesson);
-        $this->putJson($url, [])->assertUnprocessable()->assertJsonValidationErrors('is_completed');
+        $this->putJson($url, [])->assertUnprocessable()->assertJsonValidationErrors('event');
         $this->putJson($url, ['is_completed' => 'yes', 'completed_at' => now()->toISOString()])
             ->assertUnprocessable()->assertJsonValidationErrors(['is_completed', 'completed_at']);
-        $this->putJson($url, ['is_completed' => true])->assertCreated();
+        $this->putJson($url, ['event' => 'open'])->assertCreated();
         $this->assertSame('completed', $enrollment->fresh()->status);
         $learner = User::factory()->create(['role' => 'instructor']);
         $course->enrollments()->create(['student_id' => $learner->id]);
         $this->app['auth']->forgetGuards();
-        $this->actingAs($learner, 'web')->putJson($url, ['is_completed' => true])->assertCreated();
+        $this->actingAs($learner, 'web')->putJson($url, ['event' => 'open'])->assertCreated();
     }
 
     public function test_progress_writes_require_csrf(): void
@@ -140,9 +140,53 @@ class LessonProgressTest extends TestCase
         $this->app['env'] = 'local';
         $this->actingAs($student, 'web')->withHeader('Origin', 'http://localhost:5173');
         $url = $this->url($course, $lesson);
-        $this->withSession(['_token' => 'known'])->putJson($url, ['is_completed' => true])->assertStatus(419);
+        $this->withSession(['_token' => 'known'])->putJson($url, ['event' => 'open'])->assertStatus(419);
         $this->withSession(['_token' => 'known'])->withHeader('X-CSRF-TOKEN', 'known')
-            ->putJson($url, ['is_completed' => true])->assertCreated();
+            ->putJson($url, ['event' => 'open'])->assertCreated();
+    }
+
+    public function test_certificate_requires_the_current_learners_completion_of_all_live_lessons(): void
+    {
+        [$course, $lesson, $student] = $this->scenario();
+        $url = "/api/student/courses/{$course->id}/certificate";
+        $this->actingAs($student, 'web')->getJson($url)->assertForbidden();
+        $this->putJson($this->url($course, $lesson), ['event' => 'open'])->assertCreated();
+        $this->getJson($url)->assertOk()->assertExactJson(['data' => [
+            'student' => $student->name, 'course' => $course->title,
+        ]]);
+        $this->putJson($this->url($course, $lesson), ['is_completed' => false])->assertUnprocessable();
+        $this->getJson($url)->assertOk();
+        $lesson->delete();
+        $this->getJson($url)->assertForbidden();
+    }
+
+    public function test_watch_coverage_and_required_work_control_completion(): void
+    {
+        [$course, $lesson, $student] = $this->scenario();
+        $lesson->update(['youtube_id' => 'dQw4w9WgXcQ']);
+        $quiz = $lesson->tasks()->create(['title' => 'Test', 'type' => 'quiz', 'pass_score' => 80]);
+        $work = $lesson->tasks()->create(['title' => 'Project', 'type' => 'assignment']);
+        $url = $this->url($course, $lesson);
+        $this->actingAs($student, 'web');
+        $this->putJson($url, ['is_completed' => true])->assertUnprocessable();
+        $sample = fn ($event, $position) => $this->putJson($url, [
+            'event' => $event, 'video_id' => $lesson->youtube_id, 'duration' => 20, 'position' => $position,
+        ]);
+        $sample('start', 0)->assertCreated();
+        $this->travel(1)->seconds();
+        $sample('sample', 19)->assertJsonPath('data.watched_percent', 0);
+        foreach ([0, 0, 9] as $start) {
+            $sample('start', $start);
+            $this->travel(9)->seconds();
+            $sample('sample', $start + 9)->assertJsonPath('data.watched_percent', $start ? 90 : 45)
+                ->assertJsonPath('data.is_completed', false);
+        }
+        $work->submissions()->create(['student_id' => $student->id, 'status' => 'submitted', 'attempt_number' => 1]);
+        foreach ([79, 80] as $index => $grade) {
+            $quiz->submissions()->create(['student_id' => $student->id, 'grade' => $grade,
+                'status' => 'graded', 'attempt_number' => $index + 1]);
+            $this->putJson($url, ['event' => 'open'])->assertOk()->assertJsonPath('data.is_completed', $grade === 80);
+        }
     }
 
     private function scenario(): array

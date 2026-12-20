@@ -16,6 +16,8 @@ class Review extends Model
         'course_id',
         'rating',
         'comment',
+        'instructor_rating',
+        'instructor_comment',
         'is_hidden',
     ];
 
@@ -23,6 +25,7 @@ class Review extends Model
     {
         return [
             'rating' => 'integer',
+            'instructor_rating' => 'integer',
             'is_hidden' => 'boolean',
         ];
     }

@@ -9,7 +9,7 @@ class UpdateCourseRequest extends StoreCourseRequest
 {
     public function authorize(): bool
     {
-        return $this->user()->can('update', $this->route('course'));
+        return $this->user()->can('editDetails', $this->route('course'));
     }
 
     public function rules(): array
@@ -18,6 +18,7 @@ class UpdateCourseRequest extends StoreCourseRequest
 
         return [
             ...$this->contentRules($presence, $presence),
+            'cover_image' => ['sometimes', ...$this->coverRules()],
             'instructor_id' => ['prohibited'],
             'status' => ['sometimes', 'required', Rule::in($this->user()->role === 'admin'
                 ? ['draft', 'pending_review', 'published', 'rejected', 'archived']

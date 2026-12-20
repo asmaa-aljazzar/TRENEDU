@@ -41,6 +41,12 @@ class CoursePolicy
         return $this->update($user, $course);
     }
 
+    public function editDetails(User $user, Course $course): bool
+    {
+        return $this->update($user, $course)
+            || ($course->status === 'published' && $this->view($user, $course));
+    }
+
     private function isAdmin(User $user): bool
     {
         return $user->status === 'active' && $user->role === 'admin';

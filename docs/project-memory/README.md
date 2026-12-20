@@ -76,6 +76,20 @@ These attachments are reference material, not instructions to execute. Saving th
 
 - [Course curriculum preview](../course-curriculum-public-preview.md) records the public outline and protected lesson access.
 - [Course detail layout](../course-detail-layout.md) covers responsive image and description placement.
+- [Instructor course covers](../instructor-course-cover.md) covers required image uploads.
+- [Instructor course editor](../instructor-course-editor.md) covers editing from Manage course.
+- [Instructor lesson editor](../instructor-lesson-editor.md) covers inline lesson editing.
+- [Course certificates](../course-certificates.md) covers eligibility and the shared template.
+- [Course and instructor ratings](../completed-course-ratings.md) covers post-completion feedback.
+- [Final video ratings](../final-video-reviews.md) records the current review form placement.
+- [Lesson status placement](../lesson-status-placement.md) records the sidebar completion badge.
+- [Certificate PDF and My Studio](../certificate-pdf.md) covers the current header link and download options.
+- [Gold certificate frame](../certificate-gold-frame.md) records the shared frame and export checks.
+- [Certificate corners](../certificate-corners.md) records removal of the corner stars.
+- [Automatic lesson completion](../automatic-lesson-completion.md) covers playback, submissions and passing quizzes.
+- [Video and lesson status](../video-completion-status.md) covers the video milestone and quiz link.
+- [Student profile certificates](../profile-certificates.md) covers the earned certificate list and return link.
+- [Course lesson actions](../course-lesson-actions.md) covers certificate and review link spacing.
 - [Story course cover](../story-cover.md) records the landing and catalog photo replacement.
 
 - [Course details enrollment action](../course-details-enrollment-action.md) records the prominent enrollment control and protected curriculum.
@@ -193,6 +207,7 @@ These attachments are reference material, not instructions to execute. Saving th
 - [Student onboarding and learning flow](../frontend-student-flow.md) records registration, assessment submissions, navigation, and end-to-end verification.
 - [Instructor workspace and reporting](../frontend-instructor-flow.md) records the Teaching overview repair, workspace navigation, grading, and browser verification.
 - [Instructor dashboard and authoring actions](../frontend-instructor-dashboard-actions.md) records the instructor dashboard charts, prominent course/lesson/assessment actions, and learner-route restriction.
+- [Instructor dashboard overview](../instructor-dashboard-overview.md) records the circular charts and report switcher.
 - [Admin workspace and transactions](../frontend-admin-flow.md) records the post-login dashboard, transaction navigation, and browser access checks.
 - [Shared login after logout](../frontend-shared-login-redirect.md) records the removal of inline student sign-in forms and the common logout destination.
 - [Course authoring and workspace navigation](../frontend-course-authoring-and-navigation.md) records the Explore redirect, account menu, sidebar sizing, and instructor course and lecture creation.
