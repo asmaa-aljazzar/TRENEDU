@@ -42,6 +42,42 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Frontend handoff notes
 
+- [Public navbar session stability](../frontend-public-navbar-session-stability.md) records the account link fix and navigation check.
+
+- [Public navbar alignment](../frontend-public-navbar-alignment.md) records the desktop alignment, mobile menu grouping, and verification.
+
+- [Discipline card film frames](../frontend-landing-discipline-card-film-frames.md) records the five framed category cards.
+
+- [Landing banner film frame](../frontend-landing-cta-film-frame.md) records the perforated frame around the moving desert banner.
+
+- [Admin dashboard description removal](../frontend-admin-dashboard-description-removal.md) records the header copy change.
+
+- [Landing call-to-action motion](../frontend-landing-cta-motion.md) records the desert image movement and browser checks.
+
+- [Admin Platform Control Room](../frontend-admin-control-room.md) records the dashboard refresh, analytics definitions, and verification.
+
+- [Admin Control Room photo](../frontend-admin-control-room-photo.md) records the replacement editing-room photo.
+
+- [Instructor sidebar link spacing](../frontend-instructor-sidebar-spacing.md) records the adaptive gaps and live desktop check.
+
+- [Creator’s Studio dashboard refresh](../frontend-creator-studio-dashboard.md) records the visual design, shortcut behavior, and desktop and mobile checks.
+
+- [Instructor sidebar account position](../frontend-instructor-sidebar-account-position.md) records the placement of the name and logout button.
+
+- [Compact instructor sidebar](../frontend-instructor-sidebar-compact.md) records the navigation icons, reduced spacing, and verification.
+
+- [Landing filmstrip motion](../frontend-filmstrip-smooth-motion.md) records the slower animation and loop sizing.
+
+- [Landing discipline filmstrip](../frontend-discipline-filmstrip.md) records the vintage film styling and motion controls.
+
+- [Student navbar home link](../student-navbar-home-link.md) records the logo destination.
+
+- [Recommendation catalog cards](../student-recommendation-catalog-cards.md) records the shared cards and course details links.
+
+- [Course curriculum preview](../course-curriculum-public-preview.md) records the public outline and protected lesson access.
+
+- [Course details enrollment action](../course-details-enrollment-action.md) records the prominent enrollment control and protected curriculum.
+
 - [Course details attributes](../course-entry-attribute-cards.md) records the labeled course properties and removed assignments shortcut.
 
 - [Course curriculum study time](../course-curriculum-study-time.md) records the lesson list layout, enrollment gate, time estimates, and resource counts.

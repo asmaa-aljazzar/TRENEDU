@@ -77,10 +77,12 @@
   text-decoration: underline;
 }
 
-.student-course-entry .course-entry__lessons {
-  margin-block-start: clamp(2rem, 5vw, 4rem);
+.course-entry__access,
+.course-entry__lessons {
+  margin-block-start: clamp(1.25rem, 3vw, 2rem);
 }
 
+.course-entry__access-content,
 .course-entry__lessons-heading {
   display: flex;
   flex-wrap: wrap;
@@ -89,8 +91,36 @@
   gap: .75rem;
 }
 
+.course-entry__access-content h2,
 .course-entry__lessons-heading h2 {
   margin: 0;
+}
+
+.course-entry__access-content p {
+  margin: .3rem 0 0;
+  color: var(--muted);
+}
+
+.course-entry__curriculum-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem .7rem;
+}
+
+.course-entry__enrolled,
+.course-entry__preview {
+  padding: .2rem .55rem;
+  border-radius: var(--control-radius);
+  background: var(--success-surface);
+  color: var(--success);
+  font-size: .8rem;
+  font-weight: 700;
+}
+
+.course-entry__preview {
+  background: var(--canvas);
+  color: var(--muted);
 }
 
 .course-entry__curriculum-summary {

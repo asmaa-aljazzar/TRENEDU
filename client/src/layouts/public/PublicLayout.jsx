@@ -2,8 +2,8 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { Brand } from '../../components/shared/ui'
 import { useMutation, useResource } from '../../hooks/useApi'
 import { isVerificationRequired, leaveVerificationSession } from '../../features/student/studentVerification'
-import { errorText } from '../../services/api'
-import { useRef, useState } from "react";
+import { errorText, getSessionSignal, subscribeToSessionChanges } from '../../services/api'
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import "./PublicLayout.css";
 
 const accountLinks = {
@@ -72,13 +72,17 @@ export function PublicLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const isLanding = pathname === '/';
-  const session = useResource('/user', false, pathname);
+  const isVerificationPage = pathname === '/verify-email' || pathname === '/email-verified';
+  const sessionSignal = useSyncExternalStore(subscribeToSessionChanges, getSessionSignal);
+  const sessionKey = useMemo(() => ({ sessionSignal, isVerificationPage }), [sessionSignal, isVerificationPage]);
+  const session = useResource('/user', false, sessionKey);
   const pendingVerification = isVerificationRequired(session.error);
   const leaving = useMutation();
   const guestAccount = pendingVerification
     ? { path: '/verify-email', label: 'Verify email' }
     : session.error?.response?.status === 401 ? { path: '/login', label: 'Log in' } : null;
   const account = accountLinks[session.data?.role] ?? guestAccount;
+  const hasAccountActions = account || isLanding;
 
   function dismissMenu(event) {
     if (menuOpen && event.key === "Escape") {
@@ -94,9 +98,20 @@ export function PublicLayout() {
       navigate(destination, { replace: true });
     }
   }
+  const accountActions = <>
+    {account && <Link className="button secondary" to={account.path} onClick={() => setMenuOpen(false)}>{account.label}</Link>}
+    {pendingVerification && <>
+      <button type="button" className="public-site-header__switch" disabled={leaving.pending} onClick={() => switchAccount('/login')}>Log in</button>
+      <button type="button" className="public-site-header__switch" disabled={leaving.pending} onClick={() => switchAccount('/register')}>Sign up</button>
+    </>}
+    {isLanding && <Link className="button public-site-header__create" to="/courses" onClick={() => setMenuOpen(false)}>
+      Start creating <span aria-hidden="true">↗</span>
+    </Link>}
+  </>;
+
   return <>
     <a className="button skip-content" href="#site-content">Skip to content</a>
-    <header className="site-header public-site-header" data-landing={isLanding} onKeyDown={dismissMenu}>
+    <header className="site-header public-site-header" onKeyDown={dismissMenu}>
       <Brand />
 
       <button
@@ -119,29 +134,10 @@ export function PublicLayout() {
         <NavLink to="/" end onClick={() => setMenuOpen(false)}>Explore</NavLink>
         <NavLink to="/courses" onClick={() => setMenuOpen(false)}>Courses</NavLink>
         <NavLink to="/instructors" onClick={() => setMenuOpen(false)}>Instructors</NavLink>
-        {!session.data && <NavLink to="/instructor/analytics" onClick={() => setMenuOpen(false)}>My Studio</NavLink>}
-        {account && <Link
-          className="public-site-header__mobile-login"
-          to={account.path}
-          onClick={() => setMenuOpen(false)}
-        >
-          {account.label}
-        </Link>}
-        {pendingVerification && <>
-          <button type="button" className="public-site-header__mobile-switch" disabled={leaving.pending} onClick={() => switchAccount('/login')}>Log in</button>
-          <button type="button" className="public-site-header__mobile-switch" disabled={leaving.pending} onClick={() => switchAccount('/register')}>Sign up</button>
-        </>}
-        {isLanding && <Link className="public-site-header__mobile-create" to="/courses" onClick={() => setMenuOpen(false)}>Start creating</Link>}
+        {hasAccountActions && <div className="public-site-header__actions public-site-header__actions--mobile">{accountActions}</div>}
       </nav>
 
-      {(account || isLanding) && <div className="public-site-header__account-actions">
-        {account && <Link className="button secondary" to={account.path}>{account.label}</Link>}
-        {pendingVerification && <>
-          <button type="button" className="public-site-header__switch" disabled={leaving.pending} onClick={() => switchAccount('/login')}>Log in</button>
-          <button type="button" className="public-site-header__switch" disabled={leaving.pending} onClick={() => switchAccount('/register')}>Sign up</button>
-        </>}
-        {isLanding && <Link className="button public-site-header__create" to="/courses">Start creating</Link>}
-      </div>}
+      {hasAccountActions && <div className="public-site-header__actions public-site-header__actions--desktop">{accountActions}</div>}
       {leaving.error && <p role="alert" className="public-site-header__error">{errorText(leaving.error)}</p>}
     </header>
 

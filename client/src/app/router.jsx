@@ -168,7 +168,7 @@ export const router = createBrowserRouter([
             path: "course-recommendations",
             element: <CourseRecommendations />,
             loader: loadCourseRecommendations,
-            hydrateFallbackElement: <main className="course-catalog"><LoadingState label="Loading recommendations…" variant="cards" /></main>,
+            hydrateFallbackElement: <main className="container catalog-entry"><LoadingState label="Loading recommendations…" variant="cards" /></main>,
           },
           {
             path: "courses/:courseKey/lessons/:lessonKey",

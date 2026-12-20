@@ -41,7 +41,7 @@ function sessionChanged() {
 }
 
 authApi.interceptors.response.use(response => {
-  if (response.config.method === 'post' && ['/login', '/logout'].includes(response.config.url)) {
+  if (response.config.method === 'post' && ['/register', '/login', '/logout'].includes(response.config.url)) {
     sessionChanged()
   }
   return response
