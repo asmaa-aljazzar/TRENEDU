@@ -15,6 +15,22 @@ class StripeSubscriptionEvents
     {
     }
 
+    public function confirmLocalTestCheckout(Subscription $local): void
+    {
+        if (! app()->environment('local')
+            || ! preg_match('/^(sk|rk)_test_/', (string) config('services.stripe.key'))
+            || $local->status !== 'pending'
+            || ! str_starts_with((string) $local->stripe_session_id, 'cs_test_')) {
+            return;
+        }
+
+        $session = $this->stripe->checkoutSession($local->stripe_session_id);
+        if ($session->livemode === false && $session->mode === 'subscription'
+            && $session->status === 'complete' && $session->payment_status === 'paid') {
+            $this->checkout($session);
+        }
+    }
+
     public function handle(Event $event): void
     {
         $object = $event->data->object;

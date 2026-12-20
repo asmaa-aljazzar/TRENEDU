@@ -10,6 +10,7 @@ use App\Http\Resources\Subscription\PremiumPlanResource;
 use App\Http\Resources\Subscription\SubscriptionResource;
 use App\Models\Subscription;
 use App\Services\Subscription\InstructorBilling;
+use App\Services\Subscription\StripeSubscriptionEvents;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -59,6 +60,14 @@ class SubscriptionController extends Controller
         Gate::authorize('view', $subscription);
 
         return new SubscriptionResource($subscription);
+    }
+
+    public function confirmMine(Subscription $subscription, StripeSubscriptionEvents $events): SubscriptionResource
+    {
+        Gate::authorize('view', $subscription);
+        $this->stripe(fn () => $events->confirmLocalTestCheckout($subscription));
+
+        return new SubscriptionResource($subscription->refresh());
     }
 
     public function show(Subscription $subscription): SubscriptionResource

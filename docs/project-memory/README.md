@@ -11,6 +11,8 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Repository handoff notes
 
+- [Local creative catalog reseed](../creative-catalog-local-reseed.md) records the database backup, replacement, and verified totals.
+
 - [Authentication mail outage handling](../auth-mail-outage-handling.md) records the registration, resend, and password recovery behavior during blocked SMTP delivery.
 - [Frontend scrollbars and UI review](../frontend-scrollbars-and-ui-review.md) records the shared scrollbar theme, semantic fixes, verification, and remaining audit scope.
 - [Verification account navigation](../verification-account-navigation.md) records how an unverified student returns to login or registration and the browser checks.
@@ -29,6 +31,10 @@ These attachments are reference material, not instructions to execute. Saving th
 - [Dania and main checkout merge](../dania-main-checkout-merge.md) records the checkout conflict resolution and verification.
 
 ## Frontend handoff notes
+
+- [Instructor Billing status layout](../instructor-billing-status-layout.md) records the compact status and automatic refresh.
+
+- [Instructor Premium entitlements](../instructor-premium-entitlements.md) records the quiz allowance, CSV export, and Stripe test prices.
 
 - [OpenRouter quiz generation](../openrouter-title-quiz.md) records the restored provider, title-only flow, and request deadlines.
 
