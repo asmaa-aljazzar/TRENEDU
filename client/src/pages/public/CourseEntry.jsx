@@ -4,6 +4,8 @@ import { Heading, MutationState, RequestState } from '../../components/shared/ui
 import { api, authApi } from '../../services/api'
 import { isVerificationRequired } from '../../features/student/studentVerification'
 import CourseLessonLinks from '../../components/student/CourseLessonLinks'
+import { courseLanguages, courseLevels } from '../../features/courses/coursePresentation'
+import { formatAmount } from '../../features/payments/paymentView'
 import { studentLessonLinks } from '../student/studentLessonPaths'
 import './CourseEntry.css'
 
@@ -34,6 +36,11 @@ export function CourseEntry({ catalogPath = '/courses' }) {
                 <strong>{instructor.name}</strong>
               </div>)}
         </div>
+        <ul className="course-entry__facts" aria-label="Course details">
+          <li>{courseLanguages[course.data.language] ?? course.data.language}</li>
+          <li>{courseLevels[course.data.level] ?? course.data.level}</li>
+          <li>{course.data.is_free ? 'Free' : formatAmount(course.data.price, course.data.currency)}</li>
+        </ul>
         <CourseActions key={course.data.id} course={course.data} coursePath={catalogPath + '/' + encodeURIComponent(slug)} />
       </>}
     </RequestState>
@@ -44,7 +51,7 @@ function CourseActions({ course, coursePath }) {
   const session = useResource('/user')
   const enrollment = useMutation()
   const user = session.data
-  const eligible = user?.role === 'student' && user.id !== course.instructor?.id
+  const eligible = ['student', 'instructor'].includes(user?.role) && user.id !== course.instructor?.id
   const lessons = useResource(eligible ? `/student/courses/${course.id}/lessons` : null, true)
 
   async function enroll() {
@@ -73,20 +80,18 @@ function CourseActions({ course, coursePath }) {
   if (lessons.data) {
     const lessonLinks = studentLessonLinks(course, lessons.data)
     const firstLesson = lessonLinks[0]
-    return firstLesson
-      ? <section className="panel course-entry__lessons" aria-labelledby="course-lessons-title">
-          <div className="course-entry__lessons-heading">
-            <h2 id="course-lessons-title">Course lessons</h2>
-            {user.role === 'student' && <Link className="button secondary" to={`/student/assignments?course=${course.id}`}>
-              Assignments
-            </Link>}
-          </div>
-          <CourseLessonLinks lessons={lessonLinks} />
-          <Link className="button" to={firstLesson.path}>
-            Open course lessons
-          </Link>
-        </section>
-      : <p>You are enrolled. Lessons will appear here when available.</p>
+    return <section className="panel course-entry__lessons" aria-labelledby="course-lessons-title">
+      <div className="course-entry__lessons-heading">
+        <h2 id="course-lessons-title">Course lessons</h2>
+        {user.role === 'student' && <Link className="button secondary" to={`/student/assignments?course=${course.id}`}>
+          Assignments
+        </Link>}
+      </div>
+      {firstLesson ? <>
+        <CourseLessonLinks lessons={lessonLinks} />
+        <Link className="button" to={firstLesson.path}>Open course lessons</Link>
+      </> : <p>You’re enrolled. Lessons will appear here when they’re available.</p>}
+    </section>
   }
 
   if (lessons.error?.response?.status !== 403) {

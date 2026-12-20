@@ -13,7 +13,10 @@ export async function loadStudentLesson({ params, request }) {
 
     const { items } = await readStudentPages(`/student/courses/${course.id}/lessons`, signal);
     const lessons = studentLessonLinks(course, items);
-    const lesson = lessons.find(lesson => lesson.routeKey === lessonKey || String(lesson.id) === lessonKey);
+    const lesson = lessons.find(lesson => lesson.routeKey === lessonKey || String(lesson.id) === lessonKey)
+      // An existing name can gain an ID suffix when a lesson with the same title is added.
+      ?? lessons.filter(lesson => lesson.routeKey === `${lessonKey}--${lesson.id}`)
+        .sort((first, second) => first.id - second.id)[0];
     return lesson ? { courseId: course.id, lessonId: lesson.id, lessonPath: lesson.path, lessons } : { notFound: true };
   } catch (error) {
     if (signal.aborted) throw error;

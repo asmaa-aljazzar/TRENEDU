@@ -20,6 +20,11 @@ class StartCheckout
     {
         abort_unless(config('services.stripe.key') && config('services.stripe.webhook_secret'), 503, 'Stripe is not configured.');
 
+        return $this->open($course, $learner, replaceStale: true);
+    }
+
+    private function open(Course $course, User $learner, bool $replaceStale): array
+    {
         [$order, $created] = DB::transaction(function () use ($course, $learner): array {
             $course = Course::query()->lockForUpdate()->findOrFail($course->id);
             Gate::authorize('checkout', [Order::class, $course]);
@@ -77,8 +82,27 @@ class StartCheckout
             return $order;
         });
 
+        $current = Course::query()->findOrFail($order->course_id);
+        $stale = $order->amount !== $current->price || $order->currency !== $current->currency;
+        if ($replaceStale && ! $created && $stale && $order->status === 'pending' && $session->status === 'open') {
+            try {
+                $session = $this->stripe->expire($session->id, $order->checkout_key);
+            } catch (ApiErrorException $exception) {
+                logger()->warning('Stripe Checkout expiration failed.', [
+                    'order_id' => $order->id,
+                    'stripe_request_id' => $exception->getRequestId(),
+                ]);
+                abort(503, 'Checkout is temporarily unavailable. Try again.');
+            }
+            abort_unless($session->id === $order->stripe_session_id, 502, 'Stripe returned an unexpected checkout session.');
+            abort_if($session->status === 'open', 503, 'Checkout is temporarily unavailable. Try again.');
+        }
+
         if ($session->status === 'expired') {
             Order::query()->whereKey($order->id)->where('status', 'pending')->update(['status' => 'cancelled']);
+            if ($replaceStale && $stale) {
+                return $this->open($current, $learner, replaceStale: false);
+            }
             abort(409, 'Checkout expired. Start a new checkout.');
         }
         abort_unless($order->status === 'pending' && $session->status === 'open' && is_string($session->url)

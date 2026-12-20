@@ -1,5 +1,7 @@
 # Step 5: lessons CRUD API for courses
 
+The [course and lesson authoring handoff](../course-and-lesson-authoring.md) records the later changes allowing owners to add lessons to published courses and omit the position on creation.
+
 Lessons are managed through nested course routes. Approved instructors manage lessons in their own courses; active admins manage lessons across all nondeleted courses. The existing Lesson model, SoftDeletes, and unique course/position index are reused. No new migrations, packages, or frontend code are required.
 
 ## Artisan commands and file paths

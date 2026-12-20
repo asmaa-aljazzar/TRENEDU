@@ -3,6 +3,15 @@
   padding-block-start: 1.35rem;
 }
 
+.course-entry__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.5rem;
+  padding: 0;
+  list-style: none;
+  font-weight: 600;
+}
+
 .student-course-entry .course-entry__overview {
   display: flex;
   flex-wrap: wrap;

@@ -3,6 +3,7 @@
 namespace App\Services\Order;
 
 use Stripe\Checkout\Session;
+use Stripe\Exception\InvalidRequestException;
 use Stripe\StripeClient;
 
 class StripeCheckout
@@ -15,6 +16,16 @@ class StripeCheckout
     public function retrieve(string $sessionId): Session
     {
         return $this->client()->checkout->sessions->retrieve($sessionId);
+    }
+
+    public function expire(string $sessionId, string $key): Session
+    {
+        try {
+            return $this->client()->checkout->sessions->expire($sessionId, [], ['idempotency_key' => 'expire-'.$key]);
+        } catch (InvalidRequestException) {
+            // Another request or a completed payment may have closed the session.
+            return $this->retrieve($sessionId);
+        }
     }
 
     public function refundedPayment(string $paymentId): array

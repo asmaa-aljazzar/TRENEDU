@@ -27,6 +27,8 @@ import { loadEnrolledStudents } from "../pages/instructor/loadEnrolledStudents";
 import { InstructorProfile } from "../pages/instructor/InstructorProfile";
 import { QuizStudio } from "../pages/instructor/QuizStudio";
 import InstructorCourses from "../pages/instructor/InstructorCourses";
+import InstructorBilling from "../pages/instructor/InstructorBilling";
+import InstructorPayouts from "../pages/instructor/InstructorPayouts";
 import { Assessment } from "../pages/instructor/Assessment";
 import { SubmissionQueue } from "../pages/instructor/SubmissionQueue";
 import { GradeSubmission } from "../pages/instructor/GradeSubmission";
@@ -122,6 +124,8 @@ export const router = createBrowserRouter([
           { path: "course-performance", element: <CoursePerformance /> },
           { path: "analytics", element: <InstructorAnalytics /> },
           { path: "profile", element: <InstructorProfile /> },
+          { path: "billing", element: <InstructorBilling /> },
+          { path: "payouts", element: <InstructorPayouts /> },
           { path: "courses", element: <InstructorCourses /> },
           { path: "quizzes", element: <QuizStudio /> },
           { path: "quizzes/:course/:lesson/:task", element: <Assessment /> },

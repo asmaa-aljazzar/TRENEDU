@@ -19,6 +19,9 @@ class SubscriptionResource extends JsonResource
             'paid_through_at' => $this->paid_through_at?->toISOString(),
             'ends_at' => $this->ends_at?->toISOString(),
             'cancel_at_period_end' => $this->cancel_at_period_end,
+            'can_resume_checkout' => $this->status === 'pending' && $this->checkout_key !== null
+                && $this->stripe_subscription_id === null,
+            'has_billing_account' => $this->stripe_customer_id !== null,
             'created_at' => $this->created_at?->toISOString(),
             $this->mergeWhen($request->routeIs('admin.*'), fn () => [
                 'instructor_id' => $this->instructor_id,

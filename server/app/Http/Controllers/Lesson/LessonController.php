@@ -31,9 +31,13 @@ class LessonController extends Controller
         $lesson = DB::transaction(function () use ($request, $course): Lesson {
             $parent = Course::query()->lockForUpdate()->findOrFail($course->id);
             Gate::authorize('create', [Lesson::class, $parent]);
-            $this->ensurePositionAvailable($parent, $request->integer('position'));
+            $fields = $request->safe()->only(['title', 'position', 'youtube_id', 'content']);
+            $fields['position'] = isset($fields['position'])
+                ? (int) $fields['position']
+                : $this->nextPosition($parent);
+            $this->ensurePositionAvailable($parent, $fields['position']);
 
-            return $parent->lessons()->create($request->safe()->only(['title', 'position', 'youtube_id', 'content']));
+            return $parent->lessons()->create($fields);
         });
         $prefix = $request->user()->role === 'admin' ? 'admin' : 'instructor';
 
@@ -78,6 +82,16 @@ class LessonController extends Controller
         });
 
         return response()->noContent();
+    }
+
+    private function nextPosition(Course $course): int
+    {
+        $lastPosition = (int) $course->lessons()->withTrashed()->max('position');
+        if ($lastPosition === 4294967295) {
+            throw ValidationException::withMessages(['position' => ['Choose an unused position to add this lesson.']]);
+        }
+
+        return $lastPosition + 1;
     }
 
     private function ensurePositionAvailable(Course $course, int $position, ?Lesson $lesson = null): void

@@ -15,14 +15,14 @@ class StoreLessonRequest extends FormRequest
 
     public function rules(): array
     {
-        return $this->lessonRules(['required']);
+        return $this->lessonRules(['required'], ['sometimes', 'required']);
     }
 
-    protected function lessonRules(array $presence): array
+    protected function lessonRules(array $presence, ?array $positionPresence = null): array
     {
         return [
             'title' => [...$presence, 'string', 'max:255'],
-            'position' => [...$presence, 'integer', 'min:1', 'max:4294967295',
+            'position' => [...($positionPresence ?? $presence), 'integer', 'min:1', 'max:4294967295',
                 Rule::unique('lessons', 'position')->where('course_id', $this->route('course')->id)
                     ->ignore($this->route('lesson'))],
             'youtube_id' => ['sometimes', 'nullable', 'string', 'regex:/^[A-Za-z0-9_-]{11}$/'],

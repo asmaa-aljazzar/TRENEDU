@@ -91,7 +91,11 @@ function Checkout({ slug, catalogPath }) {
       }
       const { order, checkoutUrl } = action.payload;
       const destination = stripeCheckoutUrl(checkoutUrl);
-      if (!matchesQuote(order, latest) || order.status !== "pending" || !destination) {
+      if (order.course_id === latest.id && !matchesQuote(order, latest)) {
+        setNotice({ error: "The payment amount changed. Refresh the quote and confirm the total before continuing." });
+        return;
+      }
+      if (order.course_id !== latest.id || order.status !== "pending" || !destination) {
         setNotice({
           error: "The payment session does not match this order. Check your payment history or contact support.",
           status: 409,

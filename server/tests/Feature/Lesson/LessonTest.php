@@ -81,7 +81,7 @@ class LessonTest extends TestCase
         $lesson = $this->lesson($course);
         $this->actingAs($instructor, 'web');
         $url = $this->url($course);
-        foreach (['pending_review', 'published', 'archived'] as $status) {
+        foreach (['pending_review', 'archived'] as $status) {
             $course->update(['status' => $status]);
             $this->getJson($url)->assertOk();
             $this->getJson($url.'/'.$lesson->id)->assertOk();
@@ -92,6 +92,34 @@ class LessonTest extends TestCase
         $course->update(['status' => 'rejected']);
         $this->patchJson($url.'/'.$lesson->id, ['title' => 'Corrected'])->assertOk();
         $this->postJson($url, ['title' => 'Another lesson', 'position' => 2])->assertCreated();
+    }
+
+    public function test_owner_can_append_a_published_lesson_and_enrolled_students_can_read_it(): void
+    {
+        $instructor = $this->instructor();
+        $course = $this->course($instructor);
+        $course->update(['status' => 'published']);
+        $existing = $this->lesson($course, 1);
+        $this->lesson($course, 2)->delete();
+        $this->actingAs($instructor, 'web');
+
+        $url = $this->url($course);
+        $created = $this->postJson($url, ['title' => 'New published lesson', 'content' => 'Student reading'])
+            ->assertCreated()->assertJsonPath('data.position', 3);
+        $id = $created->json('data.id');
+        $this->patchJson($url.'/'.$existing->id, ['title' => 'Attempt'])->assertForbidden();
+        $this->deleteJson($url.'/'.$existing->id)->assertForbidden();
+        $this->assertSame('published', $course->fresh()->status);
+
+        $student = User::factory()->create();
+        $course->enrollments()->create(['student_id' => $student->id, 'status' => 'active', 'enrolled_at' => now()]);
+        $this->app['auth']->forgetGuards();
+        $this->actingAs($student, 'web');
+        $learnerUrl = "/api/student/courses/{$course->id}/lessons";
+        $this->getJson($learnerUrl)->assertOk()->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.1.id', $id)->assertJsonPath('data.1.position', 3);
+        $this->getJson($learnerUrl.'/'.$id)->assertOk()->assertJsonPath('data.content', 'Student reading');
+        $this->postJson($url, ['title' => 'Student attempt'])->assertForbidden();
     }
 
     public function test_admin_can_manage_lessons_in_any_non_deleted_course(): void
@@ -137,8 +165,8 @@ class LessonTest extends TestCase
         $lesson = $this->lesson($course);
         $this->actingAs($instructor, 'web');
         $url = $this->url($course);
-        $this->postJson($url, [])->assertUnprocessable()->assertJsonValidationErrors(['title', 'position']);
-        foreach ([0, -1, 1.5, 4294967296] as $position) {
+        $this->postJson($url, [])->assertUnprocessable()->assertJsonValidationErrors('title');
+        foreach ([null, 0, -1, 1.5, 4294967296] as $position) {
             $this->postJson($url, ['title' => 'Invalid position', 'position' => $position])
                 ->assertUnprocessable()->assertJsonValidationErrors('position');
         }
