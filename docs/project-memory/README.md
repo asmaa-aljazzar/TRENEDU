@@ -42,6 +42,14 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Frontend handoff notes
 
+- [Assignment donut details](../frontend-student-assignment-donut-details.md) records the larger centered chart and segment details.
+
+- [Student assignment distribution chart](../frontend-student-assignment-donut.md) records the donut chart and live check.
+
+- [Student dashboard overview layout](../frontend-student-dashboard-overview-layout.md) records the three-panel row and responsive verification.
+
+- [Student deadline pagination](../frontend-student-deadline-pagination.md) records the two-task pages on the dashboard.
+
 - [Public navbar session stability](../frontend-public-navbar-session-stability.md) records the account link fix and navigation check.
 
 - [Public navbar alignment](../frontend-public-navbar-alignment.md) records the desktop alignment, mobile menu grouping, and verification.

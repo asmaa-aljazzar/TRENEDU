@@ -34,10 +34,8 @@ function DashboardContent({ profile }) {
           <DashboardStats meta={dashboard.meta} />
           <div className="dashboard-overview">
             <LearningActivityChart activity={dashboard.meta.learning_activity} />
-            <div className="dashboard-overview-side">
-              <UpcomingClasses tasks={dashboard.data.upcoming_tasks} />
-              <AssignmentBreakdown counts={dashboard.meta.assignment_counts} />
-            </div>
+            <UpcomingClasses tasks={dashboard.data.upcoming_tasks} />
+            <AssignmentBreakdown counts={dashboard.meta.assignment_counts} />
           </div>
           <ContinueLearning courses={dashboard.data.enrolled_courses} total={dashboard.meta.enrolled_courses_total}
             filter={courseFilter} onFilterChange={setCourseFilter} />
