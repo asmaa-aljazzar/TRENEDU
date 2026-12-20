@@ -31,7 +31,7 @@ class CatalogInstructorController extends Controller
 
     private function publicInstructors(): Builder
     {
-        return User::query()->select('id', 'name')->where('role', 'instructor')->where('status', 'active')
+        return User::query()->select('id', 'name', 'avatar')->where('role', 'instructor')->where('status', 'active')
             ->whereHas('instructorProfile', fn (Builder $profile) => $profile->where('approval_status', 'approved'))
             ->withCount(['courses as published_courses_count' => fn (Builder $courses) => $courses->where('status', 'published')]);
     }

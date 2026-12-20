@@ -19,6 +19,7 @@ class Course extends Model
         'title',
         'slug',
         'description',
+        'cover_image',
         'language',
         'level',
         'price',

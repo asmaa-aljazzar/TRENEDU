@@ -12,11 +12,38 @@ const accountLinks = {
   admin: { path: '/admin/dashboard', label: 'Admin dashboard' },
 };
 
+function LandingFooter({ account }) {
+  return <footer className="landing-footer">
+    <div className="landing-footer__grid">
+      <div className="landing-footer__intro">
+        <Brand />
+        <p>A creative academy for photographers, filmmakers and visual storytellers.</p>
+      </div>
+      <nav className="landing-footer__links" aria-labelledby="landing-footer-explore">
+        <h2 id="landing-footer-explore">Explore</h2>
+        <Link to="/courses">Courses</Link>
+        <Link to="/categories">Categories</Link>
+        <Link to="/instructors">Instructors</Link>
+      </nav>
+      <nav className="landing-footer__links" aria-labelledby="landing-footer-account">
+        <h2 id="landing-footer-account">Your account</h2>
+        <Link to={account?.path ?? '/login'}>{account?.label ?? 'Log in'}</Link>
+        {(!account || account.path === '/login') && <Link to="/register">Create a student account</Link>}
+      </nav>
+    </div>
+    <div className="landing-footer__bottom">
+      <small>© {new Date().getFullYear()} TRENEDU</small>
+      <a href="#site-content">Back to top <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
+}
+
 export function PublicLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef(null);
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const isLanding = pathname === '/';
   const session = useResource('/user', false, pathname);
   const pendingVerification = isVerificationRequired(session.error);
   const leaving = useMutation();
@@ -41,7 +68,7 @@ export function PublicLayout() {
   }
   return <>
     <a className="button skip-content" href="#site-content">Skip to content</a>
-    <header className="site-header public-site-header" onKeyDown={dismissMenu}>
+    <header className="site-header public-site-header" data-landing={isLanding} onKeyDown={dismissMenu}>
       <Brand />
 
       <button
@@ -76,22 +103,25 @@ export function PublicLayout() {
           <button type="button" className="public-site-header__mobile-switch" disabled={leaving.pending} onClick={() => switchAccount('/login')}>Log in</button>
           <button type="button" className="public-site-header__mobile-switch" disabled={leaving.pending} onClick={() => switchAccount('/register')}>Sign up</button>
         </>}
+        {isLanding && <Link className="public-site-header__mobile-create" to="/courses" onClick={() => setMenuOpen(false)}>Start creating</Link>}
       </nav>
 
-      {account && <div className="public-site-header__account-actions">
-        <Link className="button secondary" to={account.path}>{account.label}</Link>
+      {(account || isLanding) && <div className="public-site-header__account-actions">
+        {account && <Link className="button secondary" to={account.path}>{account.label}</Link>}
         {pendingVerification && <>
           <button type="button" className="public-site-header__switch" disabled={leaving.pending} onClick={() => switchAccount('/login')}>Log in</button>
           <button type="button" className="public-site-header__switch" disabled={leaving.pending} onClick={() => switchAccount('/register')}>Sign up</button>
         </>}
+        {isLanding && <Link className="button public-site-header__create" to="/courses">Start creating</Link>}
       </div>}
       {leaving.error && <p role="alert" className="public-site-header__error">{errorText(leaving.error)}</p>}
     </header>
 
     <main className="site-main" id="site-content" tabIndex={-1}><Outlet context={account} /></main>
 
-    <footer className="site-footer">
+    {isLanding ? <LandingFooter account={account} /> : <footer className="site-footer">
       <Brand />
       <Link to="/instructors">Find an instructor</Link>
-    </footer>  </>
+    </footer>}
+  </>
 }

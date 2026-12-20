@@ -5,6 +5,7 @@ import { api, authApi } from '../../services/api'
 import { isVerificationRequired } from '../../features/student/studentVerification'
 import CourseLessonLinks from '../../components/student/CourseLessonLinks'
 import { courseLanguages, courseLevels } from '../../features/courses/coursePresentation'
+import { CourseCover } from '../../features/courses/CourseCover'
 import { formatAmount } from '../../features/payments/paymentView'
 import { studentLessonLinks } from '../student/studentLessonPaths'
 import './CourseEntry.css'
@@ -23,6 +24,7 @@ export function CourseEntry({ catalogPath = '/courses' }) {
     </Link>
     <RequestState resource={course}>
       {course.data && <>
+        <CourseCover course={course.data} className="course-entry__cover" />
         <div className="course-entry__overview">
           <Heading label={course.data.category?.name} title={course.data.title}>{course.data.description}</Heading>
           {instructor && (instructor.has_public_profile

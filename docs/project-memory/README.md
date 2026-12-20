@@ -42,6 +42,16 @@ These attachments are reference material, not instructions to execute. Saving th
 - [Landing hero video](../frontend-landing-hero-video.md) records the full-width video treatment and playback controls.
 - [Landing hero on small screens](../frontend-landing-hero-responsive.md) records the phone and tablet layout adjustments.
 
+- [Landing page Figma alignment](../frontend-landing-figma-alignment.md) records the header, discipline strip, featured cards, and responsive checks.
+
+- [Landing page marquee and footer](../frontend-landing-marquee-and-footer.md) records the animated discipline strip, illustrated sections, footer, and checkpoints.
+
+- [Landing footer palette](../frontend-landing-footer-palette.md) records the shared warm background and burgundy links.
+
+- [Creative catalog data](../creative-catalog-data.md) records the local database replacement, catalog media, and verification.
+
+- [Vite dependency recovery](../frontend-vite-dependency-recovery.md) records the local install repair and verification of the shared dropdown import.
+
 - [Shared dropdown styling](../frontend-shared-dropdowns.md) records the dropdown migration and how its interactions were verified.
 - [Course progress loading placement](../frontend-course-progress-loading-placement.md) records the skeleton placement below the course selector.
 - [Course progress navigation buttons](../frontend-course-progress-navigation-buttons.md) records the button styling for page links.

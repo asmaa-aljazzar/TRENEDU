@@ -407,21 +407,6 @@ legend {
   }
 }
 
-.discipline-strip {
-  background: var(--sand);
-  text-align: center;
-  color: var(--ink);
-  padding: .85rem;
-  text-transform: uppercase;
-  letter-spacing: .12em;
-  font-size: .76rem;
-}
-
-.discipline-strip span {
-  margin-inline: .6em;
-  color: var(--wine);
-}
-
 .cards,
 .columns,
 .form-grid {
@@ -466,10 +451,6 @@ legend {
 
 .spread p {
   margin: 0;
-}
-
-.home-section > .spread {
-  margin-block-end: 1rem;
 }
 
 .course-card {
@@ -527,6 +508,23 @@ legend {
 .profile-portrait {
   min-height: 275px;
   font-size: clamp(4rem, 11vw, 8rem);
+}
+
+.initials img,
+.profile-portrait img {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+.initials img {
+  aspect-ratio: 1;
+}
+
+.profile-portrait img {
+  aspect-ratio: 5 / 4;
+  min-height: 275px;
 }
 
 .public-profile {
