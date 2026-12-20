@@ -40,6 +40,7 @@ import CourseRecommendations from "../pages/student/CourseRecommendations";
 import { loadCourseRecommendations } from "../pages/student/loadCourseRecommendations";
 import StudentAssessment from "../pages/student/StudentAssessment";
 import StudentAssignments from "../pages/student/StudentAssignments";
+import StudentReviews from "../pages/student/StudentReviews";
 import StudentLessonRoute from "../pages/student/lesson/StudentLessonRoute";
 import { loadStudentLesson } from "../pages/student/lesson/loadStudentLesson";
 
@@ -155,6 +156,7 @@ export const router = createBrowserRouter([
           { path: "browse/:slug/checkout", element: <main><Payment catalogPath="/student/browse" /></main> },
           { path: "my-courses", element: <MyCourses /> },
           { path: "assignments", element: <StudentAssignments /> },
+          { path: "my-reviews", element: <StudentReviews /> },
           { path: "course-materials", element: <Navigate to="/student/my-courses" replace /> },
           {
             path: "course-progress",

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useOutletContext } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { RequestState } from '../../components/shared/ui'
 import { useResource } from '../../hooks/useApi'
 import { InstructorCard } from '../../features/instructors/InstructorCard'
@@ -102,7 +102,6 @@ function HeroVideo() {
 }
 
 export function Home() {
-  const account = useOutletContext()
   const courses = useResource('/courses?per_page=3')
   const instructors = useResource('/instructors?per_page=3')
   return <>
@@ -111,8 +110,7 @@ export function Home() {
       <div className="hero-copy">
         <h1 id="home-title">Don’t just consume.<br /><em>Create.</em></h1>
         <p>The creative academy for photographers, filmmakers and visual storytellers.</p>
-        <div className="actions"><Link className="button" to="/courses">Explore courses</Link>
-          {account && <Link className="button secondary" to={account.path}>{account.label}</Link>}</div>
+        <div className="actions"><Link className="button" to="/courses">Explore courses</Link></div>
       </div>
     </section>
     <DisciplineStrip />

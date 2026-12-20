@@ -11,6 +11,10 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Repository handoff notes
 
+- [Archived programming demo courses](../archive-programming-demo-courses.md) records the three courses removed from the local catalog.
+
+- [Default creative catalog seeder](../default-creative-seeder.md) records the creative default and the separate engineering fixtures.
+
 - [Local creative catalog reseed](../creative-catalog-local-reseed.md) records the database backup, replacement, and verified totals.
 
 - [Authentication mail outage handling](../auth-mail-outage-handling.md) records the registration, resend, and password recovery behavior during blocked SMTP delivery.
@@ -31,6 +35,22 @@ These attachments are reference material, not instructions to execute. Saving th
 - [Dania and main checkout merge](../dania-main-checkout-merge.md) records the checkout conflict resolution and verification.
 
 ## Frontend handoff notes
+
+- [Course details attributes](../course-entry-attribute-cards.md) records the labeled course properties and removed assignments shortcut.
+
+- [Course curriculum study time](../course-curriculum-study-time.md) records the lesson list layout, enrollment gate, time estimates, and resource counts.
+
+- [Course rating after lesson completion](../student-rating-after-completion.md) records the review rule and lesson page entry point.
+
+- [Student My Reviews](../student-my-reviews.md) records the student ratings and review history page.
+
+- [Home page hero dashboard link](../frontend-home-hero-dashboard-link.md) records removal of the extra hero action.
+
+- [Student navbar groups](../student-navbar-dropdown-groups.md) records the shorter navigation and mobile disclosures.
+
+- [Student quiz cards](../student-quiz-card-layout.md) records the assessment layout and responsive grid.
+
+- [Student quiz AI feedback](../student-quiz-ai-feedback.md) records the simplified results and ungraded practice.
 
 - [Instructor Billing status layout](../instructor-billing-status-layout.md) records the compact status and automatic refresh.
 

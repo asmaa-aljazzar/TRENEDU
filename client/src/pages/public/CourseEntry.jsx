@@ -4,6 +4,7 @@ import { Heading, MutationState, RequestState } from '../../components/shared/ui
 import { api, authApi } from '../../services/api'
 import { isVerificationRequired } from '../../features/student/studentVerification'
 import CourseLessonLinks from '../../components/student/CourseLessonLinks'
+import { formatStudyTime } from '../../components/student/LessonMetadata'
 import { courseLanguages, courseLevels } from '../../features/courses/coursePresentation'
 import { CourseCover } from '../../features/courses/CourseCover'
 import { formatAmount } from '../../features/payments/paymentView'
@@ -38,11 +39,20 @@ export function CourseEntry({ catalogPath = '/courses' }) {
                 <strong>{instructor.name}</strong>
               </div>)}
         </div>
-        <ul className="course-entry__facts" aria-label="Course details">
-          <li>{courseLanguages[course.data.language] ?? course.data.language}</li>
-          <li>{courseLevels[course.data.level] ?? course.data.level}</li>
-          <li>{course.data.is_free ? 'Free' : formatAmount(course.data.price, course.data.currency)}</li>
-        </ul>
+        <dl className="course-entry__facts" aria-label="Course details">
+          <div>
+            <dt>Language</dt>
+            <dd>{courseLanguages[course.data.language] ?? course.data.language}</dd>
+          </div>
+          <div>
+            <dt>Level</dt>
+            <dd>{courseLevels[course.data.level] ?? course.data.level}</dd>
+          </div>
+          <div>
+            <dt>Price</dt>
+            <dd>{course.data.is_free ? 'Free' : formatAmount(course.data.price, course.data.currency)}</dd>
+          </div>
+        </dl>
         <CourseActions key={course.data.id} course={course.data} coursePath={catalogPath + '/' + encodeURIComponent(slug)} />
       </>}
     </RequestState>
@@ -54,7 +64,7 @@ function CourseActions({ course, coursePath }) {
   const enrollment = useMutation()
   const user = session.data
   const eligible = ['student', 'instructor'].includes(user?.role) && user.id !== course.instructor?.id
-  const lessons = useResource(eligible ? `/student/courses/${course.id}/lessons` : null, true)
+  const lessons = useResource(eligible ? `/student/courses/${course.id}/lessons` : null, true, user?.id)
 
   async function enroll() {
     if (enrollment.pending) return
@@ -79,20 +89,24 @@ function CourseActions({ course, coursePath }) {
   if (!user) return <RequestState resource={session} loadingLabel="Checking your session…" compact />
   if (!eligible) return null
 
-  if (lessons.data) {
+  // This endpoint returns lessons only after Laravel verifies enrollment for this course.
+  if (Array.isArray(lessons.data)) {
     const lessonLinks = studentLessonLinks(course, lessons.data)
     const firstLesson = lessonLinks[0]
+    const minutes = lessonLinks.reduce((total, lesson) => total + (lesson.study_minutes ?? 0), 0)
     return <section className="panel course-entry__lessons" aria-labelledby="course-lessons-title">
       <div className="course-entry__lessons-heading">
-        <h2 id="course-lessons-title">Course lessons</h2>
-        {user.role === 'student' && <Link className="button secondary" to={`/student/assignments?course=${course.id}`}>
-          Assignments
-        </Link>}
+        <div>
+          <h2 id="course-lessons-title">Course lessons</h2>
+          {firstLesson && <p className="course-entry__curriculum-summary">
+            {lessonLinks.length} {lessonLinks.length === 1 ? 'lesson' : 'lessons'}
+            {minutes > 0 && <> · {formatStudyTime(minutes)} estimated study time</>}
+          </p>}
+        </div>
+        {firstLesson && <Link className="button" to={firstLesson.path}>Open first lesson</Link>}
       </div>
-      {firstLesson ? <>
-        <CourseLessonLinks lessons={lessonLinks} />
-        <Link className="button" to={firstLesson.path}>Open course lessons</Link>
-      </> : <p>You’re enrolled. Lessons will appear here when they’re available.</p>}
+      {firstLesson ? <CourseLessonLinks lessons={lessonLinks} />
+        : <p>You’re enrolled. Lessons will appear here when they’re available.</p>}
     </section>
   }
 

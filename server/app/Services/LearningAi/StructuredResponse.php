@@ -18,6 +18,7 @@ class StructuredResponse
         abort_unless(is_string($key) && trim($key) !== '', 409, 'Configure OPENROUTER_API_KEY on the server.');
 
         $isQuiz = $name === 'lesson_quiz';
+        $isFeedback = $name === 'quiz_feedback';
         $text = json_encode($input, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
         $media = $attachment === null ? null : 'data:'.$attachment['mimeType'].';base64,'.$attachment['data'];
         $isPdf = ($attachment['mimeType'] ?? null) === 'application/pdf';
@@ -44,12 +45,12 @@ class StructuredResponse
                     'provider' => [
                         'require_parameters' => true,
                         'data_collection' => 'deny',
-                        ...($isQuiz ? ['sort' => 'latency'] : []),
+                        ...($isQuiz || $isFeedback ? ['sort' => 'latency'] : []),
                     ],
                     'instructions' => $instructions,
                     'input' => $requestInput,
-                    'max_output_tokens' => $isQuiz ? 4096 : 6000,
-                    ...($isQuiz ? ['reasoning' => ['effort' => 'low']] : []),
+                    'max_output_tokens' => $isFeedback ? 1800 : ($isQuiz ? 4096 : 6000),
+                    ...($isQuiz || $isFeedback ? ['reasoning' => ['effort' => 'low']] : []),
                     ...($search ? ['tools' => [['type' => 'openrouter:web_search']]] : []),
                     ...($isPdf ? ['plugins' => [['id' => 'file-parser', 'pdf' => ['engine' => 'mistral-ocr']]]] : []),
                     'text' => ['format' => [

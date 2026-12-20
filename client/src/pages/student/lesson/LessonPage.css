@@ -127,7 +127,15 @@
 
 .lesson-page__player-row > aside ol a::before {
   content: counter(lesson, decimal-leading-zero);
+  flex: none;
 }
+
+.lesson-curriculum__summary {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.lesson-curriculum__summary .lesson-metadata { font-size: .75rem; }
 
 .lesson-page__player-row > aside ol a:hover,
 .lesson-page__player-row > aside ol a[aria-current="page"] {
@@ -199,6 +207,20 @@
 .lesson-completion__button {
   min-width: min(100%, 12rem);
 }
+
+.lesson-course-review {
+  margin-block-start: 1rem;
+  padding: .85rem 1rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+}
+
+.lesson-course-review h2 { margin: 0 0 .5rem; }
+.lesson-course-review p:last-child { margin-block-end: 0; }
+.lesson-course-review__details > summary { cursor: pointer; list-style: none; }
+.lesson-course-review__details > summary::-webkit-details-marker { display: none; }
+.lesson-course-review__details > form { margin-block-start: .85rem; }
 
 @media (max-width: 48rem) {
   .lesson-page {

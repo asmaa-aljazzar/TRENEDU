@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import LessonMetadata from "../../../components/student/LessonMetadata";
 
 export default function CourseCurriculum({ lessonId, lessons }) {
     return (
@@ -8,7 +9,10 @@ export default function CourseCurriculum({ lessonId, lessons }) {
                 {lessons.map((item) => (
                     <li key={item.id} value={item.position}>
                         <Link to={item.path} aria-current={item.id === lessonId ? "page" : undefined}>
-                            {item.title}
+                            <span className="lesson-curriculum__summary">
+                                <span>{item.title}</span>
+                                <LessonMetadata lesson={item} />
+                            </span>
                         </Link>
                     </li>
                 ))}

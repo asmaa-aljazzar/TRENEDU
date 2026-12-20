@@ -72,10 +72,10 @@ cp .env.example .env
 php artisan key:generate
 ```
  
-Open `server/.env` and set your database connection (`DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`). Create the database, then migrate and seed demo data:
+Open `server/.env` and set your database connection (`DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`). Create the database, then run the migrations:
  
 ```bash
-php artisan migrate --seed
+php artisan migrate
 php artisan serve
 ```
  
@@ -96,16 +96,15 @@ Open the URL Vite prints, usually `http://localhost:5173`. On Windows PowerShell
  
 ### Demo accounts
  
-`php artisan migrate --seed` creates demo data for local development. The seeders only run when `APP_ENV` is `local` or `testing`.
+For the sample creative catalog, set `TRENEDU_CATALOG_PASSWORD` in your shell to a password of at least 16 characters, then run `php artisan db:seed` from `server`. The default seeder creates photography, content creation, and editing courses on an empty local or testing database. It skips databases with existing users or courses.
  
 | Email | Role |
 | --- | --- |
-| `admin@trenedu.test` | Admin |
-| `instructor@trenedu.test` | Approved instructor |
-| `student@trenedu.test` | Student with enrollments and progress |
-| `student.new@trenedu.test` | Student with no enrollments, useful for testing checkout |
+| `amina.saleh@trenedu.test` | Admin |
+| `maya.nasser@trenedu.test` | Approved photography instructor |
+| `lina.haddad@trenedu.test` | Student with enrollments and progress |
  
-The password for demo accounts is listed in [`docs/project-memory/step-6-factories-and-seeders.md`](docs/project-memory/step-6-factories-and-seeders.md), along with the full list of seeded accounts.
+Use the password you supplied through `TRENEDU_CATALOG_PASSWORD` to sign in. The [catalog seeding note](docs/default-creative-seeder.md) describes the separate engineering fixtures.
  
 ## Configuration
  
@@ -158,4 +157,3 @@ Detailed guides live in [`docs/`](docs). Good starting points:
 - [@MotasemAlqam1](https://github.com/MotasemAlqam1)
 - [@omar-altoom-ot](https://github.com/omar-altoom-ot)
 - [@SondosNazzal04](https://github.com/SondosNazzal04)
- 

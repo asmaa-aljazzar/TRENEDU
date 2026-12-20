@@ -4,6 +4,7 @@ import LessonPageSkeleton from "./LessonPageSkeleton";
 import LessonReading from "./LessonReading";
 import LessonResources from "./LessonResources";
 import LessonCompletion from "./LessonCompletion";
+import LessonMetadata from "../../../components/student/LessonMetadata";
 import { RequestState } from "../../../components/shared/ui";
 import { useResource } from "../../../hooks/useApi";
 
@@ -106,6 +107,7 @@ function LessonPageContent() {
       <header>
         {lesson.courseTitle && <p>{lesson.courseTitle}</p>}
         <h1>{lesson.title}</h1>
+        <LessonMetadata lesson={lesson} />
       </header>
 
       <div className="lesson-page__player-row">
@@ -128,14 +130,13 @@ function LessonPageContent() {
         />
       </div>
 
-      <LessonReading content={lesson.content} />
-
       <LessonCompletion
         key={`${courseId}:${lessonId}`}
         courseId={courseId}
         lessonId={lessonId}
       />
 
+      <LessonReading content={lesson.content} />
       <LessonResources courseId={courseId} lessonId={lessonId} />
       <LessonAssessments path={endpoint} lessonPath={lessonPath} />
     </main>
