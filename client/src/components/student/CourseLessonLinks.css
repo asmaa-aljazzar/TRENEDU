@@ -19,7 +19,7 @@
   text-decoration: none;
 }
 
-.course-lesson-links .course-lesson-links__row:is(:hover, :focus-visible) {
+.course-lesson-links a.course-lesson-links__row:is(:hover, :focus-visible) {
   border-color: var(--wine);
   background: var(--selected);
 }
@@ -38,4 +38,10 @@
 
 .course-lesson-links__content { overflow-wrap: anywhere; }
 .course-lesson-links__arrow { color: var(--wine); }
+
+.course-lesson-links__locked {
+  color: var(--muted);
+  font-size: .75rem;
+  font-weight: 700;
+}
 

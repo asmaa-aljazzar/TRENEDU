@@ -1,4 +1,7 @@
 const paths = {
+  students: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M22 21v-2a4 4 0 0 0-3-4 M17 3a4 4 0 0 1 0 8",
+  feedback: "M21 4H3v13h4v4l5-4h9z M7 9h10 M7 13h6",
+  payouts: "M3 10 12 4l9 6H3z M5 10v7 M12 10v7 M19 10v7 M3 20h18",
   logout: "M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5 M9 12h11 M16 8l4 4-4 4",
   payments: "M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z M2 10h20 M6 15h4",
   profile: "M16 8a4 4 0 1 1-8 0a4 4 0 1 1 8 0 M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2",

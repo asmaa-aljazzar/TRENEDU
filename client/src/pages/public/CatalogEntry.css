@@ -22,6 +22,15 @@
   color: var(--muted);
 }
 
+.catalog-entry__results-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: .85rem 1.5rem;
+  margin-block-end: 1.5rem;
+}
+
 .catalog-entry__toolbar {
   display: grid;
   grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr) minmax(0, .9fr) minmax(0, 1fr);

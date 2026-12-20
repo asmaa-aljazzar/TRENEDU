@@ -743,6 +743,78 @@ legend {
   }
 }
 
+.studio > .studio-sidebar-compact {
+  gap: .5rem;
+  padding: .875rem .75rem;
+}
+
+:is(
+  .instructor-studio > .workspace:has(> [aria-labelledby="teaching-overview"]),
+  .admin-studio > .workspace:has(> [aria-labelledby="admin-dashboard-title"])
+) {
+  max-width: none;
+  padding: 0;
+}
+
+:is(.instructor-studio, .admin-studio) > .studio-sidebar-compact {
+  border-inline-end: 1px solid var(--line);
+  box-shadow: none;
+}
+
+.studio-sidebar-compact .brand {
+  align-self: flex-start;
+}
+
+.studio > .studio-sidebar-compact .eyebrow {
+  margin: .625rem .5rem .25rem;
+  font: .7rem/1.35 ui-monospace, monospace;
+}
+
+.studio > .studio-sidebar-compact nav {
+  gap: clamp(.25rem, 1dvh, .625rem) .5rem;
+}
+
+.studio > .studio-sidebar-compact nav a,
+.studio-sidebar-compact .studio-account button {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 2.125rem;
+  padding: .375rem .5rem;
+  font-size: .875rem;
+  line-height: 1.25;
+}
+
+.studio-sidebar-compact svg {
+  flex-shrink: 0;
+}
+
+.studio > .studio-sidebar-compact nav a {
+  min-height: clamp(2.25rem, 5.5dvh, 2.625rem);
+}
+
+:is(.instructor-studio, .admin-studio) > .studio-sidebar-compact nav a.active {
+  box-shadow: none;
+  font-weight: 700;
+}
+
+.studio-sidebar-compact .studio-account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .375rem .5rem;
+  padding: .5rem .5rem 0;
+  font-size: .875rem;
+}
+
+@media (max-width: 650px) {
+  .studio > .studio-sidebar-compact nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 [data-sonner-toast] [data-close-button] {
   min-height: 0;
   padding: 0;

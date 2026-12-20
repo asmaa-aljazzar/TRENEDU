@@ -4,12 +4,12 @@ import WorkspaceSidebar from "../components/shared/WorkspaceSidebar";
 import { useResource } from "../hooks/useApi";
 
 const links = [
-  { to: "/admin/dashboard", text: "Dashboard" },
-  { to: "/admin/transactions", text: "Transactions" },
-  { to: "/admin/users", text: "Users" },
-  { to: "/admin/instructor-approvals", text: "Instructor approvals" },
-  { to: "/admin/course-approvals", text: "Course approvals" },
-  { to: "/admin/categories", text: "Categories" },
+  { to: "/admin/dashboard", text: "Dashboard", icon: "dashboard" },
+  { to: "/admin/users", text: "Users", icon: "students" },
+  { to: "/admin/instructor-approvals", text: "Instructor approvals", icon: "profile" },
+  { to: "/admin/course-approvals", text: "Course approvals", icon: "check" },
+  { to: "/admin/categories", text: "Categories", icon: "courses" },
+  { to: "/admin/transactions", text: "Transactions", icon: "payments" },
 ];
 
 export default function AdminLayout() {
@@ -21,9 +21,9 @@ export default function AdminLayout() {
     return <Navigate replace to="/login" state={{ from: location.pathname + location.search }} />;
   }
 
-  return <div className="studio">
+  return <div className="studio admin-studio">
     <a className="button skip-content" href="#admin-content">Skip to content</a>
-    {isAdmin && <WorkspaceSidebar label="Admin workspace" name={session.data.name} links={links} />}
+    {isAdmin && <WorkspaceSidebar label="Admin workspace" name={session.data.name} links={links} compact />}
     <main id="admin-content" tabIndex={-1} className="workspace">
       <RequestState resource={session}>
         {isAdmin ? <Outlet context={{ user: session.data }} /> :

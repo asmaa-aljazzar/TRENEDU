@@ -10,9 +10,9 @@ export function Studio() {
   if (session.error?.response?.status === 401) {
     return <Navigate replace to="/login" state={{ from: location.pathname + location.search }} />
   }
-  return <div className="studio">
+  return <div className="studio instructor-studio">
     <a className="button skip-content" href="#studio-content">Skip to content</a>
-    {session.data?.role === 'instructor' && <WorkspaceSidebar label="Instructor workspace" name={session.data.name} links={instructorLinks} />}
+    {session.data?.role === 'instructor' && <WorkspaceSidebar label="Instructor workspace" name={session.data.name} links={instructorLinks} compact />}
     <main id="studio-content" tabIndex={-1} className="workspace"><RequestState resource={session}>
       {session.data?.role === 'instructor' ? <Outlet /> :
         <Heading label="Creator’s Studio" title="Instructor access required">Sign in with an instructor account to open this workspace.</Heading>}

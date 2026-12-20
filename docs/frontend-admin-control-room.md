@@ -1,0 +1,7 @@
+# Admin Platform Control Room
+
+- `/admin/dashboard` now has a cinematic header, shortcuts for course review and users, four platform totals, a three- or six-month registration chart, and a course satisfaction panel. The sidebar uses the compact workspace spacing, role-specific icons, and a bottom account row on desktop. Recent transactions and recorded course revenue remain below the charts.
+- `client/src/pages/AdminDashboard.jsx`, its CSS module, `client/src/layouts/AdminLayout.jsx`, and `client/src/styles/index.css` implement the interface. `GET /api/admin/dashboard` exposes the additive `analytics` payload through the admin dashboard controller and resource.
+- Registration buckets cover the current UTC month and the preceding five, using creation dates of accounts that are still in the platform. Course satisfaction uses visible reviews on published, non-deleted courses. The percentage is the share of ratings with four or five stars. The learner count counts each reviewer with at least one such rating once. The chart uses the full star distribution.
+- Run the client and Laravel locally, sign in as an admin, and open `/admin/dashboard`. The live local database supplied the account totals, monthly registrations, rating distribution, and transactions. Both period controls worked. At 390 × 844 the page had no horizontal overflow. The production build, targeted ESLint, and four admin dashboard feature tests passed. Vite reported a bundle-size warning.
+- See [the header photo update](frontend-admin-control-room-photo.md) for the final visual.

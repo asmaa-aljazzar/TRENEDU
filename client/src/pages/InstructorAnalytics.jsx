@@ -1,9 +1,17 @@
 import Dropdown from "../components/shared/Dropdown";
+import DashboardIcon from "../components/student/StudentDashboard/DashboardIcon";
 import { Link, useSearchParams } from "react-router-dom";
 import { usePaymentResource as useResource } from "../features/payments/paymentView.js";
 import styles from "../features/payments/Payments.module.css";
 import { AssessmentReport, CourseReviews, EnrollmentReport, ReportContent } from "../features/reporting/ReportSections.jsx";
 import { fetchInstructorReporting, ownedCourse } from "../features/reporting/instructorReports.js";
+import studio from "./InstructorAnalytics.module.css";
+
+const shortcuts = [
+  { title: "Add a lesson", description: "Build out your course content", icon: "film", to: "/instructor/courses#course-lessons" },
+  { title: "Create an assessment", description: "Set an assignment or quiz", icon: "assignments", to: "/instructor/quizzes" },
+  { title: "Review submissions", description: "Grade work and share feedback", icon: "feedback", to: "/instructor/submissions" },
+];
 
 function TeachingReport({ dashboard, courses }) {
   const [search, setSearch] = useSearchParams();
@@ -26,47 +34,54 @@ function TeachingReport({ dashboard, courses }) {
     .slice(0, 5)
     .map((item) => [item.title, item.enrollments_count]);
   const metrics = [
-    ["Owned courses", dashboard.totals.courses.total],
-    ["Enrollment records", dashboard.totals.enrollments.total],
-    ["Pending submissions", dashboard.totals.pending_submissions],
+    ["Owned courses", dashboard.totals.courses.total, "courses", "/instructor/courses"],
+    ["Enrollment records", dashboard.totals.enrollments.total, "students", "/instructor/enrolled-students"],
+    ["Pending submissions", dashboard.totals.pending_submissions, "feedback", "/instructor/submissions"],
   ];
   return (
     <>
-      <nav className={`${styles.actions} ${styles.dashboardActions}`} aria-label="Instructor actions">
-        <Link className="button" to="/instructor/courses#new-course">Create a course</Link>
-        <Link className="button secondary" to="/instructor/courses#course-lessons">Add a lesson</Link>
-        <Link className="button secondary" to="/instructor/quizzes">
-          Create an assignment or quiz
-        </Link>
-      </nav>
-      <div className={styles.metrics}>
-        {metrics.map(([label, value]) => <section className={styles.panel} key={label}>
-          <h2>{label}</h2><strong>{value}</strong>
-          {label === "Pending submissions" && <p><Link className="button secondary" to="/instructor/submissions">Open grading queue</Link></p>}
-        </section>)}
-      </div>
-      <div className={styles.charts}>
+      <section className={studio.section} aria-labelledby="studio-snapshot">
+        <div className={studio.sectionHeading}>
+          <h2 id="studio-snapshot">Studio snapshot</h2>
+          <Link className={studio.textLink} to="/instructor/course-performance">Course performance <DashboardIcon name="arrow" size={16} /></Link>
+        </div>
+        <ul className={studio.metrics}>
+          {metrics.map(([label, value, icon, to]) => <li key={label}>
+            <Link className={studio.metric} to={to}>
+              <span className={studio.icon}><DashboardIcon name={icon} /></span>
+              <span><strong>{value}</strong><span className={studio.metricLabel}>{label}</span></span>
+              <DashboardIcon name="arrow" size={16} />
+            </Link>
+          </li>)}
+        </ul>
+      </section>
+      <div className={`${styles.charts} ${studio.charts}`}>
         <BarChart title="Course status" rows={courseStatuses} />
         <BarChart title="Enrollment status" rows={enrollmentStatuses} />
         <BarChart title="Enrollments by course" rows={courseEnrollments} empty="No course enrollments yet." />
       </div>
-      {courses.length === 0 ? <p>No courses are available for reporting.</p> : (
-        <div className={styles.filter}>
-          <Dropdown label="Course" value={course?.id ?? ""} onChange={value => setSearch({ course: value })}>
-            {!course && <option value="" disabled>Select a course you own</option>}
-            {courses.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
-          </Dropdown>
+      <section className={studio.section} aria-labelledby="studio-course-insights">
+        <div className={studio.sectionHeading}>
+          <h2 id="studio-course-insights">Course insights</h2>
         </div>
-      )}
-      {!course && courses.length > 0 && <p role="alert">The requested course is unavailable for this account.</p>}
-      {course && (
-        <div className={styles.reportSections} key={course.id}>
-          <Link className="button secondary" to={`/instructor/enrolled-students?course=${course.id}`}>View selected course roster</Link>
-          <EnrollmentReport coursePath={coursePath} />
-          <AssessmentReport coursePath={coursePath} />
-          <CourseReviews coursePath={coursePath} />
-        </div>
-      )}
+        {courses.length === 0 ? <p>No courses are available for reporting.</p> : (
+          <div className={styles.filter}>
+            <Dropdown label="Course" value={course?.id ?? ""} onChange={value => setSearch({ course: value })}>
+              {!course && <option value="" disabled>Select a course you own</option>}
+              {courses.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+            </Dropdown>
+          </div>
+        )}
+        {!course && courses.length > 0 && <p role="alert">The requested course is unavailable for this account.</p>}
+        {course && (
+          <div className={styles.reportSections} key={course.id}>
+            <Link className={studio.textLink} to={`/instructor/enrolled-students?course=${course.id}`}>View selected course roster <DashboardIcon name="arrow" size={16} /></Link>
+            <EnrollmentReport coursePath={coursePath} />
+            <AssessmentReport coursePath={coursePath} />
+            <CourseReviews coursePath={coursePath} />
+          </div>
+        )}
+      </section>
     </>
   );
 }
@@ -95,12 +110,28 @@ function BarChart({ title, rows, empty }) {
 export default function InstructorAnalytics() {
   const resource = useResource(fetchInstructorReporting);
   return (
-    <section className={styles.page} aria-labelledby="teaching-overview">
-      <div className={styles.content}>
-        <h1 id="teaching-overview">Instructor dashboard</h1>
-        <p className={styles.muted}>Review enrollment, learner progress, assessments, and ratings for your courses.</p>
-        <ReportContent resource={resource} loadingVariant="dashboard">{(data) => <TeachingReport {...data} />}</ReportContent>
-      </div>
+    <section className={studio.dashboard} aria-labelledby="teaching-overview">
+      <header className={studio.hero}>
+        <div className={studio.heroContent}>
+          <p className={studio.kicker}>Instructor dashboard</p>
+          <h1 id="teaching-overview">Creator’s Studio</h1>
+          <p>Build courses, review student work, and follow your teaching progress.</p>
+          <Link className="button secondary" to="/instructor/courses#new-course">
+            <DashboardIcon name="camera" /> Create a course
+          </Link>
+        </div>
+        <div className={studio.heroPhoto} aria-hidden="true" />
+      </header>
+      <nav className={studio.shortcuts} aria-label="Instructor actions">
+        {shortcuts.map(({ title, description, icon, to }) => (
+          <Link className={studio.shortcut} to={to} key={to}>
+            <span className={studio.icon}><DashboardIcon name={icon} /></span>
+            <span><strong>{title}</strong><small>{description}</small></span>
+            <DashboardIcon name="arrow" size={16} />
+          </Link>
+        ))}
+      </nav>
+      <ReportContent resource={resource} loadingVariant="dashboard">{(data) => <TeachingReport {...data} />}</ReportContent>
     </section>
   );
 }

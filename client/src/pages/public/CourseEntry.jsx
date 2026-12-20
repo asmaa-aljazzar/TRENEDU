@@ -59,12 +59,36 @@ export function CourseEntry({ catalogPath = '/courses' }) {
   </div>
 }
 
+function CourseAccessPanel({ title, children, feedback }) {
+  return <section className="panel course-entry__access" aria-labelledby="course-access-title">
+    <div className="course-entry__access-content">
+      <div>
+        <h2 id="course-access-title">{title}</h2>
+        <p>Enroll to unlock the lessons and course resources.</p>
+      </div>
+      <div className="actions">{children}</div>
+    </div>
+    {feedback}
+  </section>
+}
+
 function CourseActions({ course, coursePath }) {
   const session = useResource('/user')
-  const enrollment = useMutation()
   const user = session.data
   const eligible = ['student', 'instructor'].includes(user?.role) && user.id !== course.instructor?.id
   const lessons = useResource(eligible ? `/student/courses/${course.id}/lessons` : null, true, user?.id)
+  const hasAccess = Array.isArray(lessons.data)
+  const curriculum = hasAccess ? studentLessonLinks(course, lessons.data) : (course.lesson_preview ?? [])
+
+  return <>
+    {!hasAccess && <EnrollmentAction course={course} coursePath={coursePath}
+      session={session} eligible={eligible} lessons={lessons} />}
+    <CourseCurriculum lessons={curriculum} hasAccess={hasAccess} />
+  </>
+}
+
+function EnrollmentAction({ course, coursePath, session, eligible, lessons }) {
+  const enrollment = useMutation()
 
   async function enroll() {
     if (enrollment.pending) return
@@ -77,49 +101,57 @@ function CourseActions({ course, coursePath }) {
   }
 
   if (session.error?.response?.status === 401) {
-    return <Link className="button" to="/login" state={{ from: coursePath }}>
-      {course.is_free ? 'Log in to enroll' : 'Log in to purchase'}
-    </Link>
+    return <CourseAccessPanel title={course.is_free ? 'Free enrollment' : 'Course enrollment'}>
+      <Link className="button" to="/login" state={{ from: coursePath }}>
+        {course.is_free ? 'Log in to enroll' : 'Log in to purchase'}
+      </Link>
+    </CourseAccessPanel>
   }
 
   if (isVerificationRequired(session.error)) {
-    return <Link className="button" to="/verify-email" state={{ from: coursePath }}>Verify your email</Link>
+    return <CourseAccessPanel title="Verify your account to enroll">
+      <Link className="button" to="/verify-email" state={{ from: coursePath }}>Verify your email</Link>
+    </CourseAccessPanel>
   }
 
-  if (!user) return <RequestState resource={session} loadingLabel="Checking your session…" compact />
+  if (!session.data) return <RequestState resource={session} loadingLabel="Checking your session…" compact />
   if (!eligible) return null
-
-  // This endpoint returns lessons only after Laravel verifies enrollment for this course.
-  if (Array.isArray(lessons.data)) {
-    const lessonLinks = studentLessonLinks(course, lessons.data)
-    const firstLesson = lessonLinks[0]
-    const minutes = lessonLinks.reduce((total, lesson) => total + (lesson.study_minutes ?? 0), 0)
-    return <section className="panel course-entry__lessons" aria-labelledby="course-lessons-title">
-      <div className="course-entry__lessons-heading">
-        <div>
-          <h2 id="course-lessons-title">Course lessons</h2>
-          {firstLesson && <p className="course-entry__curriculum-summary">
-            {lessonLinks.length} {lessonLinks.length === 1 ? 'lesson' : 'lessons'}
-            {minutes > 0 && <> · {formatStudyTime(minutes)} estimated study time</>}
-          </p>}
-        </div>
-        {firstLesson && <Link className="button" to={firstLesson.path}>Open first lesson</Link>}
-      </div>
-      {firstLesson ? <CourseLessonLinks lessons={lessonLinks} />
-        : <p>You’re enrolled. Lessons will appear here when they’re available.</p>}
-    </section>
-  }
 
   if (lessons.error?.response?.status !== 403) {
     return <RequestState resource={lessons} loadingLabel="Checking course access…" compact />
   }
 
-  return <div className="actions">
+  return <CourseAccessPanel title={course.is_free ? 'Free enrollment' : 'Course enrollment'}
+    feedback={<MutationState mutation={enrollment} />}>
     {course.is_free
       ? <button className="button" type="button" onClick={enroll} disabled={enrollment.pending}>
           {enrollment.pending ? 'Enrolling…' : 'Enroll for free'}
         </button>
       : <Link className="button" to={coursePath + '/checkout'}>Continue to checkout</Link>}
-    <MutationState mutation={enrollment} />
-  </div>
+  </CourseAccessPanel>
+}
+
+function CourseCurriculum({ lessons, hasAccess }) {
+  const minutes = lessons.reduce((total, lesson) => total + (lesson.study_minutes ?? 0), 0)
+  const firstLesson = lessons[0]
+
+  return <section className="panel course-entry__lessons" aria-labelledby="course-lessons-title">
+    <div className="course-entry__lessons-heading">
+      <div>
+        <div className="course-entry__curriculum-title">
+          <h2 id="course-lessons-title">Course lessons</h2>
+          <span className={hasAccess ? 'course-entry__enrolled' : 'course-entry__preview'}>
+            {hasAccess ? 'Enrolled' : 'Preview'}
+          </span>
+        </div>
+        <p className="course-entry__curriculum-summary">
+          {lessons.length} {lessons.length === 1 ? 'lesson' : 'lessons'}
+          {minutes > 0 && <> · {formatStudyTime(minutes)} estimated study time</>}
+        </p>
+      </div>
+      {firstLesson?.path && <Link className="button" to={firstLesson.path}>Open first lesson</Link>}
+    </div>
+    {firstLesson ? <CourseLessonLinks lessons={lessons} />
+      : <p>Lessons will appear here when they’re available.</p>}
+  </section>
 }

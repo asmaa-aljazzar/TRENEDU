@@ -1,6 +1,6 @@
 import Dropdown from "../../components/shared/Dropdown";
-import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { Heading, MutationState, RequestState } from "../../components/shared/ui";
 import { useConfirmation } from "../../components/shared/confirmation/confirmationContext";
 import { useMutation, useResource } from "../../hooks/useApi";
@@ -20,11 +20,19 @@ const courseStatuses = {
 
 export default function InstructorCourses() {
   const courses = useResource(coursesPath, true);
+  const { hash } = useLocation();
   const [search, setSearch] = useSearchParams();
   const requested = search.get("course");
   const selected = requested === null
     ? courses.data?.find((course) => ["draft", "rejected"].includes(course.status)) ?? courses.data?.[0]
     : courses.data?.find((course) => String(course.id) === requested);
+
+  useEffect(() => {
+    if (courses.loading || !["#new-course", "#course-lessons"].includes(hash)) return;
+    const section = document.getElementById(hash.slice(1));
+    section?.focus({ preventScroll: true });
+    section?.scrollIntoView({ block: "start" });
+  }, [hash, courses.loading]);
 
   function showCourse(course) {
     courses.reload();
@@ -36,7 +44,7 @@ export default function InstructorCourses() {
     <RequestState resource={courses}>
       <div className="instructor-course-builder">
         <NewCourse onCreated={showCourse} />
-        <section className="panel" id="course-lessons" aria-labelledby="course-lectures">
+        <section className="panel" id="course-lessons" aria-labelledby="course-lectures" tabIndex={-1}>
           <h2 id="course-lectures">Course lessons</h2>
           {courses.data?.length ? <>
             <Dropdown label="Course" value={selected?.id ?? ""} onChange={value => setSearch({ course: value })}>
@@ -81,7 +89,7 @@ function NewCourse({ onCreated }) {
     }
   }
 
-  return <section className="panel" id="new-course" aria-labelledby="new-course-title">
+  return <section className="panel" id="new-course" aria-labelledby="new-course-title" tabIndex={-1}>
     <h2 id="new-course-title">Create a course</h2>
     <p>Start with a draft, then add lessons and submit the course for review.</p>
     <RequestState resource={categories}>

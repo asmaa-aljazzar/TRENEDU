@@ -96,8 +96,8 @@ export default function StudentNavbar({ studentName, role = "student" }) {
 
   return (
     <header className="student-navbar" onKeyDown={dismissMenu}>
-      <Link className="dashboard-brand" to={instructor ? "/instructor/analytics" : "/student/dashboard"} onClick={() => setMenuOpen(false)}
-        aria-label="TRENEDU dashboard">
+      <Link className="dashboard-brand" to="/" onClick={() => setMenuOpen(false)}
+        aria-label="TRENEDU home">
         <span className="dashboard-brand-mark"><DashboardIcon name="focus" size={20} /></span>
         <span>TRENEDU<span className="dashboard-brand-dot">.</span></span>
       </Link>
