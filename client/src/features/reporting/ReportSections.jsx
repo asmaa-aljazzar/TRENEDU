@@ -21,9 +21,9 @@ function ReportList({ path, empty, children }) {
         <>
           {data.length ? children(data, meta) : <p>{empty}</p>}
           {meta.last_page > 1 && <nav className={styles.actions} aria-label="Report pages">
-            <button className={styles.secondary} disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
+            <button className="button secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
             <span>Page {meta.current_page} of {meta.last_page}</span>
-            <button className={styles.secondary} disabled={page >= meta.last_page} onClick={() => setPage(page + 1)}>Next</button>
+            <button className="button secondary" disabled={page >= meta.last_page} onClick={() => setPage(page + 1)}>Next</button>
           </nav>}
         </>
       )}

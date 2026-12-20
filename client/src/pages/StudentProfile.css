@@ -14,13 +14,7 @@ body:has(.student-profile-page) {
 }
 
 .student-profile-heading .profile-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
   margin-bottom: 18px;
-  color: var(--dashboard-accent-deep);
-  font-size: 13px;
-  font-weight: 700;
 }
 
 .profile-back svg { transform: rotate(180deg); }
@@ -73,21 +67,6 @@ body:has(.student-profile-page) {
 .profile-verification { display: flex; align-items: center; gap: 5px; }
 .profile-verification svg { color: var(--dashboard-accent); }
 
-.profile-button {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 39px;
-  padding: 7px 13px;
-  border: 1px solid var(--dashboard-line);
-  border-radius: 7px;
-  background: var(--dashboard-panel);
-  color: var(--dashboard-accent-deep);
-  font-weight: 700;
-}
-
-.profile-button:hover:not(:disabled) { background: var(--dashboard-tinted); }
-.profile-button:disabled { cursor: default; opacity: .65; }
 .profile-retry { margin-top: 12px; }
 
 .profile-form { display: grid; gap: 15px; margin-top: 18px; }
@@ -108,14 +87,6 @@ body:has(.student-profile-page) {
 
 .profile-field [aria-invalid="true"] { border-color: var(--dashboard-accent); }
 .profile-actions { display: flex; flex-wrap: wrap; gap: 9px; }
-.student-dashboard .profile-button-primary {
-  border-color: var(--dashboard-accent);
-  background: var(--dashboard-accent);
-  color: var(--dashboard-panel);
-}
-.student-dashboard .profile-button-primary:hover:not(:disabled) {
-  background: var(--dashboard-accent-deep);
-}
 
 .student-profile-page .profile-error { color: var(--dashboard-accent-deep); font-size: 13px; }
 .student-profile-page .profile-success { margin-top: 15px; color: #376649; font-weight: 700; }

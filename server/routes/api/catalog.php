@@ -5,6 +5,7 @@ use App\Http\Controllers\Catalog\CatalogInstructorController;
 use Illuminate\Support\Facades\Route;
 
 Route::name('catalog.')->group(function () {
+    Route::get('categories', [CatalogCourseController::class, 'categories'])->name('categories.index');
     Route::get('instructors', [CatalogInstructorController::class, 'index'])->name('instructors.index');
     Route::get('instructors/{instructor}', [CatalogInstructorController::class, 'show'])
         ->whereNumber('instructor')->name('instructors.show');

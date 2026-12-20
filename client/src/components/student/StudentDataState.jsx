@@ -36,7 +36,7 @@ export default function StudentDataState({ error, retry }) {
   return (
     <section className="dashboard-panel profile-card">
       <p className="profile-error" role="alert">{message}</p>
-      <button type="button" className="profile-button profile-retry" onClick={retry}>Try again</button>
+      <button type="button" className="secondary profile-retry" onClick={retry}>Try again</button>
     </section>
   );
 }

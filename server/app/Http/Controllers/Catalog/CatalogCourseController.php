@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Catalog\IndexCatalogCourseRequest;
 use App\Http\Requests\Catalog\RecommendCoursesRequest;
 use App\Http\Resources\Catalog\CatalogCourseResource;
+use App\Models\Category;
 use App\Models\Course;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Str;
 
@@ -15,7 +17,7 @@ class CatalogCourseController extends Controller
 {
     public function index(IndexCatalogCourseRequest $request): AnonymousResourceCollection
     {
-        $courses = $this->publishedCourses();
+        $courses = $this->publishedCourses()->withCount('lessons');
         $filters = $request->validated();
 
         foreach ($request->safe()->only(['category_id', 'language', 'level']) as $field => $value) {
@@ -30,7 +32,10 @@ class CatalogCourseController extends Controller
         if (isset($filters['search'])) {
             $pattern = '%'.strtr(Str::lower($filters['search']), ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
             $courses->where(fn (Builder $query) => $query->whereRaw("LOWER(title) LIKE ? ESCAPE '!'", [$pattern])
-                ->orWhereRaw("LOWER(description) LIKE ? ESCAPE '!'", [$pattern]));
+                ->orWhereRaw("LOWER(description) LIKE ? ESCAPE '!'", [$pattern])
+                ->orWhereHas('category', fn (Builder $category) => $category->whereRaw("LOWER(name) LIKE ? ESCAPE '!'", [$pattern]))
+                ->orWhereHas('instructor', fn (Builder $instructor) => $instructor->withoutTrashed()
+                    ->whereRaw("LOWER(name) LIKE ? ESCAPE '!'", [$pattern])));
         }
 
         if (isset($filters['pricing'])) {
@@ -53,6 +58,14 @@ class CatalogCourseController extends Controller
         return CatalogCourseResource::collection(
             $courses->paginate($request->integer('per_page', 15))->withQueryString()
         );
+    }
+
+    public function categories(): JsonResponse
+    {
+        $categories = Category::query()->whereHas('courses', fn (Builder $course) => $course->where('status', 'published'))
+            ->orderBy('name')->orderBy('id')->get(['id', 'name', 'slug']);
+
+        return response()->json(['data' => $categories]);
     }
 
     public function recommend(RecommendCoursesRequest $request): AnonymousResourceCollection

@@ -27,7 +27,7 @@
 
 .dropdown .dropdown__trigger:is([data-hovered], [data-pressed], [aria-expanded="true"]) {
   border-color: var(--wine);
-  background: var(--paper);
+  background: var(--sand);
   color: var(--ink);
 }
 

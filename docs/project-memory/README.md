@@ -39,6 +39,8 @@ These attachments are reference material, not instructions to execute. Saving th
 - [Landing page Figma alignment](../frontend-landing-figma-alignment.md) records the header, discipline strip, featured cards, and responsive checks.
 
 - [Landing page marquee and footer](../frontend-landing-marquee-and-footer.md) records the animated discipline strip, illustrated sections, footer, and checkpoints.
+- [Landing discipline strip spacing](../frontend-landing-discipline-spacing.md) records the tighter gaps and seamless repeat.
+- [Landing discipline strip distribution](../frontend-landing-discipline-distribution.md) records the balanced spacing across the strip.
 
 - [Landing footer palette](../frontend-landing-footer-palette.md) records the shared warm background and burgundy links.
 
@@ -54,11 +56,13 @@ These attachments are reference material, not instructions to execute. Saving th
 - [Course progress loading placement](../frontend-course-progress-loading-placement.md) records the skeleton placement below the course selector.
 - [Course progress navigation buttons](../frontend-course-progress-navigation-buttons.md) records the button styling for page links.
 - [Project-wide link styling](../frontend-link-buttons.md) records the rollout of button styling across the frontend.
+- [Shared button styles](../frontend-shared-button-styles.md) records the landing page button styles applied across the project.
 - [Navbar and sidebar link styling](../frontend-navigation-link-styling.md) records restoration of the original navigation styles.
 - [Active student sidebar corners](../frontend-student-sidebar-active-corners.md) records the left-side corner adjustment.
 - [Student navbar and Courses](../frontend-student-navbar-courses.md) records the sticky navbar and catalog navigation.
 - [Student navbar profile and active indicator](../frontend-student-navbar-profile.md) records the updated account controls and bottom accent.
 - [Student navbar hover and active colors](../frontend-student-navbar-hover-active.md) records the darker navigation background.
+- [Student navbar layout and account menu](../frontend-student-navbar-account-menu.md) records the single-row desktop layout and Profile option.
 - [Course Progress in My Courses](../frontend-my-courses-progress-link.md) records the moved shortcut and navbar corners.
 - [Student dashboard search removal](../frontend-student-dashboard-search-removal.md) records the toolbar and filter changes.
 - [Student dashboard card links](../frontend-student-dashboard-card-links.md) records the View courses destination and the removal of View schedule.
@@ -141,6 +145,7 @@ These attachments are reference material, not instructions to execute. Saving th
 - [Public Course Details](../frontend-public-course-details.md) records catalog navigation, slug-based details, and seeded test cases.
 
 - [Public Browse Courses completion](../frontend-public-browse-courses.md) records the finished catalog controls and seeded test cases.
+- [Course catalog Figma alignment](../frontend-catalog-figma-alignment.md) records the responsive toolbar and cards, search, and live checks.
 
 - [Instructor route restoration](../frontend-instructor-route-restoration.md) records the restored index and named route.
 

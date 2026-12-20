@@ -20,7 +20,7 @@ export default function AdminTransaction() {
 
   return (
     <section className={styles.page} aria-labelledby="transaction-title"><div className={styles.content}>
-      <Link className={styles.secondary} to={{ pathname: "/admin/transactions", search: search.toString() }}>
+      <Link className="button secondary" to={{ pathname: "/admin/transactions", search: search.toString() }}>
         Back to transactions
       </Link>
       <section className={`${styles.panel} ${styles.listPanel}`}>

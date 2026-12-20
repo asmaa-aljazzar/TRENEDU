@@ -36,7 +36,7 @@ export default function WorkspaceSidebar({ label, name, links }) {
     </nav>
     <div className="studio-account">
       <strong>{name}</strong>
-      <button type="button" className="text-button" disabled={logout.pending} onClick={signOut}>Log out</button>
+      <button type="button" className="secondary" disabled={logout.pending} onClick={signOut}>Log out</button>
       <MutationState mutation={logout} />
     </div>
   </aside>

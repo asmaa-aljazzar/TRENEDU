@@ -19,6 +19,9 @@
 
 .enrolled-students :is(button, select) {
   max-width: 100%;
+}
+
+.enrolled-students select {
   font: inherit;
   padding: 6px 10px;
 }

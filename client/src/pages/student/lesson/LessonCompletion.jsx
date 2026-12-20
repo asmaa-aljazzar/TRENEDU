@@ -85,7 +85,7 @@ export default function LessonCompletion({ courseId, lessonId }) {
                 type="button"
                 className={
                     isCompleted
-                        ? "lesson-completion__button lesson-completion__button--undo"
+                        ? "secondary lesson-completion__button"
                         : "lesson-completion__button"
                 }
                 onClick={toggleCompletion}
