@@ -4,7 +4,7 @@ return [
     [
         'title' => 'The Art of Seeing', 'category' => 'Photography', 'image' => 'photography',
         'instructor' => 'maya', 'level' => 'beginner', 'price' => 0,
-        'videos' => [1 => 'TZ-0_bSdpUI'],
+        'videos' => [1 => 'TZ-0_bSdpUI', 2 => '7qWCgB4yOMs', 3 => 'gZrqfAuCwxU'],
         'description' => 'Build a small documentary photography series using available light, deliberate framing, and a consistent point of view. Photograph one familiar place three ways, then edit your strongest frames into a sequence that can stand on its own.',
         'lessons' => [
             ['Read the light', 'Choose a subject next to a window. Before touching the camera, trace where the shadow begins and notice whether its edge is hard or soft. Photograph the subject from the light side and the shadow side, exposing for the same point in each frame. Compare how the direction changes the apparent shape.'],
@@ -17,7 +17,7 @@ return [
     [
         'title' => 'Cinematic Filmmaking', 'category' => 'Filmmaking', 'image' => 'filmmaking',
         'instructor' => 'andre', 'level' => 'intermediate', 'price' => 49,
-        'videos' => [1 => 'iW0bKUfvH2c'],
+        'videos' => [1 => 'iW0bKUfvH2c', 2 => 'oNePOOLv-ew', 3 => 'kDzUx6t09tg'],
         'description' => 'Plan and shoot a narrative scene with a small crew. Use blocking, screen direction, and purposeful coverage to carry a performance from the storyboard through the final cut.',
         'lessons' => [
             ['Block the scene for camera', 'Rehearse the scene without equipment and mark the moment each character changes their mind. Choices about distance, eye line, and position should support that turn. Sketch the camera axis once the movement feels natural.'],
@@ -30,7 +30,7 @@ return [
     [
         'title' => 'The Editor’s Eye', 'category' => 'Editing', 'image' => 'editing',
         'instructor' => 'juno', 'level' => 'beginner', 'price' => 35,
-        'videos' => [2 => 'FVR8zz8ci2k'],
+        'videos' => [1 => 'UheGslX7P7I', 2 => 'FVR8zz8ci2k', 3 => '3Q3eITC01Fg'],
         'description' => 'Turn a folder of rushes into a short film with a point of view. Learn video editing from selects and continuity through sound bridges, rhythm, and a clean final export.',
         'lessons' => [
             ['Organize your selects', 'Make bins by scene or idea and mark usable moments instead of trimming every shot immediately. Build a selects sequence in source order so useful context stays visible. Duplicate the sequence before rearranging it.'],
@@ -43,7 +43,7 @@ return [
     [
         'title' => 'Color as Story', 'category' => 'Editing', 'image' => 'color',
         'instructor' => 'juno', 'level' => 'intermediate', 'price' => 59,
-        'videos' => [1 => 'OrEcXbET1Y4'],
+        'videos' => [1 => 'OrEcXbET1Y4', 2 => 'T-nwfxnKtDg', 3 => 'lINVnA3rVIE'],
         'description' => 'Use color grading to support the emotional arc of a scene. Balance exposure, match shots, and build a restrained look that holds together across skin tones and lighting changes.',
         'lessons' => [
             ['Balance before styling', 'Set the input color space for each clip, then correct exposure and white balance. Use a waveform to judge where important values sit and check a neutral object when the scene contains one. Keep corrective work separate from the look.'],
@@ -56,7 +56,7 @@ return [
     [
         'title' => 'Shape the Light', 'category' => 'Photography', 'image' => 'lighting',
         'instructor' => 'maya', 'level' => 'intermediate', 'price' => 39,
-        'videos' => [2 => 'fM6ADmsuYhU'],
+        'videos' => [1 => '176CAlAFk5A', 2 => 'fM6ADmsuYhU', 3 => 'GWEdZoTYh24'],
         'description' => 'Make dimensional portraits with one light and a modest kit. Practice light placement, negative fill, background separation, and simple adjustments you can repeat on location.',
         'lessons' => [
             ['Separate size from distance', 'Place a diffused light close to your subject and note the shadow edge and brightness falloff. Move it farther away and compensate for exposure. Compare the edge and how much light now reaches the background.'],
@@ -69,6 +69,7 @@ return [
     [
         'title' => 'Street Photography on Mobile', 'category' => 'Photography', 'image' => 'mobile',
         'instructor' => 'maya', 'level' => 'beginner', 'price' => 0,
+        'videos' => [1 => '4RqR_OgjXc4', 2 => 'KM293BICo5A', 3 => 'PT6iX18UiE8'],
         'description' => 'Build a street photography essay with the camera you already carry. Learn exposure lock, pre-framing, and respectful ways to work in public while following light, gesture, and repetition.',
         'lessons' => [
             ['Lock focus and exposure', 'Pick a plane where the subject is likely to pass. Lock focus and exposure on that plane where your camera app supports it, then protect important highlights. Shoot a brief comparison using automatic exposure to see what changes.'],
@@ -81,6 +82,7 @@ return [
     [
         'title' => 'Shoot a Story in 30 Seconds', 'category' => 'Storytelling', 'image' => 'content',
         'instructor' => 'andre', 'level' => 'beginner', 'price' => 29,
+        'videos' => [1 => 'Jw_ysaoVlt4', 2 => 'tvqjp1CxxD8', 3 => 'f2pCypnmUis'],
         'description' => 'Practice visual storytelling in a vertical frame. Build a readable opening image, a clear change in the middle, and an ending that pays off the setup in just thirty seconds.',
         'lessons' => [
             ['Open on an action', 'List three visible ways to introduce your subject without explaining them in dialogue. Try the clearest action in the first shot. Keep the essential part of the frame away from where interface elements may cover it.'],
@@ -93,6 +95,7 @@ return [
     [
         'title' => 'A Creative Identity', 'category' => 'Content Creation', 'image' => 'branding',
         'instructor' => 'andre', 'level' => 'all_levels', 'price' => 0,
+        'videos' => [1 => 'BitAhI6LNrs', 2 => 'Yv2TYvrpg-Q', 3 => '2aEHJswyGlQ'],
         'description' => 'Build a focused portfolio that communicates the work you want to make next. Edit your content creation projects into concise case studies with a consistent visual voice.',
         'lessons' => [
             ['Define your point of view', 'Describe the subjects, working conditions, and visual choices that repeat in your strongest work. Use examples to ground the observation. Turn one recurring choice into a practical criterion for your next project.'],
