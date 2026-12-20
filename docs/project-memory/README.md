@@ -140,6 +140,7 @@ These attachments are reference material, not instructions to execute. Saving th
 - [Landing page marquee and footer](../frontend-landing-marquee-and-footer.md) records the animated discipline strip, illustrated sections, footer, and checkpoints.
 - [Landing discipline strip spacing](../frontend-landing-discipline-spacing.md) records the tighter gaps and seamless repeat.
 - [Landing discipline strip distribution](../frontend-landing-discipline-distribution.md) records the balanced spacing across the strip.
+- [Landing hero and strip viewport fit](../frontend-landing-hero-strip-viewport.md) records the sizing and browser checks.
 
 - [Landing footer palette](../frontend-landing-footer-palette.md) records the shared warm background and burgundy links.
 - [Landing footer social media](../frontend-landing-footer-social.md) records the replacement section and account URL settings.
