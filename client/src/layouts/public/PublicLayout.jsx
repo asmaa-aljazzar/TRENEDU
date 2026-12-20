@@ -12,7 +12,29 @@ const accountLinks = {
   admin: { path: '/admin/dashboard', label: 'Admin dashboard' },
 };
 
-function LandingFooter({ account }) {
+const socialLinks = [
+  {
+    label: 'Instagram',
+    url: import.meta.env.VITE_SOCIAL_INSTAGRAM_URL,
+    icon: <g fill="none" stroke="currentColor" strokeWidth="1.8">
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.4" cy="6.8" r="1" fill="currentColor" stroke="none" />
+    </g>,
+  },
+  {
+    label: 'LinkedIn',
+    url: import.meta.env.VITE_SOCIAL_LINKEDIN_URL,
+    icon: <path d="M5.5 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM4 9h3v12H4zm6 0h3v1.5c.7-1.1 1.8-1.7 3.3-1.7 2.8 0 4.2 1.7 4.2 4.7V21h-3v-7c0-1.5-.6-2.4-2-2.4S13 12.7 13 14v7h-3z" />,
+  },
+  {
+    label: 'Facebook',
+    url: import.meta.env.VITE_SOCIAL_FACEBOOK_URL,
+    icon: <path d="M14 22v-9h3l.5-3H14V8.1c0-1 .3-1.6 1.7-1.6H18V3.8a20 20 0 0 0-2.6-.2c-2.6 0-4.4 1.6-4.4 4.6V10H8v3h3v9z" />,
+  },
+];
+
+function LandingFooter() {
   return <footer className="landing-footer">
     <div className="landing-footer__grid">
       <div className="landing-footer__intro">
@@ -25,11 +47,17 @@ function LandingFooter({ account }) {
         <Link to="/categories">Categories</Link>
         <Link to="/instructors">Instructors</Link>
       </nav>
-      <nav className="landing-footer__links" aria-labelledby="landing-footer-account">
-        <h2 id="landing-footer-account">Your account</h2>
-        <Link to={account?.path ?? '/login'}>{account?.label ?? 'Log in'}</Link>
-        {(!account || account.path === '/login') && <Link to="/register">Create a student account</Link>}
-      </nav>
+      <section className="landing-footer__links" aria-labelledby="landing-footer-social">
+        <h2 id="landing-footer-social">Social media</h2>
+        <div className="landing-footer__social-icons">
+          {socialLinks.map(({ label, icon, url }) => {
+            const graphic = <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{icon}</svg>
+            return url?.startsWith('https://')
+              ? <a key={label} href={url} aria-label={label} title={label}>{graphic}</a>
+              : <span key={label} role="img" aria-label={label} title={label}>{graphic}</span>
+          })}
+        </div>
+      </section>
     </div>
     <div className="landing-footer__bottom">
       <small>© {new Date().getFullYear()} TRENEDU</small>
@@ -119,7 +147,7 @@ export function PublicLayout() {
 
     <main className="site-main" id="site-content" tabIndex={-1}><Outlet context={account} /></main>
 
-    {isLanding ? <LandingFooter account={account} /> : <footer className="site-footer">
+    {isLanding ? <LandingFooter /> : <footer className="site-footer">
       <Brand />
       <Link to="/instructors">Find an instructor</Link>
     </footer>}
