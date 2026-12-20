@@ -9,6 +9,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -76,6 +77,14 @@ class User extends Authenticatable implements MustVerifyEmail
     public function courses(): HasMany
     {
         return $this->hasMany(Course::class, 'instructor_id');
+    }
+
+    public function publicCourseReviews(): HasManyThrough
+    {
+        return $this->hasManyThrough(Review::class, Course::class, 'instructor_id', 'course_id')
+            ->where('courses.status', 'published')
+            ->where('reviews.is_hidden', false)
+            ->whereHas('student', fn ($student) => $student->withoutTrashed());
     }
 
     public function orders(): HasMany
