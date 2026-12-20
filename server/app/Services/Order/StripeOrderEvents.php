@@ -16,6 +16,33 @@ class StripeOrderEvents
     {
     }
 
+    public function confirmCheckout(Order $order): void
+    {
+        if ($order->status !== 'pending' || ! $order->stripe_session_id) {
+            return;
+        }
+
+        $session = $this->stripe->retrieve($order->stripe_session_id);
+        abort_unless($session->id === $order->stripe_session_id
+            && ($session->metadata->trenedu_checkout ?? null) === $order->checkout_key,
+            422, 'Checkout session does not match the order.');
+
+        if ($session->status === 'complete' && $session->payment_status === 'paid') {
+            $paymentId = $session->payment_intent;
+            abort_unless(is_string($paymentId) && $paymentId !== '', 422, 'Checkout payment is missing.');
+            $payment = $this->stripe->refundedPayment($paymentId);
+            abort_unless($payment['checkout_key'] === $order->checkout_key
+                && $payment['currency'] === strtolower($order->currency)
+                && $payment['amount_received'] === $this->amountInCents($order),
+                422, 'Payment does not match the order.');
+            if ($payment['amount_refunded'] >= $this->amountInCents($order)) {
+                return;
+            }
+
+            $this->checkout('checkout.session.completed', $session);
+        }
+    }
+
     public function handle(Event $event): void
     {
         $object = $event->data->object;

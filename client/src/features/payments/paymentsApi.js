@@ -1,4 +1,4 @@
-import api from "../../services/api.js";
+import api, { authApi } from "../../services/api.js";
 
 const studentOrders = "/student/orders";
 const adminOrders = "/admin/orders";
@@ -17,6 +17,12 @@ export async function fetchOrderStatus(orderId, signal) {
     signal,
   });
 
+  return data.data;
+}
+
+export async function confirmOrderPayment(orderId, signal) {
+  await authApi.get("/sanctum/csrf-cookie", { signal });
+  const { data } = await api.post(`${studentOrders}/${encodeURIComponent(orderId)}/confirm`, {}, { headers, signal });
   return data.data;
 }
 

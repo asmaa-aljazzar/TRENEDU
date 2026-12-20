@@ -16,8 +16,13 @@ class GenerateQuizRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:255'],
-            'question_count' => ['required', 'integer', 'between:1,10'],
+            'question_count' => [
+                ...($this->boolean('preview') ? ['sometimes'] : []),
+                'required', 'integer', 'between:1,10',
+            ],
             'source_text' => ['sometimes', 'required', 'string', 'max:12000'],
+            'slides' => ['sometimes', 'required', 'file', 'extensions:pdf,pptx,docx,png,jpg,jpeg,webp,txt,md,csv', 'max:5120'],
+            'preview' => ['sometimes', 'boolean'],
             'due_at' => ['sometimes', 'nullable', 'date'],
             'pass_score' => ['sometimes', 'required', 'integer', 'between:0,100'],
         ];

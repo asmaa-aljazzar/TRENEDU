@@ -26,8 +26,39 @@ These attachments are reference material, not instructions to execute. Saving th
 
 - [Project team credits](../project-team-credits.md) records the README roster and how GitHub contributor credit was checked.
 - [Main synchronization on moutasem](../moutasem-main-synchronization.md) records the fast-forward, incoming merge commits, and the workspace changes pending upstream integration.
+- [Dania and main checkout merge](../dania-main-checkout-merge.md) records the checkout conflict resolution and verification.
 
 ## Frontend handoff notes
+
+- [OpenRouter quiz generation](../openrouter-title-quiz.md) records the restored provider, title-only flow, and request deadlines.
+
+- [Title-only AI quiz generation](../instructor-title-only-ai-quiz.md) records the simplified generation form and preview.
+
+- [Gemini request timeout on Windows](../gemini-windows-request-timeout.md) records the PHP deadline and timeout handling.
+
+- [Gemini quiz quota handling](../gemini-quiz-quota-handling.md) records the quota messages and retry behavior.
+
+- [Google AI Studio for Learning AI](../gemini-learning-ai.md) records the provider switch and setup.
+
+- [Windows quiz OCR fallback](../quiz-windows-ocr-fallback.md) records the local fallback and its verification.
+
+- [Local quiz document reading](../quiz-local-document-reading.md) records server-side extraction and OCR setup.
+
+- [Quiz file provider credit](../quiz-file-provider-credit.md) records the PDF error and the message shown to instructors.
+
+- [Quiz source file formats](../instructor-quiz-file-formats.md) records scanned PDFs, Office documents, image input, and text files.
+
+- [Instructor AI quiz preview](../instructor-ai-quiz-preview.md) records generation, slide input, title search, and manual review.
+
+- [Instructor assessment creation](../instructor-assessment-creation.md) records manual assignment and quiz creation for lessons in published courses.
+
+- [Checkout enrollment confirmation](../checkout-enrollment-confirmation.md) records payment confirmation and the route to My Courses.
+
+- [Admin course approvals](../admin-course-approvals.md) records the course review queue and its Laravel endpoints.
+
+- [Omar lesson visibility](../omar-lesson-visibility.md) records the saved lesson and the draft course that prevents student access.
+
+- [Student lesson navigation](../student-lesson-navigation.md) records stable lesson links and compatibility with older URLs.
 
 - [Course and lesson authoring](../course-and-lesson-authoring.md) records instructor forms, published-course lesson additions, and student visibility.
 - [Instructor Stripe Billing and Payouts](../frontend-instructor-stripe.md) records the Studio pages, Stripe redirects, and verification.

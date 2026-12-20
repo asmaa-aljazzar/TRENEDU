@@ -20,12 +20,12 @@ class TaskPolicy
 
     public function create(User $user, Lesson $lesson): bool
     {
-        return ! $lesson->trashed() && $user->can('update', $lesson);
+        return $this->viewAny($user, $lesson);
     }
 
     public function update(User $user, Task $task): bool
     {
-        return $this->create($user, $task->lesson);
+        return ! $task->lesson->trashed() && $user->can('update', $task->lesson);
     }
 
     public function delete(User $user, Task $task): bool
