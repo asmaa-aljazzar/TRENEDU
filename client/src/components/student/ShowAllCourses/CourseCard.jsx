@@ -1,11 +1,12 @@
 import { Link, useLocation } from "react-router-dom";
+import { CourseCover } from "../../../features/courses/CourseCover";
 
 export default function CourseCard({ course, catalogPath = "/courses" }) {
   const { pathname, search } = useLocation();
 
   return (
     <article className="course-card">
-      {/* Placeholder for the shared course card. */}
+      <CourseCover course={course} />
       <header>
         <span>{course.category?.name || "General"}</span>
         <strong>{course.is_free ? "Free" : `${course.price} ${course.currency}`}</strong>

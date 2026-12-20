@@ -14,7 +14,9 @@ export function PublicProfile() {
     {instructor.error?.response?.status === 404 ? <h1>Instructor not found</h1> : <RequestState resource={instructor}>
       {profile ? <>
         <section className="public-profile">
-          <div className="profile-portrait" aria-hidden="true">{initials(profile.name)}</div>
+          <div className="profile-portrait" aria-hidden="true">
+            {profile.avatar_url ? <img src={profile.avatar_url} alt="" /> : initials(profile.name)}
+          </div>
           <div>
             <Heading label="Instructor" title={profile.name} />
             {profile.headline && <p>{profile.headline}</p>}
