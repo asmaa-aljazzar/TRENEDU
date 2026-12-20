@@ -11,6 +11,8 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Repository handoff notes
 
+- [TRENEDU project presentation](../trenedu-project-presentation.md) records the editable slide deck and its sources.
+
 - [Authentication mail outage handling](../auth-mail-outage-handling.md) records the registration, resend, and password recovery behavior during blocked SMTP delivery.
 - [Frontend scrollbars and UI review](../frontend-scrollbars-and-ui-review.md) records the shared scrollbar theme, semantic fixes, verification, and remaining audit scope.
 - [Verification account navigation](../verification-account-navigation.md) records how an unverified student returns to login or registration and the browser checks.
