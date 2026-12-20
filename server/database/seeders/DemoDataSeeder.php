@@ -87,6 +87,12 @@ class DemoDataSeeder extends Seeder
 
     private function content(array $courses): array
     {
+        // Public teaching videos make seeded lessons playable in the student course player.
+        $videos = [
+            'laravel' => 'Yi1NfLkflyU',
+            'react' => 'SqcY0GlETPk',
+            'mysql' => 'ER8oKX5myE0',
+        ];
         $outline = [
             'laravel' => ['Build your first route', 'Validate and test a request'],
             'react' => ['Start a Sanctum session', 'Load the course dashboard'],
@@ -100,12 +106,17 @@ class DemoDataSeeder extends Seeder
         $lessons = [];
         foreach ($outline as $key => $titles) {
             foreach ($titles as $index => $title) {
-                $lessons[$key][] = $this->fixture(LessonFactory::new(), [
+                $lesson = $this->fixture(LessonFactory::new(), [
                     'course_id' => $courses[$key]->id, 'position' => $index + 1,
                 ], [
                     'title' => $title,
+                    'youtube_id' => $videos[$key] ?? null,
                     'content' => "## $title\n\nFollow the example, then reproduce the result in an API test. Compare the response with the expected status and body.",
                 ]);
+                if (isset($videos[$key]) && $lesson->youtube_id !== $videos[$key]) {
+                    $lesson->update(['youtube_id' => $videos[$key]]);
+                }
+                $lessons[$key][] = $lesson;
             }
 
             $this->fixture(ResourceFactory::new(), [

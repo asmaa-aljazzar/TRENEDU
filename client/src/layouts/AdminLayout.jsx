@@ -1,47 +1,33 @@
-import { Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Brand, Heading, MutationState, RequestState } from "../components/shared/ui";
-import { useMutation, useResource } from "../hooks/useApi";
-import { authApi } from "../services/api";
+import { Link, Navigate, Outlet, useLocation } from "react-router-dom";
+import { Heading, RequestState } from "../components/shared/ui";
+import WorkspaceSidebar from "../components/shared/WorkspaceSidebar";
+import { useResource } from "../hooks/useApi";
+
+const links = [
+  { to: "/admin/dashboard", text: "Dashboard" },
+  { to: "/admin/transactions", text: "Transactions" },
+  { to: "/admin/users", text: "Users" },
+  { to: "/admin/instructor-approvals", text: "Instructor approvals" },
+  { to: "/admin/categories", text: "Categories" },
+];
 
 export default function AdminLayout() {
   const session = useResource("/user");
-  const logout = useMutation();
   const location = useLocation();
-  const navigate = useNavigate();
   const isAdmin = session.data?.role === "admin";
 
   if (session.error?.response?.status === 401) {
     return <Navigate replace to="/login" state={{ from: location.pathname + location.search }} />;
   }
 
-  async function signOut() {
-    const done = await logout.run(async () => {
-      await authApi.get("/sanctum/csrf-cookie");
-      await authApi.post("/logout");
-      return true;
-    });
-    if (done) navigate("/login", { replace: true });
-  }
-
   return <div className="studio">
-    <aside>
-      <Brand />
-      <p className="eyebrow">Admin workspace</p>
-      {isAdmin && <nav aria-label="Admin workspace">
-        <NavLink to="/admin/dashboard">Dashboard</NavLink>
-        <NavLink to="/admin/transactions">Transactions</NavLink>
-      </nav>}
-      {session.data && <div className="studio-account">
-        <strong>{session.data.name}</strong>
-        <button type="button" className="text-button" disabled={logout.pending} onClick={signOut}>Log out</button>
-        <MutationState mutation={logout} />
-      </div>}
-    </aside>
-    <main className="workspace">
+    <a className="button skip-content" href="#admin-content">Skip to content</a>
+    {isAdmin && <WorkspaceSidebar label="Admin workspace" name={session.data.name} links={links} />}
+    <main id="admin-content" tabIndex={-1} className="workspace">
       <RequestState resource={session}>
-        {isAdmin ? <Outlet /> :
+        {isAdmin ? <Outlet context={{ user: session.data }} /> :
           <Heading label="Admin workspace" title="Administrator access required">
-            Sign in with an administrator account to open this workspace.
+            Sign in with an administrator account to open this workspace. {session.data?.role === 'instructor' && <Link to="/instructor/analytics">Return to Studio</Link>}{session.data?.role === 'student' && <Link to="/student/dashboard">Return to your dashboard</Link>}
           </Heading>}
       </RequestState>
     </main>

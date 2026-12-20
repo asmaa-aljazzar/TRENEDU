@@ -5,8 +5,8 @@ import styles from "../payments/Payments.module.css";
 import { PaymentRequestError, PaymentLoading } from "../payments/PaymentRequestState.jsx";
 import { allPages } from "../../services/api.js";
 
-export function ReportContent({ resource, children }) {
-  if (resource.loading) return <PaymentLoading label="Loading report…" variant="table" />;
+export function ReportContent({ resource, children, loadingVariant = "table" }) {
+  if (resource.loading) return <PaymentLoading label="Loading report…" variant={loadingVariant} />;
   if (resource.error) return <PaymentRequestError resource={resource} />;
   return children(resource.data);
 }

@@ -3,7 +3,8 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { Heading, MutationState, RequestState } from '../../components/shared/ui'
 import { useMutation, useResource } from '../../hooks/useApi'
 import { authApi } from '../../services/api'
-import { isVerificationRequired } from '../../features/student/studentVerification'
+import { isVerificationRequired, leaveVerificationSession } from '../../features/student/studentVerification'
+import PasswordField from '../../components/shared/PasswordField'
 
 const titles = {
   register: 'Create a student account',
@@ -24,6 +25,7 @@ export function StudentAccount({ action }) {
   const token = search.get('token')
   const title = titles[action]
 
+  // Submit the account form to Laravel with a fresh CSRF cookie.
   async function submit(event) {
     event.preventDefault()
     const values = Object.fromEntries(new FormData(event.currentTarget))
@@ -33,7 +35,10 @@ export function StudentAccount({ action }) {
       return data
     })
     if (!result) return
-    if (register) navigate('/verify-email', { state: location.state, replace: true })
+    if (register) navigate('/verify-email', {
+      state: { ...location.state, mailDeliveryFailed: result.verification_email_sent === false },
+      replace: true,
+    })
     else setMessage(result.message)
   }
 
@@ -48,8 +53,8 @@ export function StudentAccount({ action }) {
         {register && <label>Full name<input name="name" autoComplete="name" maxLength={255} required /></label>}
         <label>Email<input name="email" type="email" autoComplete="email" defaultValue={reset ? search.get('email') ?? '' : ''} required /></label>
         {(register || reset) && <>
-          <label>New password<input name="password" type="password" autoComplete="new-password" minLength={8} required /></label>
-          <label>Confirm password<input name="password_confirmation" type="password" autoComplete="new-password" minLength={8} required /></label>
+          <PasswordField label="New password" name="password" autoComplete="new-password" minLength={8} />
+          <PasswordField label="Confirm password" name="password_confirmation" autoComplete="new-password" minLength={8} />
         </>}
         <button disabled={mutation.pending}>{action === 'forgot-password' ? 'Send reset link' : title}</button>
         <MutationState mutation={mutation} />
@@ -70,16 +75,17 @@ export function VerifyStudentEmail() {
     if (pending && studentDestination.test(from ?? '')) localStorage.setItem(returnKey, from)
   }, [pending, from])
 
-  async function sessionAction(path) {
+  // Resend verification or end the pending session.
+  async function sessionAction(path, destination = '/login') {
     const result = await mutation.run(async () => {
+      if (path === '/logout') return leaveVerificationSession()
       await authApi.get('/sanctum/csrf-cookie')
       const { data } = await authApi.post(path)
       return data ?? ''
     })
     if (result === undefined) return
     if (path === '/logout') {
-      localStorage.removeItem(returnKey)
-      navigate('/login', { replace: true })
+      navigate(destination, { replace: true })
     } else setMessage(result.message)
   }
 
@@ -97,11 +103,16 @@ export function VerifyStudentEmail() {
   return <div className="container narrow">
     <Heading label="TRENEDU" title="Verify your email" />
     {pending ? <section className="panel">
-      <p>Open the verification link sent to your email to start learning.</p>
+      <p>Check your email for a verification link to start learning.</p>
+      {state?.mailDeliveryFailed && <p role="alert">Your account was created, but the verification email could not be sent. Please try resending it later.</p>}
       <div className="actions">
         <button type="button" onClick={() => session.reload()} disabled={mutation.pending}>Check verification</button>
         <button type="button" className="secondary" onClick={() => sessionAction('/email/verification-notification')} disabled={mutation.pending}>Resend verification email</button>
-        <button type="button" className="secondary" onClick={() => sessionAction('/logout')} disabled={mutation.pending}>Sign out</button>
+      </div>
+      <p>Want to use another account?</p>
+      <div className="actions">
+        <button type="button" className="secondary" onClick={() => sessionAction('/logout', '/login')} disabled={mutation.pending}>Log in</button>
+        <button type="button" className="secondary" onClick={() => sessionAction('/logout', '/register')} disabled={mutation.pending}>Sign up</button>
       </div>
       {message && <p role="status">{message}</p>}
       <MutationState mutation={mutation} />

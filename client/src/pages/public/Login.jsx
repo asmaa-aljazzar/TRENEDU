@@ -2,19 +2,23 @@ import { Link, Navigate, useLocation } from 'react-router-dom'
 import { authApi } from '../../services/api'
 import { useMutation, useResource } from '../../hooks/useApi'
 import { Heading, MutationState, RequestState } from '../../components/shared/ui'
+import LoadingState from '../../components/shared/loading/LoadingState'
+import Skeleton from '../../components/shared/loading/Skeleton'
+import PasswordField from '../../components/shared/PasswordField'
 import { isVerificationRequired } from '../../features/student/studentVerification'
 
 const landingPages = {
-  instructor: '/instructor/profile',
-  student: '/',
+  instructor: '/instructor/analytics',
+  student: '/student/dashboard',
   admin: '/admin/dashboard',
 }
 
+// Keep return navigation inside the signed-in role's workspace or a permitted course flow.
 function loginDestination(role, requestedPath) {
   if (typeof requestedPath === 'string' && /^\/courses\/[a-z0-9-]+$/i.test(requestedPath)) {
     return requestedPath
   }
-  if (['student', 'instructor'].includes(role) && typeof requestedPath === 'string' &&
+  if (role === 'student' && typeof requestedPath === 'string' &&
     /^\/(?:courses\/[a-z0-9-]+\/checkout|checkout\/(?:success|cancel)|student\/payment-history)(?:\?.*)?$/i.test(requestedPath)) {
     return requestedPath
   }
@@ -22,7 +26,8 @@ function loginDestination(role, requestedPath) {
   const requestedRole = typeof requestedPath === 'string' &&
     requestedPath.match(/^\/(instructor|student|admin)(?=\/|\?|#|$)/)?.[1]
 
-  return requestedRole === role ? requestedPath : landingPages[role] ?? '/'
+  return requestedRole === role || (role === 'instructor' && requestedRole === 'student')
+    ? requestedPath : landingPages[role] ?? '/'
 }
 
 export function Login() {
@@ -39,6 +44,7 @@ export function Login() {
     return <Navigate to="/verify-email" state={{ from }} replace />
   }
 
+  // Authenticate with Laravel, then reload the session before role navigation.
   async function signIn(event) {
     event.preventDefault()
     const values = new FormData(event.currentTarget)
@@ -51,13 +57,15 @@ export function Login() {
   }
   return <div className="container narrow">
     <Heading label="TRENEDU" title="Log in" />
-    {signedOut ? <form className="panel" onSubmit={signIn}>
+    {session.loading ? <section className="panel" aria-busy="true"><LoadingState label="Checking your session…" variant="form" /></section>
+      : signedOut ? <form className="panel" onSubmit={signIn}>
       <label>Email<input name="email" type="email" autoComplete="username" required /></label>
-      <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>
+      <PasswordField label="Password" name="password" autoComplete="current-password" />
       <button disabled={mutation.pending}>Log in</button>
       <MutationState mutation={mutation} />
     </form> : <RequestState resource={session} />}
     <div className="actions">
+      {session.loading && <><Skeleton width="12rem" height="2.75rem" /><Skeleton width="10rem" height="2.75rem" /></>}
       {signedOut && <>
         <Link className="button secondary" to="/register" state={{ from }}>Create a student account</Link>
         <Link className="button secondary" to="/forgot-password">Forgot password?</Link>

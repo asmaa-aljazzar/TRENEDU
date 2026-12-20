@@ -10,6 +10,48 @@
 
 * {
   box-sizing: border-box;
+  scrollbar-color: var(--wine) var(--scrollbar-track, var(--canvas));
+}
+
+/* Match page, sidebar, table, and popover scrollbars to the shared palette. */
+*::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--scrollbar-track, var(--canvas));
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--wine);
+  border: 2px solid var(--scrollbar-track, var(--canvas));
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--wine-dark);
+}
+
+*::-webkit-scrollbar-corner {
+  background: var(--scrollbar-track, var(--canvas));
+}
+
+@media (max-width: 650px) {
+  *::-webkit-scrollbar { width: 10px; height: 10px; }
+  *::-webkit-scrollbar-thumb { border-width: 1px; }
+}
+
+:is(.studio > aside, .site-header nav, .student-navbar nav) {
+  --scrollbar-track: var(--sand);
+}
+
+:is(.panel, .dropdown__popover, .enrollment-table, .course-table-wrap, .admin-manage__scroll) {
+  --scrollbar-track: var(--paper);
+}
+
+@media (forced-colors: active) {
+  * { scrollbar-color: auto; }
 }
 
 body {
@@ -525,7 +567,10 @@ legend {
   gap: 1rem;
   background: var(--sand);
   padding: 1.7rem 1rem;
+  box-shadow: 4px 0 24px #2918210b;
 }
+
+.studio:not(:has(> aside)) { grid-template-columns: 1fr; }
 
 @media (min-width: 651px) {
   .studio > aside {
@@ -551,7 +596,7 @@ legend {
   padding: .75rem .65rem;
   border-inline-start: 3px solid transparent;
   border-radius: var(--control-radius);
-  transition: background-color var(--component-time), color var(--component-time);
+  transition: background-color var(--component-time), color var(--component-time), transform var(--component-time), box-shadow var(--component-time);
 }
 
 .studio aside nav a:hover,
@@ -559,6 +604,13 @@ legend {
   color: var(--wine);
   background: var(--paper);
   border-color: var(--wine);
+  box-shadow: 0 6px 18px #29182112;
+}
+
+.studio aside nav a:hover { transform: translateX(3px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .studio aside nav a:hover { transform: none; }
 }
 
 .studio-account {

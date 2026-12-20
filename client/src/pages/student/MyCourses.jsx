@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 import { RequestState } from "../../components/shared/ui";
 import StudentDataState from "../../components/student/StudentDataState";
 import useStudentData from "../../features/student/useStudentData";
@@ -6,6 +6,8 @@ import { readEnrolledCourses } from "./studentCourseData";
 import "./MyCourses.css";
 
 export default function MyCourses() {
+  const { profile } = useOutletContext();
+  const instructor = profile.role === "instructor";
   const { data: courses, error, retry } = useStudentData(readEnrolledCourses);
   const resource = { loading: !courses && !error, error, reload: retry };
 
@@ -14,7 +16,7 @@ export default function MyCourses() {
   return (
     <main className="container" aria-labelledby="my-courses-title">
       <div className="spread my-courses-heading">
-        <h1 id="my-courses-title">My Courses</h1>
+        <h1 id="my-courses-title">{instructor ? "My learning" : "My Courses"}</h1>
         <Link className="button secondary" to="/student/course-progress">Course Progress</Link>
       </div>
       <RequestState resource={resource} loadingVariant="cards" loadingLabel="Loading your courses…">

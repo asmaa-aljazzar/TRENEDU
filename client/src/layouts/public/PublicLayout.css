@@ -24,11 +24,29 @@
 }
 
 .public-site-header .public-site-header__menu,
-.public-site-header nav .public-site-header__mobile-login {
+.public-site-header nav .public-site-header__mobile-login,
+.public-site-header nav .public-site-header__mobile-switch {
   display: none;
 }
 
-@media (max-width: 650px) {
+.public-site-header__account-actions { display: flex; align-items: center; gap: .65rem; }
+.public-site-header__account-actions .button.secondary {
+  min-width: 106px;
+  background: var(--public-header-paper);
+  color: var(--public-header-ink);
+}
+.public-site-header__switch {
+  min-height: 44px;
+  padding-inline: .35rem;
+  border: 0;
+  background: transparent;
+  color: var(--public-header-ink);
+  box-shadow: none;
+}
+.public-site-header__switch:hover { background: transparent; color: var(--public-header-accent); text-decoration: underline; }
+.public-site-header__error { flex-basis: 100%; margin: 0; color: var(--danger); }
+
+@media (max-width: 900px) {
   .site-header.public-site-header {
     min-height: 62px;
     flex-wrap: wrap;
@@ -80,7 +98,7 @@
   .public-site-header__menu[aria-expanded="true"] .public-site-header__menu-icon::before { transform: rotate(45deg); }
   .public-site-header__menu[aria-expanded="true"] .public-site-header__menu-icon::after { transform: rotate(-45deg); }
 
-  .public-site-header > .button.secondary,
+  .public-site-header__account-actions,
   .site-header.public-site-header nav {
     display: none;
   }
@@ -97,13 +115,28 @@
     display: block;
   }
 
+  .public-site-header nav .public-site-header__mobile-switch {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 0;
+    border: 0;
+    background: transparent;
+    color: var(--public-header-ink);
+    font-size: .9rem;
+    font-weight: 400;
+    text-align: start;
+  }
+
+  .public-site-header nav .public-site-header__mobile-switch:hover { color: var(--public-header-accent); }
+
   .public-site-header nav a {
     min-height: 44px;
     padding: 10px 0;
   }
 }
 
-@media (min-width: 651px) {
+@media (min-width: 901px) {
   .site-header.public-site-header {
     display: flex;
     align-items: center;
@@ -118,12 +151,7 @@
     gap: 24px;
   }
 
-  .public-site-header > .button.secondary {
-    min-width: 106px;
-    min-height: 44px;
-    background: var(--public-header-paper);
-    color: var(--public-header-ink);
-  }
+  .public-site-header__error { max-width: 15rem; }
 }
 .site-footer {
   display: flex;

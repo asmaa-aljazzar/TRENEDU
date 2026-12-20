@@ -15,10 +15,10 @@ export function Heading({ label, title, children }) {
 }
 
 export function RequestState({ resource, children, loadingVariant, loadingLabel, compact = false }) {
-  if (resource.error) return <section className="panel request-error">
+  if (resource.error) return <div className="panel request-error">
     <p role="alert">{errorText(resource.error)}</p>
     <button type="button" className="secondary" onClick={resource.reload}>Try again</button>
-  </section>
+  </div>
   return resource.loading
     ? <LoadingState label={loadingLabel} variant={loadingVariant} compact={compact} />
     : children
@@ -33,8 +33,8 @@ export function MutationState({ mutation }) {
 export function Pagination({ page, pageCount, setPage }) {
   if (pageCount < 2) return null
   return <nav className="actions" aria-label="Pagination">
-    <button className="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
+    <button type="button" className="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button>
     <span>Page {page} of {pageCount}</span>
-    <button className="secondary" disabled={page >= pageCount} onClick={() => setPage(page + 1)}>Next</button>
+    <button type="button" className="secondary" disabled={page >= pageCount} onClick={() => setPage(page + 1)}>Next</button>
   </nav>
 }

@@ -6,7 +6,22 @@ export default function LoadingState({ label = "Loading…", variant = "detail",
     <div className={compact ? "loading-state loading-state--compact" : "loading-state"} role="status">
       <span className="loading-state__label">{label}</span>
       {compact ? <Skeleton width="min(100%, 10rem)" /> :
-        variant === "cards" ? (
+        variant === "dashboard" ? (
+          <div className="loading-state__dashboard">
+            <div className="loading-state__metrics">
+              {[1, 2, 3].map(card => <div className="panel loading-state__field" key={card}>
+                <Skeleton width="58%" /><Skeleton width="35%" height="2rem" />
+              </div>)}
+            </div>
+            <div className="panel loading-state__lines"><Skeleton width="35%" height="1.5rem" /><Skeleton height="7rem" /></div>
+          </div>
+        ) : variant === "form" ? (
+          <div className="loading-state__form">
+            <div className="loading-state__field"><Skeleton width="28%" height=".85rem" /><Skeleton height="2.75rem" /></div>
+            <div className="loading-state__field"><Skeleton width="22%" height=".85rem" /><Skeleton height="2.75rem" /></div>
+            <Skeleton width="7rem" height="2.75rem" />
+          </div>
+        ) : variant === "cards" ? (
           <div className="cards">
             {[1, 2, 3].map((card) => <div className="panel loading-state__lines" key={card}>
               <Skeleton width="45%" />

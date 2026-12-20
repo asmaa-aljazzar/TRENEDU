@@ -12,7 +12,7 @@ export default function StudentAssessment() {
   const task = useResource(path);
   const { pathname, state } = useLocation();
 
-  return <div className="container narrow">
+  return <main className="container narrow">
     <div className="actions">
       <Link className="button secondary" to={lessonPath}>← Back to lesson</Link>
       {typeof state?.assignmentsSearch === "string" && <Link className="button secondary"
@@ -23,7 +23,7 @@ export default function StudentAssessment() {
         : <RequestState resource={task}>
           {task.data && <Assessment key={path} task={task.data} path={path} />}
         </RequestState>}
-  </div>;
+  </main>;
 }
 
 function Assessment({ task, path }) {

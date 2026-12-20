@@ -7,6 +7,7 @@ import UpcomingClasses from "../components/student/StudentDashboard/UpcomingClas
 import AssignmentBreakdown from "../components/student/StudentDashboard/AssignmentBreakdown";
 import ContinueLearning from "../components/student/StudentDashboard/ContinueLearning";
 import StudentDataState from "../components/student/StudentDataState";
+import LoadingState from "../components/shared/loading/LoadingState";
 import { loadStudentDashboard } from "../features/student/studentApi";
 import useStudentData from "../features/student/useStudentData";
 import "./StudentDashboard.css";
@@ -44,7 +45,7 @@ function DashboardContent({ profile }) {
       ) : (
         <>
           <header className="dashboard-welcome"><h1>Student Dashboard</h1></header>
-          <StudentDataState error={error} retry={retry} />
+          {error ? <StudentDataState error={error} retry={retry} /> : <LoadingState label="Loading student dashboard…" variant="dashboard" />}
         </>
       )}
     </main>

@@ -22,3 +22,10 @@
   gap: .65rem;
   min-width: 0;
 }
+
+.loading-state__form, .loading-state__field { display: grid; gap: .45rem; }
+.loading-state__form { gap: 1rem; }
+
+.loading-state__dashboard { display: grid; gap: 1rem; }
+.loading-state__metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1rem; }
+.loading-state__metrics .panel, .loading-state__dashboard > .panel { margin: 0; }

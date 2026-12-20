@@ -50,7 +50,7 @@ export default function InstructorAnalytics() {
       <div className={styles.content}>
         <h1 id="teaching-overview">Teaching overview</h1>
         <p className={styles.muted}>Review enrollment, learner progress, assessments, and ratings for your courses.</p>
-        <ReportContent resource={resource}>{(data) => <TeachingReport {...data} />}</ReportContent>
+        <ReportContent resource={resource} loadingVariant="dashboard">{(data) => <TeachingReport {...data} />}</ReportContent>
       </div>
     </section>
   );

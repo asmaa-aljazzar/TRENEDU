@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class RegisteredUserController extends Controller
 {
@@ -20,12 +21,22 @@ class RegisteredUserController extends Controller
         $user->save();
         $user->refresh();
 
-        event(new Registered($user));
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
 
+        $verificationEmailSent = true;
+        try {
+            event(new Registered($user));
+        } catch (TransportExceptionInterface $exception) {
+            report($exception);
+            $verificationEmailSent = false;
+        }
+
         return (new UserResource($user))->additional([
-            'message' => 'Account created. Please verify your email address.',
+            'message' => $verificationEmailSent
+                ? 'Account created. Please verify your email address.'
+                : 'Account created, but the verification email could not be sent. Please try again later.',
+            'verification_email_sent' => $verificationEmailSent,
         ])->response()->setStatusCode(201);
     }
 }

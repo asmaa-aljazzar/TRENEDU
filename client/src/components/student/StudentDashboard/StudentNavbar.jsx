@@ -9,10 +9,12 @@ const navigation = [
   { label: "Payment history", to: "/student/payment-history", icon: "payments" },
   { label: "Courses", to: "/student/browse", icon: "courses" },
   { label: "My Courses", to: "/student/my-courses", icon: "courses" },
+  { label: "Assignments", to: "/student/assignments", icon: "courses" },
+  { label: "Progress", to: "/student/course-progress", icon: "dashboard" },
   { label: "Recommendations", to: "/student/course-recommendations", icon: "courses" },
 ];
 
-export default function StudentNavbar({ studentName }) {
+export default function StudentNavbar({ studentName, role = "student" }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef(null);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -21,18 +23,21 @@ export default function StudentNavbar({ studentName }) {
   const initials = studentName?.trim().split(/\s+/).slice(0, 2)
     .map((name) => Array.from(name)[0]).join("").toUpperCase();
 
+  // Close the mobile navigation and restore focus to its toggle.
   function closeMenu() {
     if (!menuOpen) return;
     setMenuOpen(false);
     menuButton.current?.focus();
   }
 
+  // Let keyboard users dismiss the mobile navigation with Escape.
   function dismissMenu(event) {
     if (event.key === "Escape" && event.target.closest("#student-workspace-navigation, .dashboard-menu-toggle")) {
       closeMenu();
     }
   }
 
+  // End the Laravel session before returning to the shared login page.
   async function logOut() {
     setLoggingOut(true);
     setLogoutError("");
@@ -74,14 +79,15 @@ export default function StudentNavbar({ studentName }) {
           {navigation.map(({ label, to, icon }) => <li key={to}>
             <NavLink to={to} onClick={closeMenu}><DashboardIcon name={icon} /><span>{label}</span></NavLink>
           </li>)}
+          {role === "instructor" && <li><NavLink to="/instructor/analytics" onClick={closeMenu}><DashboardIcon name="dashboard" /><span>Back to Studio</span></NavLink></li>}
         </ul>
       </nav>
 
       {studentName && (
         <div className="sidebar-profile">
-          <NavLink className="student-navbar__profile-link" to="/student/profile" onClick={closeMenu}>
+          <NavLink className="student-navbar__profile-link" to={role === "instructor" ? "/instructor/profile" : "/student/profile"} onClick={closeMenu}>
             <span className="sidebar-avatar" aria-hidden="true">{initials}</span>
-            <span><strong>{studentName}</strong><small>Student</small></span>
+            <span><strong>{studentName}</strong><small>{role === "instructor" ? "Instructor" : "Student"}</small></span>
           </NavLink>
           <details>
             <summary aria-label="Account menu" />

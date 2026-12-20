@@ -11,7 +11,7 @@ export default function AdminDashboard() {
   return <section className={styles.page} aria-labelledby="admin-dashboard-title">
     <div className={styles.content}>
       <h1 id="admin-dashboard-title">Admin dashboard</h1>
-      <RequestState resource={dashboard} loadingVariant="table" loadingLabel="Loading admin dashboard…">
+      <RequestState resource={dashboard} loadingVariant="dashboard" loadingLabel="Loading admin dashboard…">
         {dashboard.data && <DashboardSummary dashboard={dashboard.data} />}
       </RequestState>
     </div>

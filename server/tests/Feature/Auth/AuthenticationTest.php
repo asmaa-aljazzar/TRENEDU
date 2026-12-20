@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Testing\Fakes\NotificationFake;
+use Symfony\Component\Mailer\Exception\TransportException;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -42,6 +44,22 @@ class AuthenticationTest extends TestCase
         $this->assertNull($student->email_verified_at);
         Notification::assertSentTo($student, VerifyEmail::class);
         Notification::assertNotSentTo($student, InstructorPasswordSetup::class);
+        $this->getJson('/api/user')->assertForbidden();
+    }
+
+    // A mail outage must not turn a saved registration into a failed form submission.
+    public function test_registration_survives_a_mail_transport_failure(): void
+    {
+        $this->simulateMailOutage();
+
+        $response = $this->postJson('/register', [
+            'name' => 'New Student', 'email' => 'new@example.com',
+            'password' => 'Password123', 'password_confirmation' => 'Password123',
+        ])->assertCreated()->assertJsonPath('verification_email_sent', false);
+
+        $student = User::findOrFail($response->json('data.id'));
+        $this->assertAuthenticatedAs($student);
+        $this->assertNull($student->email_verified_at);
         $this->getJson('/api/user')->assertForbidden();
     }
 
@@ -110,6 +128,18 @@ class AuthenticationTest extends TestCase
         $this->getJson('/api/user')->assertForbidden();
         $this->postJson('/email/verification-notification')->assertOk()->assertJsonPath('message', 'Verification link sent.');
         Notification::assertSentTo($student, VerifyEmail::class);
+    }
+
+    // Resend must report a safe retryable error without exposing the SMTP exception.
+    public function test_verification_resend_reports_mail_outage_without_exposing_transport_details(): void
+    {
+        $student = User::factory()->unverified()->create();
+        $this->simulateMailOutage();
+
+        $this->actingAs($student, 'web')->postJson('/email/verification-notification')
+            ->assertStatus(503)->assertJsonPath('code', 'mail_unavailable')
+            ->assertDontSee('Simulated mail outage');
+        $this->assertNull($student->fresh()->email_verified_at);
     }
 
     public function test_signed_verification_link_verifies_the_logged_in_student(): void
@@ -196,6 +226,29 @@ class AuthenticationTest extends TestCase
         });
         Notification::assertNotSentTo($suspended, ResetPassword::class);
         Notification::assertNotSentTo($deleted, ResetPassword::class);
+    }
+
+    // Password recovery must give the same answer for existing and unknown accounts during an outage.
+    public function test_password_reset_mail_outage_keeps_account_existence_private(): void
+    {
+        $student = User::factory()->create();
+        $this->simulateMailOutage();
+
+        $known = $this->postJson('/forgot-password', ['email' => $student->email])->assertOk()->json();
+        $unknown = $this->postJson('/forgot-password', ['email' => 'missing@example.com'])->assertOk()->json();
+        $this->assertSame($known, $unknown);
+    }
+
+    // Replace notification delivery with a deterministic transport failure for auth tests.
+    private function simulateMailOutage(): void
+    {
+        Notification::swap(new class extends NotificationFake
+        {
+            public function send($notifiables, $notification)
+            {
+                throw new TransportException('Simulated mail outage');
+            }
+        });
     }
 
     public function test_student_can_reset_password_once_without_bypassing_email_verification(): void

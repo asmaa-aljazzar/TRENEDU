@@ -47,6 +47,9 @@ import StudentPaymentHistory from "../pages/StudentPaymentHistory";
 import AdminTransactions from "../pages/AdminTransactions";
 import AdminTransaction from "../pages/AdminTransaction";
 import AdminDashboard from "../pages/AdminDashboard";
+import AdminUsers from "../pages/AdminUsers";
+import AdminInstructorApprovals from "../pages/AdminInstructorApprovals";
+import AdminCategories from "../pages/AdminCategories";
 import InstructorAnalytics from "../pages/InstructorAnalytics";
 
 const notFound = (
@@ -103,6 +106,9 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <Navigate to="dashboard" replace /> },
           { path: "dashboard", element: <AdminDashboard /> },
+          { path: "users", element: <AdminUsers /> },
+          { path: "instructor-approvals", element: <AdminInstructorApprovals /> },
+          { path: "categories", element: <AdminCategories /> },
           { path: "transactions", element: <AdminTransactions /> },
           { path: "transactions/:orderId", element: <AdminTransaction /> },
         ],
@@ -111,7 +117,7 @@ export const router = createBrowserRouter([
         path: "instructor",
         element: <Studio />,
         children: [
-          { index: true, ...enrolledStudentsRoute },
+          { index: true, element: <Navigate to="analytics" replace /> },
           { path: "enrolled-students", ...enrolledStudentsRoute },
           { path: "course-performance", element: <CoursePerformance /> },
           { path: "analytics", element: <InstructorAnalytics /> },
@@ -137,7 +143,7 @@ export const router = createBrowserRouter([
           { index: true, element: <Navigate to="dashboard" replace /> },
           { path: "dashboard", element: <StudentDashboard /> },
           { path: "profile", element: <StudentProfile /> },
-          { path: "payment-history", element: <StudentPaymentHistory /> },
+          { path: "payment-history", element: <main><StudentPaymentHistory /></main> },
           { path: "browse", element: <main><CatalogEntry catalogPath="/student/browse" /></main> },
           { path: "browse/:slug", element: <main><CourseEntry catalogPath="/student/browse" /></main> },
           { path: "browse/:slug/checkout", element: <main><Payment catalogPath="/student/browse" /></main> },

@@ -11,6 +11,19 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Repository handoff notes
 
+- [Authentication mail outage handling](../auth-mail-outage-handling.md) records the registration, resend, and password recovery behavior during blocked SMTP delivery.
+- [Frontend scrollbars and UI review](../frontend-scrollbars-and-ui-review.md) records the shared scrollbar theme, semantic fixes, verification, and remaining audit scope.
+- [Verification account navigation](../verification-account-navigation.md) records how an unverified student returns to login or registration and the browser checks.
+- [Shared auth loading and password fields](../shared-auth-loading-and-password-fields.md) records the new form and dashboard skeletons, eye controls, and browser verification.
+- [Local mail configuration change](../local-mail-configuration.md) records the user's SMTP update and its verification limit without secrets.
+
+- [Local MySQL configuration change](../local-mysql-configuration.md) records the user's database switch, migration, seed, and local setup without credentials.
+- [Live role and lesson verification](../live-role-verification.md) records the browser flows, follow-up fixes, and remaining verification limits.
+
+- [Admin management routes](../admin-management-routes.md) records the user, instructor approval, and category screens and their verification.
+
+- [Role workspaces, authentication, and demo lessons](../role-workspaces-auth-and-demo-lessons.md) records the role navigation review, shared sidebar, password recovery verification, and seeded YouTube examples.
+
 - [Project team credits](../project-team-credits.md) records the README roster and how GitHub contributor credit was checked.
 - [Main synchronization on moutasem](../moutasem-main-synchronization.md) records the fast-forward, incoming merge commits, and the workspace changes pending upstream integration.
 
