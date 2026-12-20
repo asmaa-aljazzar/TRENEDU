@@ -4,6 +4,12 @@ TRENEDU is a full-stack learning management system (LMS) for creative and techni
  
 The repository is a monorepo with a **React** single-page app in [`client/`](client) and a **Laravel** API in [`server/`](server).
  
+## Project resources
+ 
+- [Trello board](https://trello.com/b/t9xi4Q7X/group1teama): task tracking and sprint planning
+- [Miro board](https://miro.com/app/board/uXjVECYCzI4=/): brainstorming and planning
+- [Figma design](https://www.figma.com/design/v8JuHGpHc18ZUrGHMiyzpZ/TRENEDU-—-Creative-LMS?node-id=16-2&p=f&t=xBU1VgxBTDJPKa7h-0): UI design for TRENEDU, Creative LMS
+ 
 ## Features
  
 **Students**
@@ -145,12 +151,6 @@ Detailed guides live in [`docs/`](docs). Good starting points:
 - [Recommendations and instructor settlements](docs/project-memory/recommendations-and-settlements.md)
 - [Frontend file structure](docs/frontend-file-structure.md)
  
-## Project resources
- 
-- [Trello board](https://trello.com/b/t9xi4Q7X/group1teama): task tracking and sprint planning
-- [Miro board](https://miro.com/app/board/uXjVECYCzI4=/): brainstorming and planning
-- [Figma design](https://www.figma.com/design/v8JuHGpHc18ZUrGHMiyzpZ/TRENEDU-—-Creative-LMS?node-id=16-2&p=f&t=xBU1VgxBTDJPKa7h-0): UI design for TRENEDU, Creative LMS
- 
 ## Project team
  
 - [@asmaa-aljazzar](https://github.com/asmaa-aljazzar)
@@ -158,3 +158,4 @@ Detailed guides live in [`docs/`](docs). Good starting points:
 - [@MotasemAlqam1](https://github.com/MotasemAlqam1)
 - [@omar-altoom-ot](https://github.com/omar-altoom-ot)
 - [@SondosNazzal04](https://github.com/SondosNazzal04)
+ 
