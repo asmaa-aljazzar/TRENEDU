@@ -31,6 +31,7 @@ Route::prefix('student')->name('student.')->group(function () {
     Route::post('courses/{course}/checkout', [OrderController::class, 'checkout'])->name('courses.checkout');
     Route::get('orders', [OrderController::class, 'mine'])->name('orders.index');
     Route::get('orders/{order}', [OrderController::class, 'showMine'])->name('orders.show');
+    Route::post('orders/{order}/confirm', [OrderController::class, 'confirmMine'])->name('orders.confirm');
     Route::apiResource('courses.reviews.reports', ReviewReportController::class)->only('store')->scoped();
     Route::apiResource('courses.reviews', LearnerReviewController::class)->scoped();
     Route::get('courses/{course}/progress', [LessonProgressController::class, 'mine'])->name('courses.progress.index');

@@ -12,6 +12,7 @@ use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Task;
 use App\Services\LearningAi\QuizGenerator;
+use App\Services\LearningAi\QuizSourceFile;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -40,15 +41,25 @@ class TaskController extends Controller
         return $this->createdResponse($request->user()->role, $course, $lesson, $task);
     }
 
-    public function generate(GenerateQuizRequest $request, Course $course, Lesson $lesson, QuizGenerator $generator): JsonResponse
+    public function generate(GenerateQuizRequest $request, Course $course, Lesson $lesson, QuizGenerator $generator, QuizSourceFile $files): JsonResponse
     {
-        abort_unless(in_array($course->status, ['draft', 'rejected'], true), 409, 'Generate quizzes while the course is editable and unpublished.');
+        $preview = $request->boolean('preview');
+        abort_unless($preview || in_array($course->status, ['draft', 'rejected'], true), 409, 'Preview the generated questions before saving them.');
         $source = $request->validated('source_text');
-        $text = trim((string) ($source ?? $lesson->content));
-        if ($text === '' || mb_strlen($text) > 12000) {
+        $slides = $request->file('slides');
+        $titleOnly = $preview && $source === null && $slides === null && ! $request->has('question_count');
+        $text = $titleOnly ? '' : trim((string) ($source ?? $lesson->content));
+        [$text, $attachment] = $slides ? $files->read($slides) : [$text, null];
+        if ((! $preview && $text === '' && $attachment === null) || mb_strlen($text) > 12000) {
             throw ValidationException::withMessages(['source_text' => 'Provide between 1 and 12,000 characters of lesson text.']);
         }
-        $questions = $generator->generate($text, $course->language, $request->integer('question_count'));
+        $questions = $generator->generate($text, $course->language, $request->integer('question_count', 5),
+            $request->validated('title'), $lesson->title, $course->title,
+            $preview && ! $titleOnly && $source === null && ! $slides, $attachment);
+
+        if ($preview) {
+            return response()->json(['data' => ['title' => $request->validated('title'), 'questions' => $questions]]);
+        }
 
         $task = DB::transaction(function () use ($request, $course, $lesson, $source, $questions): Task {
             $parent = $this->lockLesson($course, $lesson);

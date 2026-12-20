@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 // Laravel can wait up to 45 seconds for the learning AI provider.
-export const learningAiRequestOptions = { timeout: 60000 }
+export const learningAiRequestOptions = { timeout: 110000 }
 
 const configuredURL = import.meta.env.VITE_API_BASE_URL ||
   import.meta.env.VITE_API_URL || 'http://localhost:8000'
@@ -59,6 +59,7 @@ export function errorText(error) {
   if (error.code === 'ERR_NETWORK') return 'Could not reach Laravel. Check the server connection and try again.'
   const body = error.response?.data
   if (body?.code === 'mail_unavailable') return 'Verification email could not be sent right now. Please try again later.'
+  if (error.response?.status === 504) return 'The service Laravel called did not respond in time. Try again.'
   if (error.response?.status >= 500) return 'The server could not complete this request. Please try again later.'
   return Object.values(body?.errors || {}).flat().join(' ') || body?.message || error.message
 }

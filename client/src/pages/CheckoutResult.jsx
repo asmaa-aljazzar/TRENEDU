@@ -3,6 +3,7 @@ import { useDispatch } from "react-redux";
 import { Link, useSearchParams } from "react-router-dom";
 import { checkoutOutcome, hasConfirmedEnrollment } from "../features/payments/checkoutOutcome.js";
 import { fetchOrderStatus } from "../features/payments/paymentsSlice.js";
+import { confirmOrderPayment } from "../features/payments/paymentsApi.js";
 import { dispatchPayment, formatAmount, getPaymentResource, usePaymentResource } from "../features/payments/paymentView.js";
 import { PaymentLoading, PaymentRequestError } from "../features/payments/PaymentRequestState.jsx";
 import styles from "../features/payments/Payments.module.css";
@@ -10,7 +11,10 @@ import styles from "../features/payments/Payments.module.css";
 function VerifyOrder({ orderId, cancelled }) {
   const dispatch = useDispatch();
   const load = useCallback(async (signal) => {
-    const order = await dispatchPayment(dispatch, fetchOrderStatus(orderId), signal);
+    let order = await dispatchPayment(dispatch, fetchOrderStatus(orderId), signal);
+    if (!cancelled && order.status === "pending") {
+      order = await confirmOrderPayment(orderId, signal);
+    }
     if (String(order.id) !== orderId) throw { status: 404 };
 
     let enrollment = null;
@@ -26,7 +30,7 @@ function VerifyOrder({ orderId, cancelled }) {
       }
     }
     return { order, enrollment };
-  }, [dispatch, orderId]);
+  }, [cancelled, dispatch, orderId]);
   const resource = usePaymentResource(load);
   if (resource.loading) return <PaymentLoading label="Checking payment and enrollment…" />;
   if (resource.error) return (
@@ -44,7 +48,10 @@ function VerifyOrder({ orderId, cancelled }) {
       <p>Order #{order.id} · {formatAmount(order.amount, order.currency)}</p>
       <div className={styles.actions}>
         {confirmed && (
-          <Link className={styles.button} to={`/courses/${encodeURIComponent(enrollment.course.slug)}`}>Open course</Link>
+          <>
+            <Link className={styles.button} to="/student/my-courses">My Courses</Link>
+            <Link className={styles.secondary} to={`/student/browse/${encodeURIComponent(enrollment.course.slug)}`}>Open course</Link>
+          </>
         )}
         {!confirmed && <button className={styles.secondary} onClick={resource.retry}>Check status</button>}
         <Link className={styles.secondary} to="/student/payment-history">Payment history</Link>
