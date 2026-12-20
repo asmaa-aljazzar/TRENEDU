@@ -227,6 +227,34 @@
   font-size: 1rem;
 }
 
+.landing-footer__social-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.landing-footer__social-icons > :is(a, span) {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--wine);
+}
+
+.landing-footer__social-icons > a:hover {
+  border-color: var(--wine);
+  background: var(--wine);
+  color: var(--paper);
+}
+
+.landing-footer__social-icons svg {
+  width: 20px;
+  height: 20px;
+}
+
 .landing-footer__bottom {
   display: flex;
   flex-wrap: wrap;
