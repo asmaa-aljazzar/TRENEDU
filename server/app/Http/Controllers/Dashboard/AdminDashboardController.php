@@ -8,6 +8,7 @@ use App\Http\Resources\Dashboard\AdminDashboardResource;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Order;
+use App\Models\Review;
 use App\Models\User;
 use App\Services\Dashboard\CourseOrderRevenue;
 use Illuminate\Database\Eloquent\Builder;
@@ -36,6 +37,10 @@ class AdminDashboardController extends Controller
                 'enrollments' => ['total' => array_sum($enrollmentsByStatus), 'by_status' => $enrollmentsByStatus],
                 'orders' => ['total' => array_sum($ordersByStatus), 'by_status' => $ordersByStatus],
             ],
+            'analytics' => [
+                'registrations_by_month' => $this->registrationsByMonth(),
+                'course_ratings' => $this->courseRatings(),
+            ],
             'users' => User::query()->latest('created_at')->orderByDesc('id')->limit($userLimit)
                 ->get(['id', 'name', 'email', 'role', 'status', 'avatar', 'locale', 'email_verified_at', 'created_at', 'updated_at']),
             'courses' => Course::query()->select('id', 'title', 'slug', 'status', 'updated_at')->withCount('enrollments')
@@ -58,6 +63,34 @@ class AdminDashboardController extends Controller
                 'revenue_timezone' => 'UTC',
             ],
         ]);
+    }
+
+    private function registrationsByMonth(): array
+    {
+        $now = now('UTC');
+        $start = $now->copy()->startOfMonth()->subMonths(5);
+        $counts = User::query()
+            ->whereBetween('created_at', [$start, $now])
+            ->selectRaw('substr(created_at, 1, 7) as month, count(*) as total')
+            ->groupBy('month')->pluck('total', 'month');
+
+        return array_map(function (int $offset) use ($start, $counts): array {
+            $month = $start->copy()->addMonths($offset)->format('Y-m');
+
+            return ['month' => $month, 'total' => (int) ($counts[$month] ?? 0)];
+        }, range(0, 5));
+    }
+
+    private function courseRatings(): array
+    {
+        $reviews = Review::query()->where('is_hidden', false)
+            ->whereHas('course', fn (Builder $course) => $course->withoutTrashed()->where('status', 'published'));
+        $stars = $this->counts(clone $reviews, 'rating', [1, 2, 3, 4, 5]);
+
+        return [
+            'by_stars' => (object) $stars,
+            'positive_reviewers' => $reviews->whereBetween('rating', [4, 5])->distinct()->count('student_id'),
+        ];
     }
 
     private function counts(Builder $query, string $column, array $values): array

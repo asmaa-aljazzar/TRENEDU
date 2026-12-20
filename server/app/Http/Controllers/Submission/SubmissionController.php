@@ -13,6 +13,7 @@ use App\Models\Lesson;
 use App\Models\Submission;
 use App\Models\Task;
 use App\Services\LearningAi\GradingAssistant;
+use App\Services\LearningAi\QuizFeedback;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -99,6 +100,34 @@ class SubmissionController extends Controller
         Gate::authorize('view', $submission);
 
         return new SubmissionResource($submission->load('task'));
+    }
+
+    public function explain(Request $request, Course $course, Lesson $lesson, Task $task,
+        Submission $submission, QuizFeedback $feedback): JsonResponse
+    {
+        Gate::authorize('participate', [Submission::class, $task]);
+        abort_unless($submission->student_id === $request->user()->id, 403);
+        abort_unless($task->type === 'quiz' && $submission->status === 'graded' && $submission->grade !== null,
+            409, 'Quiz feedback is available after grading.');
+
+        $questionId = $request->validate(['question_id' => ['required', 'string', 'max:255']])['question_id'];
+        $question = collect($task->questions)->firstWhere('id', '===', $questionId);
+        $selectedId = $submission->answers[$questionId] ?? null;
+        $correctId = $question['correct_option_id'] ?? null;
+        $options = collect($question['options'] ?? []);
+        $selected = $options->firstWhere('id', '===', $selectedId);
+        $correct = $options->firstWhere('id', '===', $correctId);
+        abort_unless(($question['type'] ?? null) === 'multiple_choice' && $selected && $correct && $selectedId !== $correctId,
+            422, 'Choose a missed multiple-choice question from this attempt.');
+
+        return response()->json(['data' => $feedback->explain([
+            'language' => $course->language,
+            'lesson_title' => $lesson->title,
+            'lesson_content' => mb_substr($lesson->content ?? '', 0, 12000),
+            'question' => $question['prompt'],
+            'selected_answer' => $selected['text'],
+            'correct_answer' => $correct['text'],
+        ])]);
     }
 
     public function update(GradeSubmissionRequest $request, Course $course, Lesson $lesson, Task $task, Submission $submission): SubmissionResource

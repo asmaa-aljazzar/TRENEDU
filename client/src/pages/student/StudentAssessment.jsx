@@ -1,9 +1,75 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Link, useLocation, useOutletContext, useParams } from "react-router-dom";
 import { Heading, MutationState, RequestState } from "../../components/shared/ui";
 import { isVerificationRequired } from "../../features/student/studentVerification";
 import { useMutation, useResource } from "../../hooks/useApi";
-import { api, authApi } from "../../services/api";
+import { api, authApi, learningAiRequestOptions } from "../../services/api";
+import "./StudentAssessment.css";
+
+function attemptLabel(attempt, quiz) {
+  if (attempt.grade === null) return "Awaiting grading";
+  return quiz ? `${attempt.grade}% · ${attempt.passed ? "Passed" : "Below the pass score"}` : `${attempt.grade}%`;
+}
+
+function QuizPractice({ practice }) {
+  const [choice, setChoice] = useState(null);
+  const [checked, setChecked] = useState(false);
+  const name = useId();
+  const correct = Number(practice.correct_index);
+
+  return <fieldset className="assessment-practice">
+    <legend>Practice question · Not graded</legend>
+    <p>{practice.prompt}</p>
+    {practice.options.map((option, index) => <label className="choice" key={option}>
+      <input type="radio" name={name} checked={choice === index} onChange={() => {
+        setChoice(index);
+        setChecked(false);
+      }} /> {option}
+    </label>)}
+    <button type="button" className="secondary" disabled={choice === null} onClick={() => setChecked(true)}>Check practice answer</button>
+    {checked && <p role="status">{choice === correct ? "Correct." : "Try another answer."}</p>}
+  </fieldset>;
+}
+
+function MissedQuestion({ question, attempt, path }) {
+  const [feedback, setFeedback] = useState(null);
+  const mutation = useMutation();
+  const selected = question.options.find(option => option.id === attempt.answers?.[question.id]);
+
+  async function explain() {
+    const result = await mutation.run(async () => {
+      await authApi.get("/sanctum/csrf-cookie");
+      const { data } = await api.post(`${path}/submissions/${attempt.id}/explain`,
+        { question_id: question.id }, learningAiRequestOptions);
+      return data.data;
+    });
+    if (result) setFeedback(result);
+  }
+
+  return <li className="assessment-card assessment-review-card">
+    <p className="assessment-card__prompt"><strong>{question.prompt}</strong></p>
+    {selected && <p className="assessment-card__meta">Your answer: {selected.text}</p>}
+    {feedback ? <div className="assessment-feedback">
+      <p><strong>AI explanation:</strong> {feedback.explanation}</p>
+      <p><strong>Review tip:</strong> {feedback.review_tip}</p>
+      <QuizPractice practice={feedback.practice} />
+    </div> : <button type="button" className="secondary" disabled={mutation.pending} onClick={explain}>
+      {mutation.pending ? "Preparing explanation…" : "Explain my answer"}
+    </button>}
+    <MutationState mutation={mutation} />
+  </li>;
+}
+
+function AttemptFeedback({ task, attempt, path }) {
+  const missed = new Set(attempt.missed_question_ids ?? []);
+  const questions = task.questions.filter(question => missed.has(question.id));
+  if (questions.length === 0) return null;
+
+  return <div className="assessment-review">
+    <h3>Questions to review</h3>
+    <ul className="assessment-grid">{questions.map(question => <MissedQuestion key={question.id} question={question} attempt={attempt} path={path} />)}</ul>
+  </div>;
+}
 
 export default function StudentAssessment() {
   const { taskId } = useParams();
@@ -12,7 +78,7 @@ export default function StudentAssessment() {
   const task = useResource(path);
   const { pathname, state } = useLocation();
 
-  return <main className="container narrow">
+  return <main className={`container narrow student-assessment${task.data?.type === "quiz" ? " student-assessment--quiz" : ""}`}>
     <div className="actions">
       <Link className="button secondary" to={lessonPath}>← Back to lesson</Link>
       {typeof state?.assignmentsSearch === "string" && <Link className="button secondary"
@@ -31,6 +97,8 @@ function Assessment({ task, path }) {
   const mutation = useMutation();
   const [openedAt] = useState(() => Date.now());
   const quiz = task.type === "quiz";
+  const attempts = submissions.data?.toReversed() ?? [];
+  const [latest, ...older] = attempts;
   const closed = task.due_at && new Date(task.due_at).getTime() <= openedAt;
 
   async function submit(event) {
@@ -59,29 +127,48 @@ function Assessment({ task, path }) {
   return <>
     <Heading label={quiz ? "Quiz" : "Assignment"} title={task.title}>{task.instructions}</Heading>
     {task.due_at && <p>Due <time dateTime={task.due_at}>{new Date(task.due_at).toLocaleString()}</time></p>}
-    <section className="panel" aria-labelledby="submission-history">
-      <h2 id="submission-history">Your attempts</h2>
+    <section className="assessment-results" aria-label={quiz ? "Quiz results" : "Submission results"}>
       <RequestState resource={submissions}>
-        {submissions.data?.length ? <ul>
-          {submissions.data.toReversed().map((attempt) => <li key={attempt.id}>
-            Attempt {attempt.attempt_number} · {attempt.grade === null ? "Awaiting grading" :
-              `${attempt.grade}% · ${attempt.passed ? "Passed" : "Below the pass score"}`}
-          </li>)}
-        </ul> : <p>No attempts yet.</p>}
+        {latest ? <>
+          <div className="assessment-card assessment-result" aria-live="polite">
+            <div>
+              <h2>{quiz ? "Latest quiz result" : "Latest submission"}</h2>
+              <p className="assessment-card__meta">Attempt {latest.attempt_number}</p>
+            </div>
+            <strong className="assessment-score" data-result={latest.grade === null ? "pending" : latest.passed ? "passed" : "review"}>
+              {attemptLabel(latest, quiz)}
+            </strong>
+          </div>
+          {quiz && <AttemptFeedback key={latest.id} task={task} attempt={latest} path={path} />}
+          {older.length > 0 && <details className="assessment-card assessment-history">
+            <summary>View attempt history ({older.length})</summary>
+            <ol className="assessment-history__list">{older.map(attempt => <li className="assessment-card" key={attempt.id}>
+              <p>Attempt {attempt.attempt_number} · {attemptLabel(attempt, quiz)}</p>
+              {quiz && <AttemptFeedback task={task} attempt={attempt} path={path} />}
+            </li>)}</ol>
+          </details>}
+        </> : <div className="assessment-card assessment-result">
+          <h2>{quiz ? "Quiz results" : "Submission results"}</h2>
+          <p className="assessment-card__meta">No attempts yet.</p>
+        </div>}
       </RequestState>
     </section>
     {closed ? <p>The submission deadline has passed.</p> : quiz && task.questions.length === 0 ? <p>This quiz has no questions.</p> :
-      <form className="panel" onSubmit={submit}>
+      <form className={quiz ? "assessment-form" : "panel assessment-form"} onSubmit={submit}>
         <fieldset disabled={mutation.pending}>
           <legend>{quiz ? "Answer every question" : "Provide a written response or a file URL"}</legend>
-          {quiz ? task.questions.map((question) => <fieldset key={question.id}>
-            <legend>{question.prompt}</legend>
-            {question.type === "multiple_choice"
-              ? question.options.map((option) => <label className="choice" key={option.id}>
-                <input type="radio" name={`answer-${question.id}`} value={option.id} required /> {option.text}
-              </label>)
-              : <label>Answer<textarea name={`answer-${question.id}`} maxLength={20000} required /></label>}
-          </fieldset>) : <>
+          {quiz ? <div className="assessment-grid assessment-form__questions">
+            {task.questions.map(question => <div className="assessment-card assessment-question" key={question.id}>
+              <fieldset>
+                <legend>{question.prompt}</legend>
+                {question.type === "multiple_choice"
+                  ? question.options.map(option => <label className="choice" key={option.id}>
+                    <input type="radio" name={`answer-${question.id}`} value={option.id} required /> {option.text}
+                  </label>)
+                  : <label>Answer<textarea name={`answer-${question.id}`} maxLength={20000} required /></label>}
+              </fieldset>
+            </div>)}
+          </div> : <>
             <label>Written response<textarea name="answer-text" maxLength={20000} /></label>
             <label>File URL<input name="file_url" type="url" maxLength={2048} /></label>
           </>}

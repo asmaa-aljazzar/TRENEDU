@@ -182,6 +182,7 @@ function NewLesson({ path, published, onCreated }) {
     const fields = Object.fromEntries(formData);
     delete fields.youtube_url;
     if (!fields.position) delete fields.position;
+    if (!fields.estimated_minutes) delete fields.estimated_minutes;
     fields.youtube_id = youtubeId;
     const lesson = await mutation.run(async () => {
       await authApi.get("/sanctum/csrf-cookie");
@@ -214,6 +215,8 @@ function NewLesson({ path, published, onCreated }) {
       {detectedVideoId && <p role="status">YouTube link recognized.</p>}
       {youtubeUrlError && <p role="alert" className="error">{youtubeUrlError}</p>}
       <label>Lesson notes (optional)<textarea name="content" maxLength={100000} /></label>
+      <label>Estimated study time in minutes (optional)<input name="estimated_minutes" type="number"
+        min="1" max="1440" step="1" /></label>
     </fieldset>
     <button disabled={mutation.pending}>Add lesson</button>
     <MutationState mutation={mutation} />

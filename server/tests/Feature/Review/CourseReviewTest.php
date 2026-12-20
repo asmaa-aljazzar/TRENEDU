@@ -16,7 +16,12 @@ class CourseReviewTest extends TestCase
         [$course, , $student] = $this->scenario();
         $url = "/api/student/courses/{$course->id}/reviews";
 
-        $this->actingAs($student, 'web')->postJson($url, ['rating' => 5])
+        $progress = $course->enrollments()->where('student_id', $student->id)->sole()->lessonProgress()->sole();
+        $progress->update(['completed_at' => null]);
+        $this->actingAs($student, 'web')->postJson($url, ['rating' => 5])->assertForbidden();
+        $progress->update(['completed_at' => now()]);
+
+        $this->postJson($url, ['rating' => 5])
             ->assertCreated()
             ->assertJsonPath('data.is_mine', true)
             ->assertJsonPath('data.is_hidden', false)
@@ -123,7 +128,8 @@ class CourseReviewTest extends TestCase
             ->patchJson("/api/admin/$path/visibility", ['is_hidden' => true])->assertNotFound();
 
         $learner = User::factory()->create(['role' => 'instructor']);
-        $course->enrollments()->create(['student_id' => $learner->id, 'status' => 'completed', 'completed_at' => now()]);
+        $course->enrollments()->create(['student_id' => $learner->id, 'status' => 'completed', 'completed_at' => now()])
+            ->lessonProgress()->create(['lesson_id' => $course->lessons()->sole()->id, 'completed_at' => now()]);
         $this->as($learner)->postJson("/api/student/courses/{$course->id}/reviews", ['rating' => 4])->assertCreated();
     }
 
@@ -147,7 +153,9 @@ class CourseReviewTest extends TestCase
             'status' => 'published',
         ]);
         $student = User::factory()->create();
-        $course->enrollments()->create(['student_id' => $student->id]);
+        $lesson = $course->lessons()->create(['title' => 'First lesson', 'position' => 1]);
+        $course->enrollments()->create(['student_id' => $student->id])
+            ->lessonProgress()->create(['lesson_id' => $lesson->id, 'completed_at' => now()]);
 
         return [$course, $owner, $student];
     }

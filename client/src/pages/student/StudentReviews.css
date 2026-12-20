@@ -1,0 +1,17 @@
+.student-reviews__card {
+  align-content: start;
+  overflow-wrap: anywhere;
+}
+
+.student-reviews__rating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .5rem;
+  margin: 0;
+  color: var(--wine);
+}
+
+.student-reviews__rating span { letter-spacing: .1em; }
+.student-reviews__comment { white-space: pre-wrap; }
+.student-reviews__card time { color: var(--muted); font-size: .875rem; }

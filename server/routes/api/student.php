@@ -24,6 +24,8 @@ Route::prefix('student')->name('student.')->group(function () {
         ->middleware('cache.headers:private;no_store')->name('recommendations.index');
     Route::middleware('cache.headers:private;no_store')->group(function () {
         Route::get('assignments', [LearnerAssignmentController::class, 'index'])->name('assignments.index');
+        Route::get('reviews', [LearnerReviewController::class, 'mine'])->name('reviews.mine');
+        Route::get('courses/{course}/review-status', [LearnerReviewController::class, 'status'])->name('courses.review-status');
         Route::apiResource('courses.lessons', LearnerLessonController::class)->only(['index', 'show'])->scoped();
         Route::apiResource('courses.lessons.resources', LearnerResourceController::class)->only(['index', 'show'])->scoped();
         Route::apiResource('courses.lessons.tasks', LearnerTaskController::class)->only(['index', 'show'])->scoped();
@@ -44,4 +46,7 @@ Route::prefix('student')->name('student.')->group(function () {
     Route::post('courses/{course}/enrollments', [EnrollmentController::class, 'store'])->name('courses.enrollments.store');
     Route::apiResource('courses.lessons.tasks.submissions', SubmissionController::class)
         ->only(['index', 'store', 'show'])->scoped();
+    Route::post('courses/{course}/lessons/{lesson}/tasks/{task}/submissions/{submission}/explain',
+        [SubmissionController::class, 'explain'])->scopeBindings()
+        ->middleware('throttle:6,1,learner-quiz-feedback')->name('courses.lessons.tasks.submissions.explain');
 });

@@ -6,10 +6,31 @@
 .course-entry__facts {
   display: flex;
   flex-wrap: wrap;
-  gap: .5rem 1.5rem;
-  padding: 0;
-  list-style: none;
-  font-weight: 600;
+  gap: .55rem;
+  margin-block: .85rem 0;
+}
+
+.course-entry__facts > div {
+  display: grid;
+  gap: .2rem;
+  flex: 0 1 auto;
+  min-inline-size: min(7rem, 100%);
+  padding: .55rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  background: var(--paper);
+}
+
+.course-entry__facts dt {
+  color: var(--muted);
+  font-size: .75rem;
+  font-weight: 700;
+}
+
+.course-entry__facts dd {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .student-course-entry .course-entry__overview {
@@ -60,7 +81,7 @@
   margin-block-start: clamp(2rem, 5vw, 4rem);
 }
 
-.student-course-entry .course-entry__lessons-heading {
+.course-entry__lessons-heading {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -68,19 +89,16 @@
   gap: .75rem;
 }
 
-.student-course-entry .course-entry__lessons-heading h2 {
+.course-entry__lessons-heading h2 {
   margin: 0;
 }
 
-.student-course-entry .course-lesson-links {
-  margin-block: clamp(1.25rem, 3vw, 2.25rem);
-  padding-inline-start: 2.6rem;
+.course-entry__curriculum-summary {
+  margin: .3rem 0 0;
+  color: var(--muted);
+  font-size: .875rem;
 }
 
-.student-course-entry .course-lesson-links li + li {
-  margin-block-start: .75rem;
-}
-
-.student-course-entry .course-lesson-links .button {
-  overflow-wrap: anywhere;
+.course-entry__lessons > .course-lesson-links {
+  margin-block-start: 1rem;
 }

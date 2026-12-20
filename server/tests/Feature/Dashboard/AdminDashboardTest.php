@@ -5,6 +5,7 @@ namespace Tests\Feature\Dashboard;
 use App\Models\Category;
 use App\Models\Course;
 use App\Models\Order;
+use App\Models\Review;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -136,6 +137,38 @@ class AdminDashboardTest extends TestCase
 
         $this->getJson(self::URL)->assertOk()->assertJsonPath('data.platform_revenue.1.paid_orders', 4)
             ->assertJsonPath('data.platform_revenue.1.platform_fees', '17.00');
+    }
+
+    public function test_dashboard_counts_monthly_registrations_and_visible_course_ratings(): void
+    {
+        $this->travelTo(now('UTC')->setDate(2026, 12, 20)->setTime(12, 0));
+        $admin = User::factory()->create(['role' => 'admin', 'created_at' => '2026-12-01']);
+        $owner = User::factory()->create(['role' => 'instructor', 'created_at' => '2026-06-30 23:59:59']);
+        $student = User::factory()->create(['created_at' => '2026-07-01']);
+        $otherStudent = User::factory()->create(['created_at' => '2026-12-20 12:00:01']);
+        $category = Category::create(['name' => 'Photography', 'slug' => 'photography']);
+        $first = $this->course($category, $owner, 'light');
+        $second = $this->course($category, $owner, 'composition');
+        $draft = $this->course($category, $owner, 'draft', 'draft');
+        $deleted = $this->course($category, $owner, 'deleted');
+
+        Review::factory()->create(['student_id' => $student->id, 'course_id' => $first->id, 'rating' => 5]);
+        Review::factory()->create(['student_id' => $student->id, 'course_id' => $second->id, 'rating' => 4]);
+        Review::factory()->create(['student_id' => $otherStudent->id, 'course_id' => $first->id, 'rating' => 2]);
+        Review::factory()->create(['student_id' => $otherStudent->id, 'course_id' => $second->id, 'rating' => 5, 'is_hidden' => true]);
+        Review::factory()->create(['student_id' => $otherStudent->id, 'course_id' => $draft->id, 'rating' => 5]);
+        Review::factory()->create(['student_id' => $otherStudent->id, 'course_id' => $deleted->id, 'rating' => 5]);
+        $deleted->delete();
+
+        $this->signInAs($admin)->getJson(self::URL)->assertOk()
+            ->assertJsonCount(6, 'data.analytics.registrations_by_month')
+            ->assertJsonPath('data.analytics.registrations_by_month.0', ['month' => '2026-07', 'total' => 1])
+            ->assertJsonPath('data.analytics.registrations_by_month.1', ['month' => '2026-08', 'total' => 0])
+            ->assertJsonPath('data.analytics.registrations_by_month.5', ['month' => '2026-12', 'total' => 1])
+            ->assertJsonPath('data.analytics.course_ratings.by_stars.2', 1)
+            ->assertJsonPath('data.analytics.course_ratings.by_stars.4', 1)
+            ->assertJsonPath('data.analytics.course_ratings.by_stars.5', 1)
+            ->assertJsonPath('data.analytics.course_ratings.positive_reviewers', 1);
     }
 
     private function course(Category $category, User $owner, string $slug, string $status = 'published'): Course

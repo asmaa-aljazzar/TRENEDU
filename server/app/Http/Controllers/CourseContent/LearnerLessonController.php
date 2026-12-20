@@ -14,7 +14,7 @@ class LearnerLessonController extends Controller
 {
     public function index(IndexCourseContentRequest $request, Course $course): AnonymousResourceCollection
     {
-        $lessons = $course->lessons()->orderBy('position')->orderBy('id')
+        $lessons = $course->lessons()->withCount('resources')->orderBy('position')->orderBy('id')
             ->paginate($request->integer('per_page', 15))->withQueryString();
 
         return LearnerLessonResource::collection($lessons);
@@ -22,6 +22,6 @@ class LearnerLessonController extends Controller
 
     public function show(ViewCourseContentRequest $request, Course $course, Lesson $lesson): LearnerLessonResource
     {
-        return new LearnerLessonResource($lesson);
+        return new LearnerLessonResource($lesson->loadCount('resources'));
     }
 }

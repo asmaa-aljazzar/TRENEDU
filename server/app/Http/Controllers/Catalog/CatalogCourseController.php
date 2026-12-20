@@ -80,7 +80,7 @@ class CatalogCourseController extends Controller
         $courses = $this->publishedCourses()->where('instructor_id', '<>', $learner->id)
             ->whereHas('instructor', fn (Builder $query) => $query->withoutTrashed()->where('status', 'active'))
             ->whereDoesntHave('enrollments', fn (Builder $query) => $query->where('student_id', $learner->id))
-            ->withCount(['enrollments as popularity' => fn (Builder $query) => $query->allowsContent()]);
+            ->withCount(['lessons', 'enrollments as popularity' => fn (Builder $query) => $query->allowsContent()]);
 
         $courses->orderByRaw('CASE WHEN category_id IN ('.$categories->toSql().') THEN 1 ELSE 0 END DESC', $categories->getBindings())
             ->orderByRaw(
@@ -94,7 +94,14 @@ class CatalogCourseController extends Controller
 
     public function show(string $slug): CatalogCourseResource
     {
-        return new CatalogCourseResource($this->publishedCourses()->where('slug', $slug)->firstOrFail());
+        $course = $this->publishedCourses()->where('slug', $slug)
+            ->withCount('lessons')
+            ->with(['lessons' => fn ($lessons) => $lessons
+                ->select('id', 'course_id', 'title', 'position', 'youtube_id', 'content', 'estimated_minutes')
+                ->withCount('resources')->orderBy('position')->orderBy('id')])
+            ->firstOrFail();
+
+        return new CatalogCourseResource($course);
     }
 
     private function publishedCourses(): Builder

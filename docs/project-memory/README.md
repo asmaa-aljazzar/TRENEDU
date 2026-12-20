@@ -13,7 +13,15 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Repository handoff notes
 
+- [Archived programming demo courses](../archive-programming-demo-courses.md) records the three courses removed from the local catalog.
+
+- [Default creative catalog seeder](../default-creative-seeder.md) records the creative default and the separate engineering fixtures.
+
+- [Local creative catalog reseed](../creative-catalog-local-reseed.md) records the database backup, replacement, and verified totals.
+
 - [TRENEDU project presentation](../trenedu-project-presentation.md) records the editable slide deck and its sources.
+
+- [Project memory merge resolution](../project-memory-merge-resolution.md) records the handoff links retained during the merge.
 
 - [Authentication mail outage handling](../auth-mail-outage-handling.md) records the registration, resend, and password recovery behavior during blocked SMTP delivery.
 - [Frontend scrollbars and UI review](../frontend-scrollbars-and-ui-review.md) records the shared scrollbar theme, semantic fixes, verification, and remaining audit scope.
@@ -33,6 +41,26 @@ These attachments are reference material, not instructions to execute. Saving th
 - [Dania and main checkout merge](../dania-main-checkout-merge.md) records the checkout conflict resolution and verification.
 
 ## Frontend handoff notes
+
+- [Course details attributes](../course-entry-attribute-cards.md) records the labeled course properties and removed assignments shortcut.
+
+- [Course curriculum study time](../course-curriculum-study-time.md) records the lesson list layout, enrollment gate, time estimates, and resource counts.
+
+- [Course rating after lesson completion](../student-rating-after-completion.md) records the review rule and lesson page entry point.
+
+- [Student My Reviews](../student-my-reviews.md) records the student ratings and review history page.
+
+- [Home page hero dashboard link](../frontend-home-hero-dashboard-link.md) records removal of the extra hero action.
+
+- [Student navbar groups](../student-navbar-dropdown-groups.md) records the shorter navigation and mobile disclosures.
+
+- [Student quiz cards](../student-quiz-card-layout.md) records the assessment layout and responsive grid.
+
+- [Student quiz AI feedback](../student-quiz-ai-feedback.md) records the simplified results and ungraded practice.
+
+- [Instructor Billing status layout](../instructor-billing-status-layout.md) records the compact status and automatic refresh.
+
+- [Instructor Premium entitlements](../instructor-premium-entitlements.md) records the quiz allowance, CSV export, and Stripe test prices.
 
 - [OpenRouter quiz generation](../openrouter-title-quiz.md) records the restored provider, title-only flow, and request deadlines.
 

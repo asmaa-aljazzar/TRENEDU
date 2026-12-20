@@ -4,6 +4,7 @@ import Skeleton from "../../../components/shared/loading/Skeleton";
 import LoadingState from "../../../components/shared/loading/LoadingState";
 import { showToast } from "../../../features/ui/uiSlice";
 import { getLessonProgress, updateLessonProgress } from "./lessonProgressApi";
+import { CourseReviewForm } from "../../../features/courses/CourseReviewForm";
 
 export default function LessonCompletion({ courseId, lessonId }) {
     const dispatch = useDispatch();
@@ -96,6 +97,10 @@ export default function LessonCompletion({ courseId, lessonId }) {
 
             {isSaving && <LoadingState label="Saving lesson progress…" compact />}
             {error && <p>{error}</p>}
+            <section className="lesson-course-review" aria-labelledby="lesson-course-review-title">
+                <h2 id="lesson-course-review-title">Course rating & review</h2>
+                <CourseReviewForm courseId={courseId} refreshKey={isCompleted} inline />
+            </section>
         </div>
     );
 }

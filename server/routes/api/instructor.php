@@ -14,6 +14,7 @@ use App\Http\Controllers\Review\ManageReviewController;
 use App\Http\Controllers\Review\ReviewReportController;
 use App\Http\Controllers\Subscription\SubscriptionController;
 use App\Http\Controllers\Instructor\InstructorProfileController;
+use App\Http\Controllers\Instructor\PremiumController;
 use App\Http\Controllers\Dashboard\InstructorDashboardController;
 use App\Http\Controllers\Billing\InstructorSettlementController;
 
@@ -28,10 +29,14 @@ Route::prefix('instructor')->name('instructor.')->group(function () {
     Route::post('subscriptions/portal', [SubscriptionController::class, 'portal'])->name('subscriptions.portal');
     Route::get('subscriptions', [SubscriptionController::class, 'mine'])->name('subscriptions.index');
     Route::get('subscriptions/{subscription}', [SubscriptionController::class, 'showMine'])->name('subscriptions.show');
+    Route::post('subscriptions/{subscription}/confirm', [SubscriptionController::class, 'confirmMine'])
+        ->middleware('throttle:6,1,subscription-confirm')->name('subscriptions.confirm');
 });
 
 Route::prefix('instructor')->name('instructor.')->can('teach', Course::class)->group(function () {
     Route::get('course-categories', [CourseController::class, 'categories'])->name('course-categories.index');
+    Route::get('premium', [PremiumController::class, 'show'])->name('premium.show');
+    Route::get('courses/{course}/report.csv', [PremiumController::class, 'export'])->name('courses.export');
     Route::get('submissions/pending', [SubmissionController::class, 'pending'])
         ->middleware('cache.headers:private;no_store')->name('submissions.pending');
     Route::middleware('cache.headers:private;no_store')->group(function () {

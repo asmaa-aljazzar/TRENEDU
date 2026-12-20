@@ -18,6 +18,14 @@ class CatalogCourseResource extends JsonResource
             'title' => $this->title,
             'cover_url' => $this->cover_image ? asset($this->cover_image) : null,
             'lessons_count' => $this->whenCounted('lessons'),
+            'lesson_preview' => $this->when($detail, fn () => $this->whenLoaded('lessons', fn () => $this->lessons
+                ->map(fn ($lesson) => [
+                    'title' => $lesson->title,
+                    'position' => $lesson->position,
+                    'study_minutes' => $lesson->studyMinutes(),
+                    'has_video' => filled($lesson->youtube_id),
+                    'resources_count' => (int) $lesson->resources_count,
+                ])->values())),
             'excerpt' => Str::limit($this->description, 240),
             'description' => $this->when($detail, $this->description),
             'language' => $this->language,

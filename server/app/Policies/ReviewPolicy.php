@@ -20,8 +20,10 @@ class ReviewPolicy
     {
         return $this->viewAny($user, $course)
             && $course->instructor_id !== $user->id
-            && $course->enrollments()->where('student_id', $user->id)
-                ->whereIn('status', ['active', 'completed'])->whereNull('revoked_at')->exists();
+            && $course->enrollments()->where('student_id', $user->id)->allowsContent()
+                ->whereHas('lessonProgress', fn ($progress) => $progress->whereNotNull('completed_at')
+                    ->whereHas('lesson', fn ($lesson) => $lesson->where('course_id', $course->id)->withoutTrashed()))
+                ->exists();
     }
 
     public function view(User $user, Review $review, Course $course): bool
@@ -37,7 +39,10 @@ class ReviewPolicy
 
     public function delete(User $user, Review $review, Course $course): bool
     {
-        return $this->update($user, $review, $course);
+        return $review->student_id === $user->id
+            && $this->viewAny($user, $course)
+            && $course->instructor_id !== $user->id
+            && $course->enrollments()->where('student_id', $user->id)->allowsContent()->exists();
     }
 
     public function inspect(User $user, Course $course): bool

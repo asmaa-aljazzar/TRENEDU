@@ -13,7 +13,8 @@ CREATE DATABASE trenedu CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 Then from `server` run:
 
 ```powershell
-php artisan migrate --seed
+php artisan migrate
+php artisan db:seed --class=DemoDataSeeder
 php artisan serve
 ```
 
@@ -21,7 +22,7 @@ If PHP is not on PATH with Wamp, use the installed PHP executable, for example `
 
 Open `http://localhost:8000` in Postman. Run **01 Core smoke - Run this first** from the collection, or use the collection Runner to run every folder. Demo accounts use password `DemoAccess2026!`; the environment stores these local-only development credentials.
 
-The core smoke folder is read-only. **02 Local demo writes** enrolls the `student.new` demo account and marks a lesson complete. Reset seeded data with `php artisan migrate:fresh --seed` if you want to repeat from a clean database; this deletes data in the configured database.
+The core smoke folder is read-only. **02 Local demo writes** enrolls the `student.new` demo account and marks a lesson complete. To reset a disposable test database, run `php artisan migrate:fresh --seed --seeder=DemoDataSeeder`. This deletes data in the configured database.
 
 **03 OpenRouter - Opt in** requires a configured server-side OpenRouter key and `run_ai=true`; it sends requests to the configured AI provider and can incur usage. **04 Stripe Sandbox - Opt in** requires Stripe test-mode keys and configured local Stripe prices; set the specific `run_stripe_*` switches to `true` only for actions you intend to exercise. Keep secret keys in `server/.env`, never in the Postman environment or collection.
 
