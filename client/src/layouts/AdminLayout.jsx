@@ -8,6 +8,7 @@ const links = [
   { to: "/admin/transactions", text: "Transactions" },
   { to: "/admin/users", text: "Users" },
   { to: "/admin/instructor-approvals", text: "Instructor approvals" },
+  { to: "/admin/course-approvals", text: "Course approvals" },
   { to: "/admin/categories", text: "Categories" },
 ];
 
