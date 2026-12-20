@@ -42,6 +42,8 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Frontend handoff notes
 
+- [Instructor public course button](../frontend-instructor-public-course-button.md) records the button placement and styling.
+
 - [Assignment donut details](../frontend-student-assignment-donut-details.md) records the larger centered chart and segment details.
 
 - [Student assignment distribution chart](../frontend-student-assignment-donut.md) records the donut chart and live check.
