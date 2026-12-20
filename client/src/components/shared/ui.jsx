@@ -2,8 +2,8 @@ import { Link } from 'react-router-dom'
 import { errorText } from '../../services/api'
 import LoadingState from './loading/LoadingState'
 
-export function Brand() {
-  return <Link className="brand" to="/"><span aria-hidden="true">⛶</span> TRENEDU.</Link>
+export function Brand({ className = '' }) {
+  return <Link className={`brand ${className}`.trim()} to="/"><span aria-hidden="true">⛶</span> TRENEDU.</Link>
 }
 
 export function Heading({ label, title, children }) {

@@ -1,9 +1,0 @@
-.lesson-metadata {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .25rem .75rem;
-  margin-block-start: .25rem;
-  color: var(--muted);
-  font-size: .85rem;
-  font-weight: 400;
-}

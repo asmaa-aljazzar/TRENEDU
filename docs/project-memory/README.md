@@ -13,6 +13,9 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Repository handoff notes
 
+- [Student component folders](../frontend-student-component-structure.md) records the lesson and data-state component grouping and import checks.
+- [Frontend Tailwind migration](../frontend-tailwind-migration.md) records the Tailwind setup, converted components, verification, and remaining stylesheets.
+- [Frontend structure and Redux store](../frontend-structure-and-store.md) records the role page grouping, store slices, and verification before the Tailwind migration began.
 - [Main pull conflict resolution](../main-pull-conflict-resolution.md) records the resolved instructor navigation conflict and verification.
 - [Archived programming demo courses](../archive-programming-demo-courses.md) records the three courses removed from the local catalog.
 

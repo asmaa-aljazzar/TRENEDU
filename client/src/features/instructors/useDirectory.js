@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { loadDirectory } from './instructorsSlice'
+import { loadDirectory } from '../../app/store/slices/instructorsSlice'
 
 export function useDirectory() {
   const dispatch = useDispatch()

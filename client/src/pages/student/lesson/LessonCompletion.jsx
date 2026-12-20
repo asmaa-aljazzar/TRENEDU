@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { Link } from "react-router-dom";
 import LoadingState from "../../../components/shared/loading/LoadingState";
-import { showToast } from "../../../features/ui/uiSlice";
+import { showToast } from "../../../app/store/slices/uiSlice";
 import { updateLessonProgress } from "./lessonProgressApi";
 
 export default function LessonCompletion({ courseId, lessonId, isCompleted, onCompletionChange, nextLesson }) {
@@ -46,12 +46,12 @@ export default function LessonCompletion({ courseId, lessonId, isCompleted, onCo
     const buttonLabel = isCompleted ? "Mark as incomplete" : "Mark lesson complete";
 
     return (
-        <div className="lesson-completion">
+        <div className="mt-4 [&>p:first-child]:mb-2">
             <p role="status">{isCompleted ? "Completed" : "Incomplete"}</p>
 
-            <div className="lesson-completion__actions">
+            <div className="flex flex-wrap items-center gap-x-[.6rem] gap-y-[.35rem]">
                 <button type="button"
-                    className={isCompleted ? "secondary lesson-completion__button" : "lesson-completion__button"}
+                    className={isCompleted ? "secondary min-w-[min(100%,12rem)]" : "min-w-[min(100%,12rem)]"}
                     onClick={toggleCompletion} disabled={isSaving}>
                     {isSaving ? "Saving…" : buttonLabel}
                 </button>

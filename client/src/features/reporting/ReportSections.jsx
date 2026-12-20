@@ -1,7 +1,7 @@
 import Dropdown from "../../components/shared/Dropdown";
 import { useCallback, useState } from "react";
 import { getPaymentResource as getResource, usePaymentResource as useResource } from "../payments/paymentView.js";
-import styles from "../payments/Payments.module.css";
+import styles from "../payments/paymentStyles.js";
 import { PaymentRequestError, PaymentLoading } from "../payments/PaymentRequestState.jsx";
 import { allPages } from "../../services/api.js";
 

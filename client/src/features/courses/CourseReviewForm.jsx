@@ -36,7 +36,7 @@ export function CourseReviewForm({ courseId, refreshKey, inline = false, onSaved
   </form>
 
   return <RequestState resource={status} loadingLabel="Checking review access…" compact>
-    {status.data && (canReview ? inline ? <details className="lesson-course-review__details">
+    {status.data && (canReview ? inline ? <details className="[&>summary]:cursor-pointer [&>summary]:list-none [&>form]:mt-[.85rem]">
       <summary className="button secondary">{review ? 'Edit your course rating' : 'Rate this course'}</summary>
       {form}
     </details> : form : <p>Complete a lesson in this course to leave a rating and review.</p>)}

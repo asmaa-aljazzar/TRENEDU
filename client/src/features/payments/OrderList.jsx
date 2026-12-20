@@ -5,7 +5,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { orderStatuses, orderQuery, orderQueryParams, formatOrderDate } from "./orderDisplay.js";
 import { dispatchPayment, formatAmount, usePaymentResource } from "./paymentView.js";
 import { PaymentLoading, PaymentRequestError } from "./PaymentRequestState.jsx";
-import styles from "./Payments.module.css";
+import styles from "./paymentStyles.js";
 
 export default function OrderList({ title, listOrders, admin = false }) {
   const dispatch = useDispatch();

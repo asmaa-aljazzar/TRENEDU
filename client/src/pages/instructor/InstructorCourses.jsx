@@ -7,7 +7,6 @@ import { useMutation, useResource } from "../../hooks/useApi";
 import { api, authApi } from "../../services/api";
 import { extractYoutubeVideoId } from "../../features/courses/youtubeVideoId";
 import { courseLanguages, courseLevels } from "../../features/courses/coursePresentation";
-import "./InstructorCourses.css";
 
 const coursesPath = "/instructor/courses";
 const courseStatuses = {
@@ -42,7 +41,7 @@ export default function InstructorCourses() {
   return <>
     <Heading label="Creator’s Studio" title="My courses" />
     <RequestState resource={courses}>
-      <div className="instructor-course-builder">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))] items-start gap-5 [&>*]:m-0 [&>*]:min-w-0 [&>*]:scroll-mt-4 [&_fieldset]:grid [&_fieldset]:gap-[.65rem]">
         <NewCourse onCreated={showCourse} />
         <section className="panel" id="course-lessons" aria-labelledby="course-lectures" tabIndex={-1}>
           <h2 id="course-lectures">Course lessons</h2>
@@ -149,9 +148,9 @@ function CourseLessons({ course, onStatusChanged }) {
   }
 
   return <>
-    <div className="instructor-course-summary">
-      <p><strong>{course.title}</strong> · {courseStatuses[course.status] ?? course.status}</p>
-      {published && <Link className="button secondary" to={`/courses/${encodeURIComponent(course.slug)}`}>
+    <div className="mb-[.85rem] flex flex-wrap items-center gap-x-4 gap-y-[.6rem]">
+      <p className="m-0 min-w-0 flex-[1_1_10rem] break-words"><strong>{course.title}</strong> · {courseStatuses[course.status] ?? course.status}</p>
+      {published && <Link className="button secondary border-[var(--wine)] px-[.85rem] text-[var(--wine)] hover:bg-[var(--selected)]" to={`/courses/${encodeURIComponent(course.slug)}`}>
         View public course <span aria-hidden="true">↗</span>
       </Link>}
     </div>
@@ -166,7 +165,7 @@ function CourseLessons({ course, onStatusChanged }) {
       </ul> : <p>No lessons yet.</p>}
       {lessons.data && canAddLesson && <NewLesson path={path} published={published} onCreated={lessons.reload} />}
     </RequestState>
-    {canSubmitForReview && <div className="instructor-course-review">
+    {canSubmitForReview && <div className="mt-5">
       <button type="button" className="secondary" onClick={submitForReview} disabled={review.pending}>Submit for review</button>
       <MutationState mutation={review} />
     </div>}

@@ -1,10 +1,10 @@
-import "./LessonPage.css";
+import { lessonStyles } from "./lessonStyles";
 import CourseCurriculum from "./CourseCurriculum";
 import LessonPageSkeleton from "./LessonPageSkeleton";
 import LessonReading from "./LessonReading";
 import LessonResources from "./LessonResources";
 import LessonCompletion from "./LessonCompletion";
-import LessonMetadata from "../../../components/student/LessonMetadata";
+import LessonMetadata from "../../../components/student/CourseLessons/LessonMetadata";
 import { RequestState } from "../../../components/shared/ui";
 import { CourseReviewForm } from "../../../features/courses/CourseReviewForm";
 import { useResource } from "../../../hooks/useApi";
@@ -15,7 +15,7 @@ import api from "../../../services/api";
 
 export default function LessonPage() {
   return (
-    <div className="lesson-shell">
+    <div className={lessonStyles.shell}>
       <LessonPageContent />
     </div>
   );
@@ -83,7 +83,7 @@ function LessonPageContent() {
 
   if (result.needsLogin) {
     return (
-      <main className="lesson-page">
+      <main className={lessonStyles.page}>
         <h1>Sign in to view this lesson</h1>
         <Link className="button secondary" to="/login" state={{ from: location.pathname + location.search }}>
           Sign in
@@ -122,19 +122,19 @@ function LessonDetails({ endpoint, lesson, courseId, lessonId, lessonPath, lesso
   }, [endpoint, visitAttempt]);
 
   return (
-    <main className="lesson-page">
+    <main className={lessonStyles.page}>
       <header>
         {lesson.courseTitle && <p>{lesson.courseTitle}</p>}
         <h1>{lesson.title}</h1>
         <LessonMetadata lesson={lesson} />
       </header>
 
-      <div className="lesson-page__player-row">
+      <div className={lessonStyles.playerRow}>
         <div>
-          <div className="lesson-page__video">
+          <div className={lessonStyles.video}>
             {videoId ? (
               <iframe
-                className="lesson-page__iframe"
+                className={lessonStyles.iframe}
                 src={`https://www.youtube.com/embed/${encodeURIComponent(videoId)}`}
                 title={lesson.title}
                 allowFullScreen
@@ -166,7 +166,7 @@ function LessonDetails({ endpoint, lesson, courseId, lessonId, lessonPath, lesso
         />
       </div>
 
-      <section className="lesson-course-review" aria-labelledby="lesson-course-review-title">
+      <section className={lessonStyles.courseReview} aria-labelledby="lesson-course-review-title">
         <h2 id="lesson-course-review-title">Course rating & review</h2>
         <CourseReviewForm courseId={courseId} refreshKey={isCompleted} inline />
       </section>

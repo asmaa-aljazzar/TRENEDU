@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { Provider } from "react-redux";
 import { RouterProvider } from "react-router-dom";
 import { Toaster } from "sonner";
-import { store } from "./app/store";
+import { store } from "./app/store/index.js";
 import { router } from "./app/router";
 import ConfirmationProvider from "./components/shared/confirmation/ConfirmationProvider";
 import ToastBridge from "./components/shared/toast/ToastBridge";

@@ -7,10 +7,10 @@ const vite = await createServer({
   configFile: false,
   server: { middlewareMode: true, hmr: false, ws: false },
 });
-const { store } = await vite.ssrLoadModule("/src/app/store.js");
+const { store } = await vite.ssrLoadModule("/src/app/store/index.js");
 const { api, authApi, sessionRequest } = await vite.ssrLoadModule("/src/services/api.js");
 const { fetchAdminTransactions, fetchOrderStatus, fetchStudentPaymentHistory } =
-  await vite.ssrLoadModule("/src/features/payments/paymentsSlice.js");
+  await vite.ssrLoadModule("/src/app/store/slices/paymentsSlice.js");
 
 const response = (config, data, status = 200) => ({ config, data, status, headers: {} });
 const orders = (id) => ({ data: [{ id }], links: {}, meta: { total: 1 } });

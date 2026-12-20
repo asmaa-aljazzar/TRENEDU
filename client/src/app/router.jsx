@@ -1,8 +1,8 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import App from "./App";
 import LoadingState from "../components/shared/loading/LoadingState";
-import StudentDashboard from "../pages/StudentDashboard";
-import StudentProfile from "../pages/StudentProfile";
+import StudentDashboard from "../pages/student/StudentDashboard";
+import StudentProfile from "../pages/student/StudentProfile";
 
 import { PublicLayout } from "../layouts/public/PublicLayout";
 import { AuthLayout } from "../layouts/public/AuthLayout";
@@ -21,6 +21,7 @@ import BrowseCategories from "../pages/public/BrowseCategories";
 import { loadCategories } from "../pages/public/loadCategories";
 import CourseSearchResults from "../pages/public/CourseSearchResults";
 import { loadCourseSearch } from "../pages/public/loadCourseSearch";
+import { catalogPageClass } from "../features/courses/catalogStyles";
 
 import CoursePerformance from "../pages/instructor/CoursePerformance";
 import EnrolledStudents from "../pages/instructor/EnrolledStudents";
@@ -37,7 +38,9 @@ import { GradeSubmission } from "../pages/instructor/GradeSubmission";
 import MyCourses from "../pages/student/MyCourses";
 import CourseProgress from "../pages/student/CourseProgress";
 import { loadCourseProgress } from "../pages/student/loadCourseProgress";
+import { learnerResourcePageClass } from "../pages/student/learnerResourceStyles";
 import CourseRecommendations from "../pages/student/CourseRecommendations";
+import catalogStyles from "../pages/public/catalogEntryStyles";
 import { loadCourseRecommendations } from "../pages/student/loadCourseRecommendations";
 import StudentAssessment from "../pages/student/StudentAssessment";
 import StudentAssignments from "../pages/student/StudentAssignments";
@@ -45,17 +48,17 @@ import StudentReviews from "../pages/student/StudentReviews";
 import StudentLessonRoute from "../pages/student/lesson/StudentLessonRoute";
 import { loadStudentLesson } from "../pages/student/lesson/loadStudentLesson";
 
-import Payment from "../pages/Payment";
-import CheckoutResult from "../pages/CheckoutResult";
-import StudentPaymentHistory from "../pages/StudentPaymentHistory";
-import AdminTransactions from "../pages/AdminTransactions";
-import AdminTransaction from "../pages/AdminTransaction";
-import AdminDashboard from "../pages/AdminDashboard";
-import AdminUsers from "../pages/AdminUsers";
-import AdminInstructorApprovals from "../pages/AdminInstructorApprovals";
-import AdminCourseApprovals from "../pages/AdminCourseApprovals";
-import AdminCategories from "../pages/AdminCategories";
-import InstructorAnalytics from "../pages/InstructorAnalytics";
+import Payment from "../pages/public/Payment";
+import CheckoutResult from "../pages/public/CheckoutResult";
+import StudentPaymentHistory from "../pages/student/StudentPaymentHistory";
+import AdminTransactions from "../pages/admin/AdminTransactions";
+import AdminTransaction from "../pages/admin/AdminTransaction";
+import AdminDashboard from "../pages/admin/AdminDashboard";
+import AdminUsers from "../pages/admin/AdminUsers";
+import AdminInstructorApprovals from "../pages/admin/AdminInstructorApprovals";
+import AdminCourseApprovals from "../pages/admin/AdminCourseApprovals";
+import AdminCategories from "../pages/admin/AdminCategories";
+import InstructorAnalytics from "../pages/instructor/InstructorAnalytics";
 
 const notFound = (
   <main className="container">
@@ -98,7 +101,7 @@ export const router = createBrowserRouter([
             path: "courses/search",
             element: <CourseSearchResults />,
             loader: loadCourseSearch,
-            hydrateFallbackElement: <section className="course-catalog"><LoadingState label="Searching courses…" variant="cards" /></section>,
+            hydrateFallbackElement: <section className={catalogPageClass}><LoadingState label="Searching courses…" variant="cards" /></section>,
           },
           { path: "courses/:slug", element: <CourseEntry /> },
           { path: "forgot-password", element: <StudentAccount key="forgot" action="forgot-password" /> },
@@ -168,13 +171,13 @@ export const router = createBrowserRouter([
             path: "course-progress",
             element: <CourseProgress />,
             loader: loadCourseProgress,
-            hydrateFallbackElement: <main className="learner-resource-page"><LoadingState label="Loading course progress…" /></main>,
+            hydrateFallbackElement: <main className={learnerResourcePageClass}><LoadingState label="Loading course progress…" /></main>,
           },
           {
             path: "course-recommendations",
             element: <CourseRecommendations />,
             loader: loadCourseRecommendations,
-            hydrateFallbackElement: <main className="container catalog-entry"><LoadingState label="Loading recommendations…" variant="cards" /></main>,
+            hydrateFallbackElement: <main className={catalogStyles.page}><LoadingState label="Loading recommendations…" variant="cards" /></main>,
           },
           {
             path: "courses/:courseKey/lessons/:lessonKey",

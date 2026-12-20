@@ -1,4 +1,5 @@
 import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
 import { env } from 'node:process'
 
@@ -8,5 +9,5 @@ export default defineConfig({
     enabled: env.TRENEDU_VITE_DEVTOOLS === '1',
     apply: 'serve',
   },
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
 })
