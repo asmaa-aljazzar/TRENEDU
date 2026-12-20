@@ -1,5 +1,6 @@
 import Dropdown from "../../components/shared/Dropdown";
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import { api, learningAiRequestOptions } from '../../services/api'
 import { useMutation, useResource } from '../../hooks/useApi'
 import { Heading, MutationState, RequestState } from '../../components/shared/ui'
@@ -49,15 +50,14 @@ export function QuizStudio() {
 
 function LessonTasks({ path, course, lessonId }) {
   const tasks = useResource(path, true)
+  const [draft, setDraft] = useState(null)
   const reviewUrl = task => assessmentUrl(course.id, lessonId, task)
   return <>
-    {canEdit(course) ? <>
-      <GenerateQuiz path={path} reviewUrl={reviewUrl} />
-      <TaskForm path={path} onSaved={tasks.reload} />
-    </> : <section className="panel" role="status">
-      <p>Assignments and quizzes can be added while a course is a draft or has been rejected for changes. This course is {course.status.replaceAll('_', ' ')}.</p>
-      <Link className="button secondary" to="/instructor/courses#new-course">Create a draft course</Link>
-    </section>}
+    <GenerateQuiz path={path} onGenerated={quiz => setDraft({ ...quiz, version: (draft?.version ?? 0) + 1 })} />
+    <TaskForm key={draft?.version ?? 0} path={path} draft={draft} onSaved={() => {
+      setDraft(null)
+      tasks.reload()
+    }} />
     <section className="panel">
       <h2>Lesson assessments</h2>
       <RequestState resource={tasks}>
@@ -73,28 +73,19 @@ function LessonTasks({ path, course, lessonId }) {
   </>
 }
 
-function GenerateQuiz({ path, reviewUrl }) {
+function GenerateQuiz({ path, onGenerated }) {
   const mutation = useMutation()
-  const navigate = useNavigate()
   async function generate(event) {
     event.preventDefault()
-    const values = new FormData(event.currentTarget)
-    const payload = { title: values.get('title').trim(), question_count: Number(values.get('count')) }
-    const sourceText = values.get('source').trim()
-    if (sourceText) payload.source_text = sourceText
+    const title = new FormData(event.currentTarget).get('title').trim()
     const draft = await mutation.run(async () =>
-      (await api.post(path + '/generate-quiz', payload, learningAiRequestOptions)).data.data)
-    if (draft) navigate(reviewUrl(draft.id))
+      (await api.post(path + '/generate-quiz', { title, preview: true }, learningAiRequestOptions)).data.data)
+    if (draft) onGenerated(draft)
   }
   return <form className="panel" onSubmit={generate}>
     <h2>Generate questions with AI</h2>
     <label>Quiz title<input name="title" required maxLength={255} /></label>
-    <div className="form-grid">
-      <label>Source material<textarea name="source" maxLength={12000} placeholder="Use the lesson material or paste your notes" /></label>
-      <Dropdown label="Questions" name="count" defaultValue="5">{Array.from({ length: 10 }, (_, i) =>
-        <option key={i} value={i + 1}>{i + 1} {i === 0 ? 'question' : 'questions'}</option>)}</Dropdown>
-    </div>
     <MutationState mutation={mutation} />
-    <button disabled={mutation.pending}>Generate draft</button>
+    <button disabled={mutation.pending}>Generate 5 questions</button>
   </form>
 }

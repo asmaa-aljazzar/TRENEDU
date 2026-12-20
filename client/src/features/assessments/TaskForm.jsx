@@ -13,9 +13,9 @@ function newQuestion() {
     options, correct_option_id: options[0].id }
 }
 
-export function TaskForm({ path, task, readOnly, onSaved, onDeleted }) {
+export function TaskForm({ path, task, draft, readOnly, onSaved, onDeleted }) {
   const [type, setType] = useState(task?.type || 'quiz')
-  const [questions, setQuestions] = useState(() => task?.questions?.length ? task.questions : [newQuestion()])
+  const [questions, setQuestions] = useState(() => draft?.questions ?? (task?.questions?.length ? task.questions : [newQuestion()]))
   const [formVersion, setFormVersion] = useState(0)
   const mutation = useMutation()
   const deletion = useMutation()
@@ -55,10 +55,11 @@ export function TaskForm({ path, task, readOnly, onSaved, onDeleted }) {
   }
   return <form className="panel" onSubmit={save}>
     <h2>{task ? 'Assessment details' : 'Create a quiz or assignment'}</h2>
+    {draft && <p role="status">Review the generated questions and correct answers before saving.</p>}
     {task?.is_ai_generated && <p className="badge draft">AI-generated · Review questions and answer keys</p>}
     <fieldset key={formVersion} disabled={readOnly || mutation.pending || deletion.pending}>
       <div className="form-grid">
-        <label>Title<input name="title" defaultValue={task?.title} required maxLength={255} /></label>
+        <label>Title<input name="title" defaultValue={task?.title ?? draft?.title} required maxLength={255} /></label>
         <Dropdown label="Type" value={type} onChange={value => setType(value)}>
           <option value="quiz">Quiz</option><option value="assignment">Assignment</option>
         </Dropdown>

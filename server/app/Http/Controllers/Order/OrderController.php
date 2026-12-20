@@ -9,6 +9,7 @@ use App\Http\Resources\Order\OrderResource;
 use App\Models\Course;
 use App\Models\Order;
 use App\Services\Order\StartCheckout;
+use App\Services\Order\StripeOrderEvents;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -52,6 +53,14 @@ class OrderController extends Controller
         Gate::authorize('instructorHistory', [Order::class, $course]);
 
         return new OrderResource($order->load('enrollment'));
+    }
+
+    public function confirmMine(Order $order, StripeOrderEvents $stripe): OrderResource
+    {
+        Gate::authorize('view', $order);
+        $stripe->confirmCheckout($order);
+
+        return new OrderResource($order->refresh()->load('enrollment'));
     }
 
     public function show(Order $order): OrderResource
