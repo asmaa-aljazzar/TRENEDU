@@ -1,3 +1,16 @@
+.site-main:has(> .hero) {
+  --landing-header-height: 68px;
+  --discipline-frame-height: clamp(3rem, 4.4vw, 4rem);
+  --discipline-strip-height: calc(var(--discipline-frame-height) + 1.75rem + 2px);
+  --landing-hero-budget: calc(100svh - var(--landing-header-height) - var(--discipline-strip-height));
+}
+
+@media (max-width: 1024px) {
+  .site-main:has(> .hero) {
+    --landing-header-height: 62px;
+  }
+}
+
 .discipline-strip,
 .home-discipline,
 .home-cta {
@@ -78,7 +91,7 @@
   flex: 1;
   isolation: isolate;
   place-items: center;
-  min-block-size: clamp(3rem, 4.4vw, 4rem);
+  min-block-size: var(--discipline-frame-height);
   padding-inline: .8rem;
   overflow: hidden;
   border: 1px solid var(--film-edge);
