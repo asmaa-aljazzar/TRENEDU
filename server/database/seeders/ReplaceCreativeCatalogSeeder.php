@@ -58,6 +58,8 @@ class ReplaceCreativeCatalogSeeder extends Seeder
             foreach ($catalog as $index => $entry) {
                 $this->course($entry, $index, $instructors[$entry['instructor']], $students);
             }
+
+            $this->call(CreativeCatalogReviewsSeeder::class);
         });
     }
 
