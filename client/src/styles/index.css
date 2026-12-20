@@ -282,7 +282,7 @@ legend {
   position: relative;
   display: grid;
   align-items: center;
-  min-block-size: max(26rem, 44.0625vw);
+  min-block-size: min(max(26rem, 44.0625vw), var(--landing-hero-budget, 100svh));
   background: #fdfaef;
   overflow: clip;
 }
@@ -291,12 +291,12 @@ legend {
   position: relative;
   width: min(41%, 48rem);
   margin-inline-start: clamp(1.5rem, 7vw, 9rem);
-  padding-block: clamp(2rem, 5vw, 5rem);
+  padding-block: clamp(1.25rem, 5svh, 5rem);
   animation: tre-enter var(--entrance-time) var(--ease-out) both;
 }
 
 .hero h1 {
-  font-size: clamp(2.65rem, 5.9vw, 6rem);
+  font-size: clamp(2.65rem, min(5.9vw, 12svh), 6rem);
   letter-spacing: -.065em;
   line-height: .98;
   font-weight: 700;
@@ -333,7 +333,7 @@ legend {
 
 @media (min-width: 651px) and (max-width: 900px) {
   .hero {
-    min-block-size: max(21rem, 44.0625vw);
+    min-block-size: min(max(21rem, 44.0625vw), var(--landing-hero-budget, 100svh));
   }
 
   .hero-copy {
@@ -360,7 +360,7 @@ legend {
 
 @media (max-width: 650px) {
   .hero {
-    --hero-mobile-video-height: clamp(13rem, 73vw, 21rem);
+    --hero-mobile-video-height: clamp(8rem, min(73vw, var(--landing-hero-budget, 100svh) - 16rem), 21rem);
     min-block-size: 0;
     padding-block-end: var(--hero-mobile-video-height);
   }
