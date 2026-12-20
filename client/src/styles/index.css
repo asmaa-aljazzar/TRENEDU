@@ -493,50 +493,24 @@ legend {
   margin: 0;
 }
 
-.initials,
-.profile-portrait {
+.initials {
   display: grid;
   place-items: center;
   color: var(--wine-dark);
   background: #eedce0;
   font-family: Georgia, serif;
   font-weight: 700;
-}
-
-.initials {
   width: 3rem;
   aspect-ratio: 1;
   border-radius: var(--control-radius);
 }
 
-.profile-portrait {
-  min-height: 275px;
-  font-size: clamp(4rem, 11vw, 8rem);
-}
-
-.initials img,
-.profile-portrait img {
+.initials img {
   display: block;
   width: 100%;
   object-fit: cover;
   border-radius: inherit;
-}
-
-.initials img {
   aspect-ratio: 1;
-}
-
-.profile-portrait img {
-  aspect-ratio: 5 / 4;
-  min-height: 275px;
-}
-
-.public-profile {
-  display: grid;
-  grid-template-columns: minmax(0, .75fr) 1fr;
-  gap: 2rem;
-  padding: 1.5rem 0;
-  align-items: center;
 }
 
 .search {
@@ -726,7 +700,6 @@ legend {
 
   .cards,
   .studio,
-  .public-profile,
   .form-grid {
     grid-template-columns: 1fr;
   }
