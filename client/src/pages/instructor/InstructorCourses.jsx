@@ -149,10 +149,12 @@ function CourseLessons({ course, onStatusChanged }) {
   }
 
   return <>
-    <p><strong>{course.title}</strong> · {courseStatuses[course.status] ?? course.status}</p>
-    {published && <div className="actions">
-      <Link className="button secondary" to={`/courses/${encodeURIComponent(course.slug)}`}>View public course</Link>
-    </div>}
+    <div className="instructor-course-summary">
+      <p><strong>{course.title}</strong> · {courseStatuses[course.status] ?? course.status}</p>
+      {published && <Link className="button secondary" to={`/courses/${encodeURIComponent(course.slug)}`}>
+        View public course <span aria-hidden="true">↗</span>
+      </Link>}
+    </div>
     {course.status === "pending_review" && <p>Lesson additions are paused while this course is in review.</p>}
     {course.status === "archived" && <p>This course is archived. An administrator can reopen it for changes.</p>}
     <RequestState resource={lessons}>
