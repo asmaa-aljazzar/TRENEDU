@@ -62,12 +62,12 @@ export default function OrderList({ title, listOrders, admin = false }) {
           )}
           {meta && (meta.last_page > 1 || meta.current_page > 1) && (
             <nav className={styles.actions} aria-label="Payment pages">
-              <button className={styles.secondary} disabled={meta.current_page <= 1}
+              <button className="button secondary" disabled={meta.current_page <= 1}
                 onClick={() => setSearch(orderQueryParams(Math.min(meta.current_page - 1, meta.last_page), status))}>
                 {meta.current_page > meta.last_page ? "Last available page" : "Previous"}
               </button>
               <span>{meta.current_page <= meta.last_page ? `Page ${meta.current_page} of ${meta.last_page}` : "Page unavailable"}</span>
-              <button className={styles.secondary} disabled={meta.current_page >= meta.last_page}
+              <button className="button secondary" disabled={meta.current_page >= meta.last_page}
                 onClick={() => setSearch(orderQueryParams(meta.current_page + 1, status))}>Next</button>
             </nav>
           )}

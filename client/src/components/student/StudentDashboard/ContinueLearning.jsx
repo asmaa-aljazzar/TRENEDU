@@ -62,7 +62,7 @@ export default function ContinueLearning({ courses, total, filter, onFilterChang
                     <progress value={progress.completion_percentage} max={100} aria-label={course.title + " progress"} />
                     <span>{progress.completion_percentage}%</span>
                   </div></td>
-                  <td><button type="button" className="course-action" onClick={() => showLessons(course)} aria-label={"View lessons for " + course.title}>
+                  <td><button type="button" className="secondary course-action" onClick={() => showLessons(course)} aria-label={"View lessons for " + course.title}>
                     <DashboardIcon name="courses" size={14} /><span>View lessons</span>
                   </button></td>
                 </tr>
@@ -76,7 +76,7 @@ export default function ContinueLearning({ courses, total, filter, onFilterChang
           <>
             <div className="course-dialog-head">
               <h2 id="course-lessons-title">{selected.title}</h2>
-              <form method="dialog"><button className="course-action" aria-label="Close lessons"><DashboardIcon name="close" size={19} /></button></form>
+              <form method="dialog"><button className="secondary course-action" aria-label="Close lessons"><DashboardIcon name="close" size={19} /></button></form>
             </div>
             {lessonError ? <p role="alert">Couldn’t load course lessons.</p>
               : !lessons ? <LoadingState label="Loading lessons…" />

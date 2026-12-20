@@ -33,9 +33,9 @@ function TeachingReport({ dashboard, courses }) {
   return (
     <>
       <nav className={`${styles.actions} ${styles.dashboardActions}`} aria-label="Instructor actions">
-        <Link className={styles.button} to="/instructor/courses#new-course">Create a course</Link>
-        <Link className={styles.secondary} to="/instructor/courses#course-lessons">Add a lesson</Link>
-        <Link className={styles.secondary} to="/instructor/quizzes">
+        <Link className="button" to="/instructor/courses#new-course">Create a course</Link>
+        <Link className="button secondary" to="/instructor/courses#course-lessons">Add a lesson</Link>
+        <Link className="button secondary" to="/instructor/quizzes">
           Create an assignment or quiz
         </Link>
       </nav>

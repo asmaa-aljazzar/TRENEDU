@@ -77,7 +77,7 @@
   text-transform: capitalize;
 }
 
-.course-catalog :is(button, select) {
+.course-catalog select {
   font: inherit;
   border: 1px solid #abc1cb;
   border-radius: 8px;
@@ -87,11 +87,7 @@
   cursor: pointer;
 }
 
-.course-catalog button:enabled:hover {
-  background: #e0f6ef;
-}
-
-.course-catalog :disabled {
+.course-catalog select:disabled {
   opacity: 0.55;
   cursor: default;
 }

@@ -34,7 +34,7 @@ export default function StudentProfile() {
           <div className="dashboard-panel-head">
             <h2 id="profile-preferences-title">Personal information</h2>
             {!editing && (
-              <button type="button" className="profile-button"
+              <button type="button" className="secondary"
                 onClick={() => { setNotice(""); setEditing(true); }}>
                 Edit profile
               </button>

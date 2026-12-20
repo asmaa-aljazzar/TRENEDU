@@ -62,7 +62,7 @@ export default function LessonResourceDownload({ resource }) {
 
   return (
     <button
-      className="lesson-resources__download"
+      className="secondary"
       type="button"
       aria-label={`${isDownloading ? "Downloading" : "Download"} ${resource.title || "lesson resource"}`}
       aria-busy={isDownloading}

@@ -33,8 +33,6 @@
 .public-site-header__account-actions { display: flex; align-items: center; gap: .65rem; }
 .public-site-header__account-actions .button.secondary {
   min-width: 106px;
-  background: var(--public-header-paper);
-  color: var(--public-header-ink);
 }
 .public-site-header__switch {
   min-height: 44px;
@@ -74,14 +72,13 @@
     width: 44px;
     height: 44px;
     padding: 0;
-    border: 0;
-    background: transparent;
+    border: 1px solid var(--line);
+    background: var(--public-header-paper);
     color: var(--public-header-ink);
   }
 
-  .public-site-header__menu:hover,
-  .public-site-header__menu[aria-expanded="true"] {
-    background: var(--public-header-paper);
+  .public-site-header .public-site-header__menu:is(:hover, [aria-expanded="true"]) {
+    background: var(--public-header-warm);
     color: var(--public-header-accent);
   }
 
@@ -131,9 +128,7 @@
   }
 
   .public-site-header[data-landing="true"] .public-site-header__menu {
-    border: 1px solid var(--line);
     border-radius: 0;
-    background: var(--public-header-paper);
     color: var(--public-header-accent);
   }
 

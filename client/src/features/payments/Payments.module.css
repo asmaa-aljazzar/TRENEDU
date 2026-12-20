@@ -70,24 +70,6 @@
 .total strong { font-size: 1.55rem; }
 .actions { margin-top: 1rem; }
 
-.button, .secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  min-height: 2.75rem;
-  padding: 0.45rem 1rem;
-  border: 1px solid var(--payment-wine);
-  border-radius: var(--control-radius);
-  font: inherit;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.button { background: var(--payment-wine); color: white; }
-.secondary { background: transparent; color: var(--payment-wine); }
-.button:disabled, .secondary:disabled { opacity: 0.65; cursor: default; }
 .page :focus-visible { outline: 2px solid var(--payment-wine); outline-offset: 3px; }
 
 .notice {

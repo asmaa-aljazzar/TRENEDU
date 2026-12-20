@@ -49,12 +49,12 @@ function VerifyOrder({ orderId, cancelled }) {
       <div className={styles.actions}>
         {confirmed && (
           <>
-            <Link className={styles.button} to="/student/my-courses">My Courses</Link>
-            <Link className={styles.secondary} to={`/student/browse/${encodeURIComponent(enrollment.course.slug)}`}>Open course</Link>
+            <Link className="button" to="/student/my-courses">My Courses</Link>
+            <Link className="button secondary" to={`/student/browse/${encodeURIComponent(enrollment.course.slug)}`}>Open course</Link>
           </>
         )}
-        {!confirmed && <button className={styles.secondary} onClick={resource.retry}>Check status</button>}
-        <Link className={styles.secondary} to="/student/payment-history">Payment history</Link>
+        {!confirmed && <button className="button secondary" onClick={resource.retry}>Check status</button>}
+        <Link className="button secondary" to="/student/payment-history">Payment history</Link>
       </div>
     </>
   );

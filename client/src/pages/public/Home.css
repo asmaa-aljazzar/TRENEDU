@@ -1,4 +1,5 @@
 .discipline-strip {
+  --discipline-inset: clamp(.75rem, 1.5vw, 1.25rem);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   background: var(--wine);
@@ -22,27 +23,33 @@
 .discipline-strip__track {
   display: flex;
   width: max-content;
-  animation: discipline-loop 35s linear infinite;
+  animation: discipline-loop 28s linear infinite;
 }
 
 .discipline-strip__list {
   display: flex;
   flex: none;
   align-items: center;
-  justify-content: space-around;
-  gap: clamp(.8rem, 2vw, 2rem);
-  min-width: 100cqi;
+  min-inline-size: min(100cqi, 66rem);
   min-height: 47px;
   margin: 0;
-  padding: 0 clamp(1rem, 3vw, 2.75rem);
+  padding: 0;
   list-style: none;
 }
 
 .discipline-strip li {
+  position: relative;
   display: flex;
+  flex: 1 0 auto;
   align-items: center;
-  gap: clamp(.8rem, 2vw, 2rem);
+  justify-content: center;
+  padding-inline: var(--discipline-inset);
   white-space: nowrap;
+}
+
+.discipline-strip li > span {
+  position: absolute;
+  inset-inline-end: -.175em;
 }
 
 .discipline-strip a {
@@ -89,7 +96,7 @@
 }
 
 @keyframes discipline-loop {
-  to { transform: translateX(-50%); }
+  to { transform: translateX(calc(-100% / var(--discipline-copies))); }
 }
 
 .home-content {
@@ -343,9 +350,13 @@
 
   .discipline-strip__list {
     flex-wrap: wrap;
-    justify-content: flex-start;
-    gap: 0 .85rem;
+    min-inline-size: 0;
     width: 100%;
+    padding-inline: .5rem;
+  }
+
+  .discipline-strip__list li:last-child > span {
+    display: none;
   }
 
   .discipline-strip__list[aria-hidden="true"],

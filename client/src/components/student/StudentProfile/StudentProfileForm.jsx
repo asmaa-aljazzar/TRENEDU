@@ -81,10 +81,10 @@ export default function StudentProfileForm({ profile, onSave, onCancel }) {
         </div>
       </fieldset>
       <div className="profile-actions">
-        <button type="submit" className="profile-button profile-button-primary" disabled={saving}>
+        <button type="submit" disabled={saving}>
           {saving ? "Saving…" : "Save changes"}
         </button>
-        <button type="button" className="profile-button" disabled={saving} onClick={onCancel}>Cancel</button>
+        <button type="button" className="secondary" disabled={saving} onClick={onCancel}>Cancel</button>
       </div>
       {saving && <LoadingState label="Saving profile…" compact />}
     </form>

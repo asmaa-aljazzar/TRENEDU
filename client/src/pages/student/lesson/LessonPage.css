@@ -139,7 +139,6 @@
 }
 
 .lesson-page a:focus-visible {
-  outline: 2px solid var(--lesson-text);
   outline-offset: 2px;
 }
 
@@ -162,22 +161,8 @@
 
 .lesson-resources__link {
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  box-sizing: border-box;
-  min-height: 44px;
-  padding: 10px 14px;
-  border: 1px solid var(--lesson-border);
-  color: var(--lesson-accent);
-  font-size: 14px;
-  font-weight: 700;
   overflow-wrap: anywhere;
-  text-decoration: none;
-}
-
-.lesson-resources__link:hover {
-  background: var(--lesson-active);
 }
 
 .lesson-loading {
@@ -212,29 +197,7 @@
 }
 
 .lesson-completion__button {
-  min-height: 44px;
-  min-width: 192px;
-  padding: 10px 16px;
-  border: 1px solid var(--lesson-accent);
-  background: var(--lesson-accent);
-  color: #fff9f1;
-  font: 700 14px / 1.25 "Manrope", sans-serif;
-  cursor: pointer;
-}
-
-.lesson-completion__button--undo {
-  background: var(--lesson-surface);
-  color: var(--lesson-accent);
-}
-
-.lesson-completion__button:disabled {
-  opacity: 0.65;
-  cursor: wait;
-}
-
-.lesson-completion__button:focus-visible {
-  outline: 2px solid var(--lesson-text);
-  outline-offset: 3px;
+  min-width: min(100%, 12rem);
 }
 
 @media (max-width: 48rem) {
@@ -259,24 +222,4 @@
 
 .lesson-resources__item .lesson-resources__link {
   flex: 1 1 14rem;
-}
-
-.lesson-resources__download {
-  min-height: 44px;
-  padding: 8px 14px;
-  border: 1px solid var(--lesson-accent);
-  background: var(--lesson-surface);
-  color: var(--lesson-accent);
-  font: 700 14px / 1.25 "Manrope", sans-serif;
-  cursor: pointer;
-}
-
-.lesson-resources__download:disabled {
-  opacity: 0.65;
-  cursor: wait;
-}
-
-.lesson-resources__download:focus-visible {
-  outline: 2px solid var(--lesson-accent);
-  outline-offset: 2px;
 }

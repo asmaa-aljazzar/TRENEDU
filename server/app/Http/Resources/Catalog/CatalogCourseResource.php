@@ -17,6 +17,7 @@ class CatalogCourseResource extends JsonResource
             'slug' => $this->slug,
             'title' => $this->title,
             'cover_url' => $this->cover_image ? asset($this->cover_image) : null,
+            'lessons_count' => $this->whenCounted('lessons'),
             'excerpt' => Str::limit($this->description, 240),
             'description' => $this->when($detail, $this->description),
             'language' => $this->language,

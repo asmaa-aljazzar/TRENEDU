@@ -1,22 +1,33 @@
 import Dropdown from "../../components/shared/Dropdown";
-import { useSearchParams } from 'react-router-dom'
-import { Heading, Pagination, RequestState } from '../../components/shared/ui'
+import { Link, useOutletContext, useSearchParams } from 'react-router-dom'
+import { Pagination, RequestState } from '../../components/shared/ui'
 import { useResource } from '../../hooks/useApi'
 import { CourseCard } from '../../features/courses/CourseCard'
+import './CatalogEntry.css'
 
 export function CatalogEntry({ catalogPath = '/courses' }) {
   const [params, setParams] = useSearchParams()
+  const account = useOutletContext()
   const courses = useResource('/courses?' + params)
+  const disciplines = useResource('/categories')
   const page = courses.meta?.current_page ?? 1
   const pageCount = courses.meta?.last_page ?? 1
+  const total = courses.meta?.total ?? courses.data?.length
+  const hasFilters = [...params.keys()].some(key => key !== 'page')
+  const rolePath = account?.path?.split('/')[1]
+  const canOpenRecommendations = !['admin', 'instructor'].includes(account?.profile?.role ?? rolePath)
 
-  function filter(event) {
+  function setFilter(name, value) {
+    const updated = new URLSearchParams(params)
+    updated.delete('page')
+    if (value) updated.set(name, value)
+    else updated.delete(name)
+    setParams(updated)
+  }
+
+  function search(event) {
     event.preventDefault()
-    const filters = new URLSearchParams()
-    for (const [name, value] of new FormData(event.currentTarget)) {
-      if (value.trim()) filters.set(name, value.trim())
-    }
-    setParams(filters)
+    setFilter('search', String(new FormData(event.currentTarget).get('search')).trim())
   }
 
   function setPage(next) {
@@ -26,31 +37,68 @@ export function CatalogEntry({ catalogPath = '/courses' }) {
     setParams(updated)
   }
 
-  return <div className="container">
-    <Heading label="Course catalog" title="Explore courses" />
-    <form className="panel" key={params.toString()} onSubmit={filter}>
-      <div className="form-grid">
-        <label>Search courses<input type="search" name="search" maxLength={100} defaultValue={params.get('search') ?? ''} /></label>
-        <Dropdown label="Level" name="level" defaultValue={params.get('level') ?? ''}>
-          <option value="">Any level</option><option value="beginner">Beginner</option>
-          <option value="intermediate">Intermediate</option><option value="advanced">Advanced</option>
-          <option value="all_levels">All levels</option>
+  return <section className="container catalog-entry" aria-labelledby="catalog-entry-title">
+    <header className="catalog-entry__heading">
+      <p className="eyebrow">Course catalog</p>
+      <h1 id="catalog-entry-title">
+        <span className="catalog-entry__title-wide">Find your next project.</span>
+        <span className="catalog-entry__title-small">Find your focus.</span>
+      </h1>
+      <p className="catalog-entry__intro">Browse creative courses by discipline, skill level and price.</p>
+    </header>
+    <form className="catalog-entry__toolbar" aria-label="Filter courses" onSubmit={search}>
+      <div className="catalog-entry__search">
+        <label htmlFor="catalog-entry-search">Search</label>
+        <div className="catalog-entry__search-field">
+          <input id="catalog-entry-search" type="search" name="search" maxLength={100}
+            key={params.get('search')} defaultValue={params.get('search') ?? ''}
+            placeholder="Photography, editing, or an instructor" />
+          <button className="secondary" type="submit" aria-label="Search courses">
+            <span className="catalog-entry__search-icon" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+      <div className="catalog-entry__discipline">
+        <Dropdown label="Discipline" value={params.get('category_id') ?? ''}
+          disabled={!disciplines.data} onChange={value => setFilter('category_id', value)}>
+          <option value="">All disciplines</option>
+          {disciplines.data?.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
         </Dropdown>
-        <Dropdown label="Price" name="pricing" defaultValue={params.get('pricing') ?? ''}>
-          <option value="">Any price</option><option value="free">Free</option><option value="paid">Paid</option>
-        </Dropdown>
-        <Dropdown label="Sort by" name="sort" defaultValue={params.get('sort') ?? ''}>
+        {disciplines.error && <button className="secondary catalog-entry__reset" type="button" onClick={disciplines.reload}>Retry disciplines</button>}
+      </div>
+      <Dropdown label="Level" value={params.get('level') ?? ''} onChange={value => setFilter('level', value)}>
+        <option value="">All levels</option><option value="beginner">Beginner</option>
+        <option value="intermediate">Intermediate</option><option value="advanced">Advanced</option>
+        <option value="all_levels">For all levels</option>
+      </Dropdown>
+      <Dropdown label="Price" value={params.get('pricing') ?? ''} onChange={value => setFilter('pricing', value)}>
+        <option value="">Any price</option><option value="free">Free</option><option value="paid">Paid</option>
+      </Dropdown>
+      <div className="catalog-entry__sort">
+        <Dropdown label="Sort by" value={params.get('sort') ?? ''} onChange={value => setFilter('sort', value)}>
           <option value="">Newest</option><option value="price_asc">Lowest price</option>
           <option value="price_desc">Highest price</option>
         </Dropdown>
       </div>
-      <button>Apply filters</button>
+      <div className="catalog-entry__summary">
+        <span role="status">{total != null && `${total} ${total === 1 ? 'course' : 'courses'}`}</span>
+        {hasFilters && <button className="secondary catalog-entry__reset" type="button"
+          onClick={() => setParams(new URLSearchParams())}>Clear filters</button>}
+      </div>
     </form>
     <RequestState resource={courses} loadingVariant="cards" loadingLabel="Loading courses…">
       {courses.data?.length ? <div className="cards">{courses.data.map(course =>
-        <CourseCard key={course.id} course={course} catalogPath={catalogPath} />)}</div> : <p>No matching courses.</p>}
+        <CourseCard key={course.id} course={course} catalogPath={catalogPath} catalog />)}</div>
+        : <p className="catalog-entry__empty">No matching courses.</p>}
       {page > pageCount ? <button className="secondary" onClick={() => setPage(pageCount)}>Back to last page</button>
         : <Pagination page={page} pageCount={pageCount} setPage={setPage} />}
     </RequestState>
-  </div>
+    {canOpenRecommendations && <aside className="catalog-entry__recommendations" aria-labelledby="catalog-recommendations-title">
+      <div>
+        <h2 id="catalog-recommendations-title">Find a course for your goal</h2>
+        <p>Explore recommendations based on what you’ve been learning.</p>
+      </div>
+      <Link className="button" to="/student/course-recommendations">Try recommendations</Link>
+    </aside>}
+  </section>
 }

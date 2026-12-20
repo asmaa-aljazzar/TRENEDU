@@ -8,8 +8,8 @@ export function PaymentRequestError({ resource, retryLabel = "Try again" }) {
     <div>
       <p className={styles.notice} role="alert">{resource.error}</p>
       {resource.status === 401 || resource.status === 419
-        ? <Link className={styles.secondary} to="/login" state={{ from: pathname + search }}>Log in</Link>
-        : <button type="button" className={styles.secondary} onClick={resource.retry}>{retryLabel}</button>}
+        ? <Link className="button secondary" to="/login" state={{ from: pathname + search }}>Log in</Link>
+        : <button type="button" className="button secondary" onClick={resource.retry}>{retryLabel}</button>}
     </div>
   );
 }

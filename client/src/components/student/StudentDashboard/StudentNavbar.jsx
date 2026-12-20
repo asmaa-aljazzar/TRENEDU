@@ -21,10 +21,13 @@ const instructorNavigation = navigation.filter(({ to }) =>
 export default function StudentNavbar({ studentName, role = "student" }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef(null);
+  const accountMenu = useRef(null);
+  const accountToggle = useRef(null);
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
   const navigate = useNavigate();
   const instructor = role === "instructor";
+  const profilePath = instructor ? "/instructor/profile" : "/student/profile";
   const initials = studentName?.trim().split(/\s+/).slice(0, 2)
     .map((name) => Array.from(name)[0]).join("").toUpperCase();
 
@@ -35,9 +38,17 @@ export default function StudentNavbar({ studentName, role = "student" }) {
     menuButton.current?.focus();
   }
 
-  // Let keyboard users dismiss the mobile navigation with Escape.
+  function closeAccountMenu() {
+    if (accountMenu.current) accountMenu.current.open = false;
+  }
+
   function dismissMenu(event) {
-    if (event.key === "Escape" && event.target.closest("#student-workspace-navigation, .dashboard-menu-toggle")) {
+    if (event.key !== "Escape") return;
+    if (accountMenu.current?.open && accountMenu.current.contains(event.target)) {
+      closeAccountMenu();
+      accountToggle.current?.focus();
+      event.preventDefault();
+    } else if (event.target.closest("#student-workspace-navigation, .dashboard-menu-toggle")) {
       closeMenu();
     }
   }
@@ -90,13 +101,22 @@ export default function StudentNavbar({ studentName, role = "student" }) {
 
       {studentName && (
         <div className="sidebar-profile">
-          <NavLink className="student-navbar__profile-link" to={role === "instructor" ? "/instructor/profile" : "/student/profile"} onClick={closeMenu}>
+          <NavLink className="student-navbar__profile-link" to={profilePath} onClick={closeMenu}>
             <span className="sidebar-avatar" aria-hidden="true">{initials}</span>
-            <span><strong>{studentName}</strong><small>{role === "instructor" ? "Instructor" : "Student"}</small></span>
+            <span><strong>{studentName}</strong><small>{instructor ? "Instructor" : "Student"}</small></span>
           </NavLink>
-          <details>
-            <summary aria-label="Account menu" />
+          <details ref={accountMenu} onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) closeAccountMenu();
+          }}>
+            <summary ref={accountToggle} aria-label="Account menu" onClick={() => setMenuOpen(false)} />
             <div className="student-navbar__account-menu">
+              <NavLink className="student-navbar__profile-option" to={profilePath} onClick={() => {
+                closeAccountMenu();
+                accountToggle.current?.focus();
+              }}>
+                <DashboardIcon name="profile" />
+                <span>Profile</span>
+              </NavLink>
               <button type="button" className="dashboard-logout" disabled={loggingOut} onClick={logOut}>
                 <DashboardIcon name="logout" />
                 <span>{loggingOut ? "Logging out…" : "Log out"}</span>

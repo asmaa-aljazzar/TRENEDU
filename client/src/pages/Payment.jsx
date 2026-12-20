@@ -161,15 +161,15 @@ function Checkout({ slug, catalogPath }) {
           )}
           <div className={styles.actions}>
             {purchasable && (
-              <button className={styles.button} disabled={preparing || checkoutPending} onClick={continueToStripe}>
+              <button className="button" disabled={preparing || checkoutPending} onClick={continueToStripe}>
                 {preparing || checkoutPending ? "Preparing checkout…" : "Continue to Stripe"}
               </button>
             )}
             {invalidQuote && !notice && !preparing && (
-              <button type="button" className={styles.secondary} onClick={retry}>Refresh quote</button>
+              <button type="button" className="button secondary" onClick={retry}>Refresh quote</button>
             )}
-            {notice?.status === 409 && <Link className={styles.secondary} to="/student/payment-history">Payment history</Link>}
-            <Link className={styles.secondary} to={coursePath}>{enrolled ? "Open course" : "Back to course"}</Link>
+            {notice?.status === 409 && <Link className="button secondary" to="/student/payment-history">Payment history</Link>}
+            <Link className="button secondary" to={coursePath}>{enrolled ? "Open course" : "Back to course"}</Link>
           </div>
           {(preparing || checkoutPending) && <LoadingState label="Preparing checkout…" compact />}
         </section>
