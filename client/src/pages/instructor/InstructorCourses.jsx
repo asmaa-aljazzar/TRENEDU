@@ -4,6 +4,8 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Heading, MutationState, RequestState } from "../../components/shared/ui";
 import { useMutation, useResource } from "../../hooks/useApi";
 import { api, authApi } from "../../services/api";
+import { extractYoutubeVideoId } from "../../features/courses/youtubeVideoId";
+import "./InstructorCourses.css";
 
 const coursesPath = "/instructor/courses";
 
@@ -11,8 +13,9 @@ export default function InstructorCourses() {
   const courses = useResource(coursesPath, true);
   const [search, setSearch] = useSearchParams();
   const requested = search.get("course");
-  const selected = requested === null ? courses.data?.[0] :
-    courses.data?.find((course) => String(course.id) === requested);
+  const selected = requested === null
+    ? courses.data?.find((course) => ["draft", "rejected"].includes(course.status)) ?? courses.data?.[0]
+    : courses.data?.find((course) => String(course.id) === requested);
 
   function showCourse(course) {
     courses.reload();
@@ -22,17 +25,19 @@ export default function InstructorCourses() {
   return <>
     <Heading label="Creator’s Studio" title="My courses" />
     <RequestState resource={courses}>
-      <NewCourse onCreated={showCourse} />
-      <section className="panel" aria-labelledby="course-lectures">
-        <h2 id="course-lectures">Course lectures</h2>
-        {courses.data?.length ? <>
-          <Dropdown label="Course" value={selected?.id ?? ""} onChange={value => setSearch({ course: value })}>
+      <div className="instructor-course-builder">
+        <NewCourse onCreated={showCourse} />
+        <section className="panel" id="course-lessons" aria-labelledby="course-lectures">
+          <h2 id="course-lectures">Course lessons</h2>
+          {courses.data?.length ? <>
+            <Dropdown label="Course" value={selected?.id ?? ""} onChange={value => setSearch({ course: value })}>
               {!selected && <option value="" disabled>Select a course</option>}
               {courses.data.map((course) => <option key={course.id} value={course.id}>{course.title}</option>)}
             </Dropdown>
-          {selected ? <Lectures key={selected.id} course={selected} /> : <p>Choose one of your courses to view its lectures.</p>}
-        </> : <p>Create a course to add its first lecture.</p>}
-      </section>
+            {selected ? <Lectures key={selected.id} course={selected} /> : <p>Choose one of your courses to view its lessons.</p>}
+          </> : <p>Create a course to add its first lesson.</p>}
+        </section>
+      </div>
     </RequestState>
   </>;
 }
@@ -62,7 +67,7 @@ function NewCourse({ onCreated }) {
     }
   }
 
-  return <section className="panel" aria-labelledby="new-course-title">
+  return <section className="panel" id="new-course" aria-labelledby="new-course-title">
     <h2 id="new-course-title">Create a course</h2>
     <RequestState resource={categories}>
       {categories.data?.length ? <form onSubmit={create}>
@@ -103,41 +108,63 @@ function Lectures({ course }) {
           <span>{lesson.position}. {lesson.title}</span>
           <Link className="button secondary" to={`/instructor/quizzes?course=${course.id}&lesson=${lesson.id}`}>Open assessments</Link>
         </li>)}
-      </ul> : <p>No lectures yet.</p>}
+      </ul> : <p>No lessons yet.</p>}
       {lessons.data && (editable
         ? <NewLecture key={position} path={path} position={position} onCreated={lessons.reload} />
-        : <p>You can add lectures to draft or rejected courses.</p>)}
+      : <p>You can add lessons to draft or rejected courses.</p>)}
     </RequestState>
   </>;
 }
 
 function NewLecture({ path, position, onCreated }) {
   const mutation = useMutation();
+  const [youtubeUrl, setYoutubeUrl] = useState("");
+  const [youtubeUrlError, setYoutubeUrlError] = useState("");
 
   async function create(event) {
     event.preventDefault();
     const form = event.currentTarget;
-    const fields = Object.fromEntries(new FormData(form));
+    const formData = new FormData(form);
+    const youtubeLink = String(formData.get("youtube_url") || "").trim();
+    const youtubeId = youtubeLink ? extractYoutubeVideoId(youtubeLink) : null;
+    if (youtubeLink && !youtubeId) {
+      setYoutubeUrlError("Enter a valid YouTube video link.");
+      return;
+    }
+
+    const fields = Object.fromEntries(formData);
+    delete fields.youtube_url;
+    fields.youtube_id = youtubeId;
     const lecture = await mutation.run(async () => {
       await authApi.get("/sanctum/csrf-cookie");
       const { data } = await api.post(path, fields);
       return data.data;
-    }, "Lecture added.");
+    }, "Lesson added.");
     if (lecture) {
       form.reset();
+      setYoutubeUrl("");
+      setYoutubeUrlError("");
       onCreated();
     }
   }
 
+  const detectedVideoId = extractYoutubeVideoId(youtubeUrl);
+
   return <form onSubmit={create}>
-    <h3>Add a lecture</h3>
+    <h3>Add a lesson</h3>
     <fieldset disabled={mutation.pending}>
-      <label>Lecture title<input name="title" maxLength={255} required /></label>
+      <label>Lesson title<input name="title" maxLength={255} required /></label>
       <label>Position<input name="position" type="number" min="1" max="4294967295" defaultValue={position} required /></label>
-      <label>YouTube video ID<input name="youtube_id" pattern="[A-Za-z0-9_\-]{11}" maxLength={11} /></label>
+      <label>YouTube video link<input name="youtube_url" type="url" value={youtubeUrl}
+        onChange={(event) => {
+          setYoutubeUrl(event.target.value);
+          setYoutubeUrlError("");
+        }} placeholder="https://youtu.be/..." /></label>
+      {detectedVideoId && <p role="status">Video ID detected: {detectedVideoId}</p>}
+      {youtubeUrlError && <p role="alert" className="error">{youtubeUrlError}</p>}
       <label>Lecture notes<textarea name="content" maxLength={100000} /></label>
     </fieldset>
-    <button disabled={mutation.pending}>Add lecture</button>
+    <button disabled={mutation.pending}>Add a lesson</button>
     <MutationState mutation={mutation} />
   </form>;
 }

@@ -15,11 +15,12 @@ const landingPages = {
 
 // Keep return navigation inside the signed-in role's workspace or a permitted course flow.
 function loginDestination(role, requestedPath) {
-  if (typeof requestedPath === 'string' && /^\/courses\/[a-z0-9-]+$/i.test(requestedPath)) {
+  if (typeof requestedPath === 'string' &&
+    /^\/(?:courses\/[a-z0-9-]+|student\/browse\/[a-z0-9-]+)$/i.test(requestedPath)) {
     return requestedPath
   }
   if (role === 'student' && typeof requestedPath === 'string' &&
-    /^\/(?:courses\/[a-z0-9-]+\/checkout|checkout\/(?:success|cancel)|student\/payment-history)(?:\?.*)?$/i.test(requestedPath)) {
+    /^\/(?:courses\/[a-z0-9-]+\/checkout|student\/browse\/[a-z0-9-]+\/checkout|checkout\/(?:success|cancel)|student\/payment-history)(?:\?.*)?$/i.test(requestedPath)) {
     return requestedPath
   }
 

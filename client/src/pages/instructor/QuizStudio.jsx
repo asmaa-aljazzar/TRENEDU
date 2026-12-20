@@ -9,30 +9,40 @@ import { TaskForm } from '../../features/assessments/TaskForm'
 
 export function QuizStudio() {
   const [params, setParams] = useSearchParams()
-  const courseId = params.get('course')
-  const lessonId = params.get('lesson')
+  const requestedCourseId = params.get('course')
   const courses = useResource(coursePath, true)
+  const course = requestedCourseId === null
+    ? courses.data?.find(canEdit) ?? courses.data?.[0]
+    : courses.data?.find(item => String(item.id) === requestedCourseId)
+  const courseId = course ? String(course.id) : requestedCourseId
   const lessons = useResource(courseId && coursePath + '/' + courseId + '/lessons', true)
-  const course = courses.data?.find(item => String(item.id) === courseId)
-  const lesson = lessons.data?.find(item => String(item.id) === lessonId)
+  const requestedLessonId = params.get('lesson')
+  const lesson = requestedLessonId === null
+    ? lessons.data?.[0]
+    : lessons.data?.find(item => String(item.id) === requestedLessonId)
+  const lessonId = lesson ? String(lesson.id) : requestedLessonId
   const path = course && lesson && tasksPath(courseId, lessonId)
   return <>
-    <Heading label="Creator’s Studio / Instructor" title="Quiz studio">
-      Create questions manually or generate a draft from your lesson materials.
+    <Heading label="Creator’s Studio / Instructor" title="Assignments & quizzes">
+      Choose a course and lesson to create or manage its assignments and quizzes.
     </Heading>
     <RequestState resource={courses}>
       <section className="panel form-grid">
-        <Dropdown label="Course" value={courseId || ''} onChange={value => setParams(value ? { course: value } : {})}>
+        <Dropdown label="Course" value={course?.id ?? ''} onChange={value => setParams(value ? { course: value } : {})}>
           <option value="">Select a course</option>
           {courses.data?.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
         </Dropdown>
-        <RequestState resource={lessons} loadingLabel="Loading lessons…" compact><Dropdown label="Lesson" disabled={!course} value={lessonId || ''} onChange={value =>
+        <RequestState resource={lessons} loadingLabel="Loading lessons…" compact><Dropdown label="Lesson" disabled={!course} value={lesson?.id ?? ''} onChange={value =>
             setParams(value ? { course: courseId, lesson: value } : { course: courseId })}>
             <option value="">Select a lesson</option>
             {lessons.data?.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
           </Dropdown></RequestState>
       </section>
     </RequestState>
+    {course && lessons.data && lessons.data.length === 0 && <section className="panel" role="status">
+      <p>This course has no lessons yet. Add a lesson before creating an assignment or quiz.</p>
+      <Link className="button secondary" to={`/instructor/courses?course=${course.id}#course-lessons`}>Add a lesson</Link>
+    </section>}
     {path && <LessonTasks key={path} path={path} course={course} lessonId={lessonId} />}
   </>
 }
@@ -44,7 +54,10 @@ function LessonTasks({ path, course, lessonId }) {
     {canEdit(course) ? <>
       <GenerateQuiz path={path} reviewUrl={reviewUrl} />
       <TaskForm path={path} onSaved={tasks.reload} />
-    </> : <p role="status">Assessment editing is available on draft and rejected courses.</p>}
+    </> : <section className="panel" role="status">
+      <p>Assignments and quizzes can be added while a course is a draft or has been rejected for changes. This course is {course.status.replaceAll('_', ' ')}.</p>
+      <Link className="button secondary" to="/instructor/courses#new-course">Create a draft course</Link>
+    </section>}
     <section className="panel">
       <h2>Lesson assessments</h2>
       <RequestState resource={tasks}>

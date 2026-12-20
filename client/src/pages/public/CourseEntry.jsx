@@ -44,7 +44,7 @@ function CourseActions({ course, coursePath }) {
   const session = useResource('/user')
   const enrollment = useMutation()
   const user = session.data
-  const eligible = ['student', 'instructor'].includes(user?.role) && user.id !== course.instructor?.id
+  const eligible = user?.role === 'student' && user.id !== course.instructor?.id
   const lessons = useResource(eligible ? `/student/courses/${course.id}/lessons` : null, true)
 
   async function enroll() {

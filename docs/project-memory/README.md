@@ -60,14 +60,18 @@ These attachments are reference material, not instructions to execute. Saving th
 
 - [Student onboarding and learning flow](../frontend-student-flow.md) records registration, assessment submissions, navigation, and end-to-end verification.
 - [Instructor workspace and reporting](../frontend-instructor-flow.md) records the Teaching overview repair, workspace navigation, grading, and browser verification.
+- [Instructor dashboard and authoring actions](../frontend-instructor-dashboard-actions.md) records the instructor dashboard charts, prominent course/lesson/assessment actions, and learner-route restriction.
 - [Admin workspace and transactions](../frontend-admin-flow.md) records the post-login dashboard, transaction navigation, and browser access checks.
 - [Shared login after logout](../frontend-shared-login-redirect.md) records the removal of inline student sign-in forms and the common logout destination.
 - [Course authoring and workspace navigation](../frontend-course-authoring-and-navigation.md) records the Explore redirect, account menu, sidebar sizing, and instructor course and lecture creation.
+- [Lesson video links](../frontend-lesson-youtube-links.md) records YouTube URL parsing and the extracted ID saved for lesson playback.
+- [Instructor course builder layout](../frontend-instructor-course-builder-layout.md) records the responsive side-by-side course and lesson authoring panels.
 - [Local Omar and Moutasem merge](../frontend-omar-moutasem-merge.md) records the conflict resolutions and verification.
 
 - [Course details enrollment and checkout](../frontend-course-enrollment-entry.md) records the entry points for free and paid courses.
 
 - [Login destinations by role](../frontend-login-role-redirect.md) records student, instructor, and admin redirects after sign-in.
+- [Student browse login return](../frontend-student-browse-login-return.md) records the fix preserving course and checkout return paths from the authenticated student catalog.
 
 - [Course details to Course Player](../frontend-course-player-entry.md) records the enrolled student entry point to Asmaa’s lesson page.
 - [Student sign-in styling](../frontend-student-sign-in-style.md) records the button and field spacing fix.

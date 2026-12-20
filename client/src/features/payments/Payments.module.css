@@ -117,6 +117,15 @@
 .metrics, .reportSections { display: grid; gap: 1rem; margin-block: 1.5rem; }
 .metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
 .metrics strong { font-size: 1.7rem; }
+.dashboardActions { margin-block: 1.5rem; }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; }
+.chart h2 { margin-bottom: 1rem; }
+.chart ul { display: grid; gap: 0.9rem; margin: 0; padding: 0; list-style: none; }
+.chart li { display: grid; grid-template-columns: minmax(5rem, 1fr) minmax(4rem, 2fr) 2rem; align-items: center; gap: 0.75rem; }
+.chartLabel { overflow-wrap: anywhere; }
+.chartTrack { height: 0.65rem; overflow: hidden; border-radius: 999px; background: var(--sand); }
+.chartBar { display: block; height: 100%; border-radius: inherit; background: var(--payment-wine); }
+.chart li strong { text-align: end; }
 
 @media (max-width: 48rem) {
   .columns {
