@@ -1,9 +1,18 @@
+import { useState } from "react";
 import DashboardIcon from "./DashboardIcon";
 import { Link } from "react-router-dom";
+import { Pagination } from "../../shared/ui";
 
 const dateTime = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" });
+const deadlinesPerPage = 2;
 
 export default function UpcomingClasses({ tasks }) {
+  const [selectedPage, setPage] = useState(1);
+  const pageCount = Math.ceil(tasks.length / deadlinesPerPage);
+  const page = Math.min(selectedPage, Math.max(1, pageCount));
+  const firstDeadline = (page - 1) * deadlinesPerPage;
+  const visibleTasks = tasks.slice(firstDeadline, firstDeadline + deadlinesPerPage);
+
   return (
     <section className="dashboard-panel upcoming-classes" id="schedule" aria-labelledby="schedule-title">
       <div className="dashboard-panel-head">
@@ -12,7 +21,7 @@ export default function UpcomingClasses({ tasks }) {
       </div>
       {tasks.length ? (
         <ul className="schedule-list">
-          {tasks.map((task) => (
+          {visibleTasks.map((task) => (
             <li key={task.id}>
               <span className="class-icon"><DashboardIcon name={task.type === "quiz" ? "courses" : "assignments"} size={18} /></span>
               <div>
@@ -23,6 +32,7 @@ export default function UpcomingClasses({ tasks }) {
           ))}
         </ul>
       ) : <p className="schedule-quiz">No upcoming deadlines in the next 14 days.</p>}
+      <Pagination page={page} pageCount={pageCount} setPage={setPage} />
     </section>
   );
 }
