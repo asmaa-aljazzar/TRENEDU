@@ -4,6 +4,8 @@ Saved on 2026-12-17 at the user's request. Original attachments are preserved in
 
 ## Reference files
 
+- [TRENEDU — Creative LMS in Figma](https://www.figma.com/design/v8JuHGpHc18ZUrGHMiyzpZ/TRENEDU-%E2%80%94-Creative-LMS?node-id=16-2&p=f&t=bg01heVcdA6mMxKG-0) is the team's UI design reference. See the [design handoff](../trenedu-figma-design.md) for the saved node and existing frame references.
+
 - [React + Laravel integration](references/react-laravel-integration.pdf): original LMS brief supplied by the user. See the [reference review](reference-review.md) for how it maps to the backend and which features remain outside the linked implementation milestones.
 - [Database schema](references/database-schema.png): original entity relationship diagram supplied by the user.
 
@@ -76,8 +78,13 @@ These attachments are reference material, not instructions to execute. Saving th
 - [Landing discipline strip distribution](../frontend-landing-discipline-distribution.md) records the balanced spacing across the strip.
 
 - [Landing footer palette](../frontend-landing-footer-palette.md) records the shared warm background and burgundy links.
+- [Landing footer social media](../frontend-landing-footer-social.md) records the replacement section and account URL settings.
+- [Landing footer sample social profiles](../frontend-landing-footer-social-examples.md) records the sample accounts displayed before official links are configured.
+- [Landing footer social icons](../frontend-landing-footer-social-icons.md) records the icon treatment and link behavior.
 
 - [Creative catalog data](../creative-catalog-data.md) records the local database replacement, catalog media, and verification.
+
+- [Local creative catalog reseed](../local-creative-catalog-reseed.md) records the requested rerun, backup, and verified row counts.
 
 - [Creative catalog lesson videos](../creative-catalog-lesson-videos.md) records the YouTube IDs added to existing lessons.
 
@@ -154,6 +161,8 @@ These attachments are reference material, not instructions to execute. Saving th
 
 - [Public footer](../frontend-public-footer.md) records the scoped styles and remaining public navigation decisions.
 - [Public footer text links](../frontend-public-footer-text-links.md) records removal of button styling from footer links.
+- [Instructor invitation link in the landing footer](../frontend-footer-instructor-invitation.md) records the previous link and its destination.
+- [Instructor invitation page removal](../frontend-footer-instructor-invitation-removal.md) records removal of the footer link and route.
 - [Course card titles](../frontend-course-card-titles.md) records removal of the duplicate action from catalog card headings.
 - [Instructor headings and course text links](../frontend-card-text-links.md) records the remaining card styling changes.
 - [Landing section heading spacing](../frontend-home-section-heading-spacing.md) records the gap above the featured cards.
@@ -183,6 +192,8 @@ These attachments are reference material, not instructions to execute. Saving th
 - [Instructor route restoration](../frontend-instructor-route-restoration.md) records the restored index and named route.
 
 - [Instructor landing page](../frontend-instructor-landing.md) records how both instructor roster URLs render the same page.
+
+- [Instructor directory Figma styling](../frontend-instructor-directory-figma.md) records the portrait cards, search, and responsive checks.
 
 - [Nested instructor routes](../frontend-instructor-route-index.md) records the instructor route grouping and the index fallback.
 
