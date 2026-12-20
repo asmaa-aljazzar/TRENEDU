@@ -51,6 +51,7 @@ import AdminTransaction from "../pages/AdminTransaction";
 import AdminDashboard from "../pages/AdminDashboard";
 import AdminUsers from "../pages/AdminUsers";
 import AdminInstructorApprovals from "../pages/AdminInstructorApprovals";
+import AdminCourseApprovals from "../pages/AdminCourseApprovals";
 import AdminCategories from "../pages/AdminCategories";
 import InstructorAnalytics from "../pages/InstructorAnalytics";
 
@@ -110,6 +111,7 @@ export const router = createBrowserRouter([
           { path: "dashboard", element: <AdminDashboard /> },
           { path: "users", element: <AdminUsers /> },
           { path: "instructor-approvals", element: <AdminInstructorApprovals /> },
+          { path: "course-approvals", element: <AdminCourseApprovals /> },
           { path: "categories", element: <AdminCategories /> },
           { path: "transactions", element: <AdminTransactions /> },
           { path: "transactions/:orderId", element: <AdminTransaction /> },

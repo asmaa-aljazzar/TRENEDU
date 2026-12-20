@@ -29,6 +29,12 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Frontend handoff notes
 
+- [Admin course approvals](../admin-course-approvals.md) records the course review queue and its Laravel endpoints.
+
+- [Omar lesson visibility](../omar-lesson-visibility.md) records the saved lesson and the draft course that prevents student access.
+
+- [Student lesson navigation](../student-lesson-navigation.md) records stable lesson links and compatibility with older URLs.
+
 - [Course and lesson authoring](../course-and-lesson-authoring.md) records instructor forms, published-course lesson additions, and student visibility.
 - [Instructor Stripe Billing and Payouts](../frontend-instructor-stripe.md) records the Studio pages, Stripe redirects, and verification.
 - [Course checkout recovery and instructor purchases](../stripe-course-checkout-recovery.md) records stale-price session replacement and instructor learner access.
