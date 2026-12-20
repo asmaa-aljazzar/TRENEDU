@@ -40,6 +40,39 @@ class CourseContentTest extends TestCase
         }
     }
 
+    public function test_course_lessons_show_only_the_signed_in_learners_completion_and_latest_visit(): void
+    {
+        [$course, $lesson, $learner] = $this->scenario();
+        $next = $course->lessons()->create(['title' => 'Next lesson', 'position' => 3]);
+        $enrollment = $course->enrollments()->where('student_id', $learner->id)->firstOrFail();
+        $other = User::factory()->create();
+        $otherEnrollment = $course->enrollments()->create(['student_id' => $other->id]);
+        $otherEnrollment->lessonProgress()->create(['lesson_id' => $next->id, 'completed_at' => now()]);
+        $enrollment->lessonProgress()->create(['lesson_id' => $lesson->id, 'completed_at' => now()]);
+        $url = "/api/student/courses/{$course->id}/lessons";
+
+        $this->signInAs($learner);
+        $this->getJson("$url/{$lesson->id}")->assertOk();
+        $this->assertNull($enrollment->fresh()->last_viewed_lesson_id);
+        $this->putJson("$url/{$lesson->id}/visit")->assertNoContent();
+        $this->putJson("$url/{$next->id}/visit")->assertNoContent();
+        $this->getJson("$url?per_page=1")->assertOk()
+            ->assertJsonPath('data.0.is_completed', true)->assertJsonPath('data.0.is_last_viewed', false);
+        $this->getJson("$url?per_page=1&page=2")->assertOk()
+            ->assertJsonPath('data.0.is_completed', false)->assertJsonPath('data.0.is_last_viewed', true);
+        $this->assertNull($otherEnrollment->fresh()->last_viewed_lesson_id);
+
+        $this->signInAs($other);
+        $this->getJson($url)->assertOk()
+            ->assertJsonPath('data.0.is_completed', false)->assertJsonPath('data.1.is_last_viewed', false);
+        $this->signInAs(User::factory()->create())->putJson("$url/{$lesson->id}/visit")->assertForbidden();
+
+        $this->signInAs($learner);
+        $next->delete();
+        $this->putJson("$url/{$next->id}/visit")->assertNotFound();
+        $this->getJson($url)->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.is_last_viewed', false);
+    }
+
     public function test_task_details_show_prompts_and_options_without_grading_data(): void
     {
         [$course, $lesson, $learner] = $this->scenario();
@@ -121,6 +154,7 @@ class CourseContentTest extends TestCase
         $lessons = "/api/student/courses/{$course->id}/lessons";
         $detail = "$lessons/{$lesson->id}";
         $this->getJson("$lessons/{$otherLesson->id}")->assertNotFound();
+        $this->putJson("$lessons/{$otherLesson->id}/visit")->assertNotFound();
         $this->getJson("$lessons/{$otherLesson->id}/resources")->assertNotFound();
         $this->getJson("$detail/resources/{$link->id}")->assertNotFound();
         $this->getJson("$detail/tasks/{$otherTask->id}")->assertNotFound();

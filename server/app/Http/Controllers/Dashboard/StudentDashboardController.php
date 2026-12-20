@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Dashboard\ShowStudentDashboardRequest;
 use App\Http\Resources\Dashboard\StudentDashboardResource;
 use App\Models\Enrollment;
-use App\Models\Lesson;
 use App\Models\LessonProgress;
 use App\Models\Task;
 use Illuminate\Database\Eloquent\Builder;
@@ -26,10 +25,10 @@ class StudentDashboardController extends Controller
             ->whereHas('course', fn (Builder $course) => $course->withoutTrashed()
                 ->where('status', 'published')->where('instructor_id', '<>', $learnerId));
 
-        $courses = $this->withProgress(clone $enrollments)->with('course:id,title,slug')
+        $courses = (clone $enrollments)->withLessonProgressCounts()->with('course:id,title,slug')
             ->orderByDesc('enrolled_at')->orderByDesc('id')->limit($courseLimit)->get();
 
-        $progressTotals = DB::query()->fromSub($this->withProgress(clone $enrollments), 'course_progress')
+        $progressTotals = DB::query()->fromSub((clone $enrollments)->withLessonProgressCounts(), 'course_progress')
             ->selectRaw('SUM(total_lessons) as lessons, SUM(completed_lessons) as completed_lessons')
             ->selectRaw("SUM(CASE WHEN status = 'completed' OR (total_lessons > 0 AND completed_lessons = total_lessons) THEN 1 ELSE 0 END) as completed_courses")
             ->first();
@@ -87,20 +86,5 @@ class StudentDashboardController extends Controller
                 'upcoming_through' => $through->toISOString(),
             ],
         ]);
-    }
-
-    private function withProgress(Builder $enrollments): Builder
-    {
-        return $enrollments->select('enrollments.*')
-            ->addSelect([
-                'total_lessons' => Lesson::query()->selectRaw('count(*)')
-                    ->whereColumn('lessons.course_id', 'enrollments.course_id'),
-            ])
-            ->withCount([
-                'lessonProgress as completed_lessons' => fn (Builder $progress) => $progress
-                    ->whereNotNull('completed_at')
-                    ->whereHas('lesson', fn (Builder $lesson) => $lesson->withoutTrashed()
-                        ->whereColumn('lessons.course_id', 'enrollments.course_id')),
-            ]);
     }
 }

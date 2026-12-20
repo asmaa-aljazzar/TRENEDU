@@ -18,12 +18,19 @@ class EnrollmentResource extends JsonResource
             'enrolled_at' => $this->enrolled_at?->toISOString(),
             'completed_at' => $this->completed_at?->toISOString(),
             'revoked_at' => $this->revoked_at?->toISOString(),
+            'progress' => $this->whenHas('total_lessons', fn () => [
+                'total_lessons' => (int) $this->total_lessons,
+                'completed_lessons' => (int) $this->completed_lessons,
+            ]),
             'course' => $this->whenLoaded('course', fn () => [
                 'id' => $this->course->id,
                 'title' => $this->course->title,
                 'slug' => $this->course->slug,
                 'status' => $this->course->status,
                 'deleted' => $this->course->trashed(),
+                'cover_url' => $this->course->cover_image ? asset($this->course->cover_image) : null,
+                'category_name' => $this->when($this->course->relationLoaded('category'),
+                    fn () => $this->course->category?->name),
             ]),
         ];
     }

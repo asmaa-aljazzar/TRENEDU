@@ -25,34 +25,36 @@ export function CourseEntry({ catalogPath = '/courses' }) {
     </Link>
     <RequestState resource={course}>
       {course.data && <>
-        <CourseCover course={course.data} className="course-entry__cover" />
-        <div className="course-entry__overview">
-          <Heading label={course.data.category?.name} title={course.data.title}>{course.data.description}</Heading>
-          {instructor && (instructor.has_public_profile
-            ? <Link className="button secondary course-entry__instructor" to={'/instructors/' + instructor.id}>
-                <span className="course-entry__instructor-role">Course instructor</span>
-                <strong>{instructor.name}</strong>
-                <span className="course-entry__profile-action">View instructor profile <span aria-hidden="true">→</span></span>
-              </Link>
-            : <div className="course-entry__instructor">
-                <span className="course-entry__instructor-role">Course instructor</span>
-                <strong>{instructor.name}</strong>
-              </div>)}
+        <div className="course-entry__intro">
+          <CourseCover course={course.data} className="course-entry__cover" />
+          <div className="course-entry__overview">
+            <Heading label={course.data.category?.name} title={course.data.title}>{course.data.description}</Heading>
+            {instructor && (instructor.has_public_profile
+              ? <Link className="button secondary course-entry__instructor" to={'/instructors/' + instructor.id}>
+                  <span className="course-entry__instructor-role">Course instructor</span>
+                  <strong>{instructor.name}</strong>
+                  <span className="course-entry__profile-action">View instructor profile <span aria-hidden="true">→</span></span>
+                </Link>
+              : <div className="course-entry__instructor">
+                  <span className="course-entry__instructor-role">Course instructor</span>
+                  <strong>{instructor.name}</strong>
+                </div>)}
+            <dl className="course-entry__facts" aria-label="Course details">
+              <div>
+                <dt>Language</dt>
+                <dd>{courseLanguages[course.data.language] ?? course.data.language}</dd>
+              </div>
+              <div>
+                <dt>Level</dt>
+                <dd>{courseLevels[course.data.level] ?? course.data.level}</dd>
+              </div>
+              <div>
+                <dt>Price</dt>
+                <dd>{course.data.is_free ? 'Free' : formatAmount(course.data.price, course.data.currency)}</dd>
+              </div>
+            </dl>
+          </div>
         </div>
-        <dl className="course-entry__facts" aria-label="Course details">
-          <div>
-            <dt>Language</dt>
-            <dd>{courseLanguages[course.data.language] ?? course.data.language}</dd>
-          </div>
-          <div>
-            <dt>Level</dt>
-            <dd>{courseLevels[course.data.level] ?? course.data.level}</dd>
-          </div>
-          <div>
-            <dt>Price</dt>
-            <dd>{course.data.is_free ? 'Free' : formatAmount(course.data.price, course.data.currency)}</dd>
-          </div>
-        </dl>
         <CourseActions key={course.data.id} course={course.data} coursePath={catalogPath + '/' + encodeURIComponent(slug)} />
       </>}
     </RequestState>
@@ -134,6 +136,13 @@ function EnrollmentAction({ course, coursePath, session, eligible, lessons }) {
 function CourseCurriculum({ lessons, hasAccess }) {
   const minutes = lessons.reduce((total, lesson) => total + (lesson.study_minutes ?? 0), 0)
   const firstLesson = lessons[0]
+  const completedCount = lessons.filter(lesson => lesson.is_completed).length
+  const lastViewedIndex = lessons.findIndex(lesson => lesson.is_last_viewed)
+  const resumeLesson = lessons.find((lesson, index) => index >= lastViewedIndex && !lesson.is_completed)
+    ?? lessons.find(lesson => !lesson.is_completed)
+  const actionLesson = resumeLesson ?? firstLesson
+  const actionLabel = !resumeLesson ? 'Review lessons'
+    : completedCount > 0 || lastViewedIndex >= 0 ? 'Continue lesson' : 'Open first lesson'
 
   return <section className="panel course-entry__lessons" aria-labelledby="course-lessons-title">
     <div className="course-entry__lessons-heading">
@@ -148,8 +157,13 @@ function CourseCurriculum({ lessons, hasAccess }) {
           {lessons.length} {lessons.length === 1 ? 'lesson' : 'lessons'}
           {minutes > 0 && <> · {formatStudyTime(minutes)} estimated study time</>}
         </p>
+        {hasAccess && firstLesson && (
+          <p className="course-entry__curriculum-summary">{completedCount} of {lessons.length} lessons completed</p>
+        )}
       </div>
-      {firstLesson?.path && <Link className="button" to={firstLesson.path}>Open first lesson</Link>}
+      {actionLesson?.path && <Link className="button" to={actionLesson.path}>
+        {actionLabel} <span aria-hidden="true">→</span>
+      </Link>}
     </div>
     {firstLesson ? <CourseLessonLinks lessons={lessons} />
       : <p>Lessons will appear here when they’re available.</p>}

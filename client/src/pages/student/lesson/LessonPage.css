@@ -50,6 +50,7 @@
 .lesson-page__player-row {
   display: grid;
   grid-template-columns: minmax(0, 612fr) minmax(0, 320fr);
+  align-items: start;
   gap: 22px;
 }
 
@@ -137,6 +138,14 @@
 
 .lesson-curriculum__summary .lesson-metadata { font-size: .75rem; }
 
+.lesson-curriculum__title,
+.lesson-completion__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem .6rem;
+}
+
 .lesson-page__player-row > aside ol a:hover,
 .lesson-page__player-row > aside ol a[aria-current="page"] {
   background: var(--lesson-active);
@@ -201,7 +210,11 @@
 }
 
 .lesson-completion {
-  margin-block: 22px;
+  margin-block-start: 1rem;
+}
+
+.lesson-completion > p:first-child {
+  margin-block-end: .5rem;
 }
 
 .lesson-completion__button {

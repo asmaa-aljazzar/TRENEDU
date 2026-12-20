@@ -36,6 +36,21 @@ class Enrollment extends Model
         return $query->whereIn('enrollments.status', ['active', 'completed'])->whereNull('enrollments.revoked_at');
     }
 
+    public function scopeWithLessonProgressCounts(Builder $query): Builder
+    {
+        return $query->select('enrollments.*')
+            ->addSelect([
+                'total_lessons' => Lesson::query()->selectRaw('count(*)')
+                    ->whereColumn('lessons.course_id', 'enrollments.course_id'),
+            ])
+            ->withCount([
+                'lessonProgress as completed_lessons' => fn (Builder $progress) => $progress
+                    ->whereNotNull('completed_at')
+                    ->whereHas('lesson', fn (Builder $lesson) => $lesson->withoutTrashed()
+                        ->whereColumn('lessons.course_id', 'enrollments.course_id')),
+            ]);
+    }
+
     public function student(): BelongsTo
     {
         return $this->belongsTo(User::class, 'student_id')->withTrashed();

@@ -27,6 +27,8 @@ Route::prefix('student')->name('student.')->group(function () {
         Route::get('reviews', [LearnerReviewController::class, 'mine'])->name('reviews.mine');
         Route::get('courses/{course}/review-status', [LearnerReviewController::class, 'status'])->name('courses.review-status');
         Route::apiResource('courses.lessons', LearnerLessonController::class)->only(['index', 'show'])->scoped();
+        Route::put('courses/{course}/lessons/{lesson}/visit', [LearnerLessonController::class, 'visit'])
+            ->scopeBindings()->name('courses.lessons.visit');
         Route::apiResource('courses.lessons.resources', LearnerResourceController::class)->only(['index', 'show'])->scoped();
         Route::apiResource('courses.lessons.tasks', LearnerTaskController::class)->only(['index', 'show'])->scoped();
     });
