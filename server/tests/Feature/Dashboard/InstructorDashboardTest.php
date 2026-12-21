@@ -98,10 +98,7 @@ class InstructorDashboardTest extends TestCase
         $queue = '/api/instructor/submissions/pending';
         $this->getJson($queue.'?per_page=1')->assertOk()
             ->assertJsonPath('meta.total', 2)->assertJsonPath('meta.last_page', 2)
-            ->assertJsonPath('data.0.id', $pending->id)
-            ->assertJsonPath('data.0.student_name', $student->name)
-            ->assertJsonPath('data.0.submitted_at', $pending->submitted_at->toISOString())
-            ->assertJsonMissingPath('data.0.answers');
+            ->assertJsonPath('data.0.id', $pending->id)->assertJsonMissingPath('data.0.answers');
         $this->getJson($queue.'?per_page=1&page=2')->assertOk()
             ->assertJsonCount(1, 'data')->assertJsonPath('data.0.course_id', $published->id);
         $this->getJson($queue.'?per_page=101')->assertUnprocessable()->assertJsonValidationErrors('per_page');

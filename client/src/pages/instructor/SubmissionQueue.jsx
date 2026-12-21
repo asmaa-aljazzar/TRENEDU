@@ -11,7 +11,7 @@ export function SubmissionQueue() {
   const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1
   const scoped = Boolean(task)
   const path = scoped ? `${taskPath(course, lesson, task)}/submissions` : '/instructor/submissions/pending'
-  const resource = useResource(`${path}?per_page=15&page=${page}`)
+  const resource = useResource(`${path}?page=${page}`)
   const rows = resource.data
   const pageCount = resource.meta?.last_page ?? 1
   return <>
@@ -22,9 +22,7 @@ export function SubmissionQueue() {
       {rows?.length ? <ul className="record-list">{rows.map(row => {
         const href = submissionsUrl(course || row.course_id, lesson || row.lesson_id, task || row.task_id)
         return <li key={row.id} className="spread">
-          <div><strong>{row.student_name || 'Student #' + row.student_id}</strong>
-            {row.task_title && <p>{row.task_title}</p>}
-            {row.submitted_at && <p>Submitted <time dateTime={row.submitted_at}>{new Date(row.submitted_at).toLocaleString()}</time></p>}
+          <div><strong>{row.task_title || 'Student #' + row.student_id}</strong>
             <p>{row.course_title && row.course_title + ' · '}Attempt {row.attempt_number} · {row.status || 'Pending'}</p>
           </div>
           <Link className="button secondary" to={href + '/' + row.id}>Review submission</Link>

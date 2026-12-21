@@ -1,4 +1,3 @@
-import PagedRecords from "../../shared/PagedRecords";
 import { dashboardClass } from "../../../pages/student/dashboardStyles";
 import LoadingState from "../../../components/shared/loading/LoadingState";
 import { useEffect, useRef, useState } from "react";
@@ -48,14 +47,14 @@ export default function ContinueLearning({ courses, total, filter, onFilterChang
         </div>
       </div>
       {shown.length ? (
-        <PagedRecords key={filter} items={shown} pageSize={10}>{rows => <div className={dashboardClass("course-table-wrap")}>
+        <div className={dashboardClass("course-table-wrap")}>
           <table className={dashboardClass("dashboard-course-table")}>
             <thead><tr>
               <th scope="col">Course</th><th scope="col">Lessons completed</th><th scope="col">Enrolled on</th>
               <th scope="col">Progress</th><th scope="col"><span className={dashboardClass("dashboard-visually-hidden")}>Course lessons</span></th>
             </tr></thead>
             <tbody>
-              {rows.map(({ enrollment_id, course, enrolled_at, progress }) => (
+              {shown.map(({ enrollment_id, course, enrolled_at, progress }) => (
                 <tr key={enrollment_id}>
                   <th scope="row"><div className={dashboardClass("course-info")}><strong>{course.title}</strong></div></th>
                   <td>{progress.completed_lessons} of {progress.total_lessons}</td>
@@ -71,7 +70,7 @@ export default function ContinueLearning({ courses, total, filter, onFilterChang
               ))}
             </tbody>
           </table>
-        </div>}</PagedRecords>
+        </div>
       ) : <p className={dashboardClass("course-empty")} role="status">{total ? "No courses match this view." : "You haven’t enrolled in any courses yet."}</p>}
       <dialog className={dashboardClass("course-dialog")} ref={dialog} onClose={() => setSelected(null)} aria-labelledby="course-lessons-title">
         {selected && (

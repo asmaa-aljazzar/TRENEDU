@@ -10,7 +10,7 @@ export default function AdminInstructorApprovals() {
   const [status, setStatus] = useState('pending')
   const [page, setPage] = useState(1)
   const [reasons, setReasons] = useState({})
-  const query = new URLSearchParams({ per_page: '9', page: String(page), ...(status ? { approval_status: status } : {}) })
+  const query = new URLSearchParams({ page: String(page), ...(status ? { approval_status: status } : {}) })
   const profiles = useResource(`/admin/instructor-profiles?${query}`)
   const mutation = useAsyncAction()
   const confirm = useConfirmation()
@@ -24,13 +24,10 @@ export default function AdminInstructorApprovals() {
     const result = await mutation.run(() => api.patch(`/admin/instructor-profiles/${profile.id}/approval`, {
       approval_status, ...(approval_status === 'rejected' ? { rejection_reason } : {}),
     }), `Application ${approval_status}.`)
-    if (result) {
-      if (status && status !== approval_status && profiles.data.length === 1 && page > 1) setPage(page - 1)
-      else profiles.reload()
-    }
+    if (result) profiles.reload()
   }
 
-  return <section className={`${adminStyles.page} mx-auto`}>
+  return <section className={adminStyles.page}>
     <Heading label="Admin workspace" title="Instructor approvals">Review profiles before they can teach.</Heading>
     <div className={`panel ${adminStyles.filters}`}><label>Status<select value={status} onChange={event => { setStatus(event.target.value); setPage(1) }}><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="">All</option></select></label></div>
     <MutationState mutation={mutation} />

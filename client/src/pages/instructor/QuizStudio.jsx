@@ -1,7 +1,5 @@
-import PagedRecords from "../../components/shared/PagedRecords";
 import Dropdown from "../../components/shared/Dropdown";
-import { useRef, useState } from 'react'
-import FormDialog from '../../components/shared/FormDialog'
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, learningAiRequestOptions } from '../../services/api'
 import { useAsyncAction, useResource } from '../../hooks/useApi'
@@ -53,32 +51,23 @@ export function QuizStudio() {
 function LessonTasks({ path, course, lessonId }) {
   const tasks = useResource(path, true)
   const [draft, setDraft] = useState(null)
-  const [creating, setCreating] = useState(false)
-  const triggerRef = useRef(null)
   const reviewUrl = task => assessmentUrl(course.id, lessonId, task)
   return <>
-    <GenerateQuiz path={path} onGenerated={quiz => {
-      setDraft({ ...quiz, version: (draft?.version ?? 0) + 1 })
-      setCreating(true)
+    <GenerateQuiz path={path} onGenerated={quiz => setDraft({ ...quiz, version: (draft?.version ?? 0) + 1 })} />
+    <TaskForm key={draft?.version ?? 0} path={path} draft={draft} onSaved={() => {
+      setDraft(null)
+      tasks.reload()
     }} />
-    <button type="button" ref={triggerRef} onClick={() => setCreating(true)}>Create an assessment</button>
-    <FormDialog open={creating} onClose={() => setCreating(false)} title="Create a quiz or assignment" triggerRef={triggerRef}>
-      <TaskForm key={draft?.version ?? 0} path={path} draft={draft} showHeading={false} onSaved={() => {
-        setDraft(null)
-        setCreating(false)
-        tasks.reload()
-      }} />
-    </FormDialog>
     <section className="panel">
       <h2>Lesson assessments</h2>
       <RequestState resource={tasks}>
-        {tasks.data?.length ? <PagedRecords items={tasks.data} pageSize={6}>{rows => <ul className="record-list">{rows.map(task =>
+        {tasks.data?.length ? <ul className="record-list">{tasks.data.map(task =>
           <li key={task.id} className="spread"><div><strong>{task.title}</strong><p>{task.type}</p></div>
             <div className="actions">
               <Link className="button secondary" to={reviewUrl(task.id)}>{canEdit(course) ? 'Review or edit' : 'View'}</Link>
               <Link className="button secondary" to={submissionsUrl(course.id, lessonId, task.id)}>Submissions</Link>
             </div>
-          </li>)}</ul>}</PagedRecords> : <p>No assessments for this lesson.</p>}
+          </li>)}</ul> : <p>No assessments for this lesson.</p>}
       </RequestState>
     </section>
   </>

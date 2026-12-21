@@ -76,24 +76,25 @@ function TeachingReport({ dashboard, courses }) {
           <h2 id="studio-course-insights">Course insights</h2>
         </div>
         {courses.length === 0 ? <p>No courses are available for reporting.</p> : (
-          <div className="grid items-start gap-4 min-[60rem]:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
-            <aside className={`grid gap-3 ${styles.panel}`} aria-label="Course insights filters">
-              <Dropdown label="Course" value={course?.id ?? ""} onChange={value => setSearch({ course: value })}>
-                {!course && <option value="" disabled>Select a course you own</option>}
-                {courses.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
-              </Dropdown>
-              {course && <>
-                <div className="grid gap-1" role="group" aria-label="Course reports">
-                  {reports.map(([label], index) => <button type="button" key={label}
-                    className="secondary px-3 py-1.5 text-xs aria-pressed:bg-[var(--sand)] aria-pressed:text-[var(--wine)]"
-                    aria-pressed={selectedReport === index} onClick={() => setSelectedReport(index)}>{label}</button>)}
-                </div>
-                <Link className={studio.textLink} to={`/instructor/enrolled-students?course=${course.id}`}>View selected course roster <DashboardIcon name="arrow" size={16} /></Link>
-              </>}
-            </aside>
-            {course ? <div className={styles.reportSections} key={course.id}>
-              <Report coursePath={coursePath} />
-            </div> : <p role="alert">The requested course is unavailable for this account.</p>}
+          <div className={styles.filter}>
+            <Dropdown label="Course" value={course?.id ?? ""} onChange={value => setSearch({ course: value })}>
+              {!course && <option value="" disabled>Select a course you own</option>}
+              {courses.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+            </Dropdown>
+          </div>
+        )}
+        {!course && courses.length > 0 && <p role="alert">The requested course is unavailable for this account.</p>}
+        {course && (
+          <div className={styles.reportSections} key={course.id}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap gap-1 rounded-lg border border-[var(--line)] bg-[var(--sand)] p-1" role="group" aria-label="Course reports">
+                {reports.map(([label], index) => <button type="button" key={label}
+                  className="secondary px-3 py-1.5 text-xs aria-pressed:bg-[var(--paper)] aria-pressed:text-[var(--wine)]"
+                  aria-pressed={selectedReport === index} onClick={() => setSelectedReport(index)}>{label}</button>)}
+              </div>
+              <Link className={studio.textLink} to={`/instructor/enrolled-students?course=${course.id}`}>View selected course roster <DashboardIcon name="arrow" size={16} /></Link>
+            </div>
+            <Report coursePath={coursePath} />
           </div>
         )}
       </section>

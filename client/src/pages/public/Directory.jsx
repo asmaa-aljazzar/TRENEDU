@@ -1,4 +1,3 @@
-import PagedRecords from "../../components/shared/PagedRecords";
 import { useState } from 'react'
 import { Heading, RequestState } from '../../components/shared/ui'
 import { useDirectory } from '../../features/instructors/useDirectory'
@@ -16,9 +15,9 @@ export function Directory() {
       <input type="search" placeholder="Search by name" value={query} onChange={event => setQuery(event.target.value)} />
     </label>
     <RequestState resource={directory} loadingVariant="cards" loadingLabel="Loading instructors…">
-      {matches.length ? <PagedRecords key={search} items={matches}>{rows => <div className="cards grid-cols-1 gap-4 min-[541px]:grid-cols-2 min-[861px]:grid-cols-3">
-        {rows.map(profile => <InstructorCard key={profile.id} profile={profile} showProfileLabel directory />)}
-      </div>}</PagedRecords> : <p role="status">No instructors found.</p>}
+      {matches.length ? <div className="cards grid-cols-1 gap-4 min-[541px]:grid-cols-2 min-[861px]:grid-cols-3">
+        {matches.map(profile => <InstructorCard key={profile.id} profile={profile} showProfileLabel directory />)}
+      </div> : <p role="status">No instructors found.</p>}
     </RequestState>
   </div>
 }
