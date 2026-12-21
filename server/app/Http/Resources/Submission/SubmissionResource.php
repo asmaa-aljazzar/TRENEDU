@@ -15,7 +15,6 @@ class SubmissionResource extends JsonResource
             'id' => $this->id,
             'task_id' => $this->task_id,
             'student_id' => $this->student_id,
-            'student_name' => $this->whenLoaded('student', fn () => $this->student?->name),
             'attempt_number' => $this->attempt_number,
             'answers' => $this->answers,
             'file_url' => $this->file_url,

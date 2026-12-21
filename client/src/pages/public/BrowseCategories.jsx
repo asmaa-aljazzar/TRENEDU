@@ -1,4 +1,3 @@
-import PagedRecords from "../../components/shared/PagedRecords";
 import LoadingState from "../../components/shared/loading/LoadingState";
 import { Link, useLoaderData, useRevalidator } from "react-router-dom";
 import CategoryList from "../../components/public/BrowseCategories/CategoryList";
@@ -22,7 +21,7 @@ export default function BrowseCategories() {
         </div>
       )}
       {!loading && categories?.length === 0 && <p>No categories with published courses yet.</p>}
-      {!loading && categories?.length > 0 && <PagedRecords items={categories}>{rows => <CategoryList categories={rows} />}</PagedRecords>}
+      {!loading && categories?.length > 0 && <CategoryList categories={categories} />}
     </section>
   );
 }

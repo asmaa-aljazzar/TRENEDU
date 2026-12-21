@@ -28,16 +28,16 @@ export default function AdminTransaction() {
         {resource.loading && <PaymentLoading label="Loading transaction…" />}
         {resource.error && <PaymentRequestError resource={resource} />}
         {order && (
-          <dl className={styles.transactionFields}>
-            <div><dt>Course</dt><dd>#{order.course_id}</dd></div>
-            <div><dt>Learner</dt><dd>#{order.student_id}</dd></div>
-            <div><dt>Total</dt><dd>{formatAmount(order.amount, order.currency)} {order.currency}</dd></div>
-            <div><dt>Status</dt><dd>{orderStatuses[order.status] ?? order.status}</dd></div>
-            <div><dt>Created</dt><dd>{formatOrderDate(order.created_at)}</dd></div>
-            <div><dt>Completed</dt><dd>{formatOrderDate(order.completed_at)}</dd></div>
-            <div><dt>Refunded</dt><dd>{formatOrderDate(order.refunded_at)}</dd></div>
-            <div><dt>Stripe Checkout session</dt><dd>{order.stripe_session_id ?? "—"}</dd></div>
-            <div><dt>Stripe payment reference</dt><dd>{order.stripe_payment_intent_id ?? "—"}</dd></div>
+          <dl className={styles.identity}>
+            <dt>Course</dt><dd>#{order.course_id}</dd>
+            <dt>Learner</dt><dd>#{order.student_id}</dd>
+            <dt>Total</dt><dd>{formatAmount(order.amount, order.currency)} {order.currency}</dd>
+            <dt>Status</dt><dd>{orderStatuses[order.status] ?? order.status}</dd>
+            <dt>Created</dt><dd>{formatOrderDate(order.created_at)}</dd>
+            <dt>Completed</dt><dd>{formatOrderDate(order.completed_at)}</dd>
+            <dt>Refunded</dt><dd>{formatOrderDate(order.refunded_at)}</dd>
+            <dt>Stripe Checkout session</dt><dd>{order.stripe_session_id ?? "—"}</dd>
+            <dt>Stripe payment reference</dt><dd>{order.stripe_payment_intent_id ?? "—"}</dd>
           </dl>
         )}
       </section>

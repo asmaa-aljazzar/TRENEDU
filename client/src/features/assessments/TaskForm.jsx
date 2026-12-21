@@ -13,7 +13,7 @@ function newQuestion() {
     options, correct_option_id: options[0].id }
 }
 
-export function TaskForm({ path, task, draft, readOnly, showHeading = true, onSaved, onDeleted }) {
+export function TaskForm({ path, task, draft, readOnly, onSaved, onDeleted }) {
   const [type, setType] = useState(task?.type || 'quiz')
   const [questions, setQuestions] = useState(() => draft?.questions ?? (task?.questions?.length ? task.questions : [newQuestion()]))
   const [formVersion, setFormVersion] = useState(0)
@@ -54,7 +54,7 @@ export function TaskForm({ path, task, draft, readOnly, showHeading = true, onSa
     if (response) onDeleted()
   }
   return <form className="panel" onSubmit={save}>
-    {showHeading && <h2>{task ? 'Assessment details' : 'Create a quiz or assignment'}</h2>}
+    <h2>{task ? 'Assessment details' : 'Create a quiz or assignment'}</h2>
     {draft && <p role="status">Review the generated questions and correct answers before saving.</p>}
     {task?.is_ai_generated && <p className="badge draft">AI-generated · Review questions and answer keys</p>}
     <fieldset key={formVersion} disabled={readOnly || mutation.pending || deletion.pending}>

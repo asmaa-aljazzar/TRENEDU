@@ -11,9 +11,9 @@ export function ReportContent({ resource, children, loadingVariant = "table" }) 
   return children(resource.data);
 }
 
-function ReportList({ path, empty, children, perPage = 6 }) {
+function ReportList({ path, empty, children }) {
   const [page, setPage] = useState(1);
-  const load = useCallback((signal) => getResource(path, signal, { page, per_page: perPage }), [path, page, perPage]);
+  const load = useCallback((signal) => getResource(path, signal, { page }), [path, page]);
   const resource = useResource(load);
   return (
     <ReportContent resource={resource}>
@@ -53,7 +53,6 @@ export function EnrollmentReport({ coursePath }) {
         {(rows, meta) => (
           <>
             <p>{meta.total} enrollment records</p>
-            <div className={styles.progressColumns}>
             <div className={styles.filter}>
               <Dropdown label="Learner on this page" value={rows.some((row) => String(row.id) === enrollment) ? enrollment : ""}
                 onChange={value => setEnrollment(value || null)}>
@@ -64,7 +63,6 @@ export function EnrollmentReport({ coursePath }) {
             {rows.some((row) => String(row.id) === enrollment) && (
               <EnrollmentProgress key={enrollment} coursePath={coursePath} enrollment={enrollment} />
             )}
-            </div>
           </>
         )}
       </ReportList>
@@ -90,7 +88,7 @@ export function CourseReviews({ coursePath }) {
 
 function AssessmentAttempts({ path }) {
   return (
-    <ReportList path={path} perPage={15} empty="No submissions for this assessment.">
+    <ReportList path={path} empty="No submissions for this assessment.">
       {(rows, meta) => (
         <>
           <p>{meta.total} submitted attempts</p>

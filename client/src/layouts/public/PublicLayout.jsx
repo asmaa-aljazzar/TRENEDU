@@ -147,7 +147,7 @@ export function PublicLayout() {
       {leaving.error && <p role="alert" className={styles.error}>{errorText(leaving.error)}</p>}
     </header>
 
-    <main className="site-main" id="site-content" tabIndex={-1}><Outlet context={{ ...account, profile: session.data, sessionChecked: !session.loading && Boolean(account) }} /></main>
+    <main className="site-main" id="site-content" tabIndex={-1}><Outlet context={account} /></main>
 
     {isLanding ? <LandingFooter /> : <footer className={styles.footer}>
       <Brand />

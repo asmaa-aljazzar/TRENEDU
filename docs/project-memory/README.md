@@ -13,8 +13,6 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Repository handoff notes
 
-- [Local Omar and main conflict resolution](../omar-main-tailwind-local-merge.md) records the Tailwind integration and its verification limits.
-
 - [Maya demo login recovery](../maya-demo-login-recovery.md) records the local account status fix and browser sign-in verification.
 - [Public page recovery pass](../public-pass-recovery.md) records guest recommendations, missing-course and checkout recovery, and mobile Escape verification.
 - [Creative demo after fresh migration](../creative-demo-after-fresh-migrate.md) records the local reseed after the user's migration and its verification.
@@ -53,31 +51,6 @@ These attachments are reference material, not instructions to execute. Saving th
 - [Project team credits](../project-team-credits.md) records the README roster and how GitHub contributor credit was checked.
 - [Main synchronization on moutasem](../moutasem-main-synchronization.md) records the fast-forward, incoming merge commits, and the workspace changes pending upstream integration.
 - [Dania and main checkout merge](../dania-main-checkout-merge.md) records the checkout conflict resolution and verification.
-
-## December 21 Discord handoff
-
-The local work followed the sequence in the user's message and screenshot. The starting `omar` worktree was clean. No push, merge, dependency install, live payment or database changes were performed. Build and changed-file lint passed. The full Laravel suite ran with SQLite in memory. Three failures in Learning AI and review reporting also reproduced with the original server classes. Full client lint reports an existing Fast Refresh error in `LessonMetadata.jsx`.
-
-Use `npm run build` and `npm run lint` from `client/`, and `php artisan test` from `server/`. The browser checks used the existing local Vite server, mocked API responses, and desktop and 390px viewports.
-
-- [Transaction detail and ordering](../dec21-transaction-detail.md)
-- [Table and card pagination](../dec21-pagination.md)
-- [Instructor approvals and Users alignment](../dec21-admin-alignment.md)
-- [Sign-in and sign-out progress indicators](../dec21-auth-loading.md)
-- [Confirmed QA fixes](../dec21-qa.md)
-- [Instructor dashboard Course insights](../dec21-course-insights.md)
-- [Add lesson modal](../dec21-lesson-modal.md)
-- [Responsive course performance reports](../dec21-performance-report.md)
-- [Instructor profile approval display](../dec21-instructor-profile.md)
-- [Theme and assessment authoring dialogs](../dec21-shared-theme.md)
-- [Instructor sidebar and learner routes](../dec21-instructor-navigation.md)
-- [Lesson curriculum and completion display](../dec21-lesson-curriculum.md)
-- [Course recommendation ranking](../dec21-recommendations.md)
-- [My Reviews card footer](../dec21-my-reviews.md)
-
-- [Assessment dialog dropdown follow-up](../dec21-qa-assessment-dropdowns.md)
-- [Consistent course progress display](../dec21-qa-course-progress-rounding.md)
-- [Local lesson resume schema diagnosis](../dec21-qa-lesson-resume-schema.md)
 
 ## Frontend handoff notes
 

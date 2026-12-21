@@ -8,17 +8,14 @@ import styles from './catalogEntryStyles'
 export function CatalogEntry({ catalogPath = '/courses' }) {
   const [params, setParams] = useSearchParams()
   const account = useOutletContext()
-  const courseQuery = new URLSearchParams(params)
-  courseQuery.set('per_page', '9')
-  const courses = useResource('/courses?' + courseQuery)
+  const courses = useResource('/courses?' + params)
   const disciplines = useResource('/categories')
   const page = courses.meta?.current_page ?? 1
   const pageCount = courses.meta?.last_page ?? 1
   const total = courses.meta?.total ?? courses.data?.length
   const hasFilters = [...params.keys()].some(key => key !== 'page')
   const rolePath = account?.path?.split('/')[1]
-  const canOpenRecommendations = (account?.sessionChecked || Boolean(account?.profile)) &&
-    ['student', 'login'].includes(account?.profile?.role ?? rolePath)
+  const canOpenRecommendations = !['admin', 'instructor'].includes(account?.profile?.role ?? rolePath)
   const guest = account?.profile?.role !== 'student' && rolePath !== 'student'
 
   function setFilter(name, value) {

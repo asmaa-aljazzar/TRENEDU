@@ -9,7 +9,7 @@ export async function loadLearnerAccount(signal) {
 
 export async function loadStudentDashboard(signal) {
   const { data } = await api.get("/student/dashboard", {
-    params: { course_limit: 50, task_limit: 50 }, signal,
+    params: { course_limit: 50, task_limit: 10 }, signal,
   });
   return data;
 }

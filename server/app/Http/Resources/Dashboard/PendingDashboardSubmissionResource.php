@@ -14,7 +14,6 @@ class PendingDashboardSubmissionResource extends JsonResource
         return [
             'id' => $this->id,
             'student_id' => $this->student_id,
-            'student_name' => $this->whenLoaded('student', fn () => $this->student?->name),
             'attempt_number' => $this->attempt_number,
             'submitted_at' => $this->submitted_at?->toISOString(),
             'course_id' => $lesson->course_id,
