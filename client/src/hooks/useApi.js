@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { nanoid } from '@reduxjs/toolkit'
 import { useDispatch } from 'react-redux'
-import { showToast } from '../app/store/slices/uiSlice'
+import { showToast } from '../app/store/slices/toastSlice'
 import { allPages, api } from '../services/api'
 
 export function useResource(path, collection = false, refreshKey) {
