@@ -7,7 +7,7 @@ const path = '/instructor/profile'
 export function InstructorProfile() {
   const profile = useResource(path)
   return <>
-    <Heading label="Creator’s Studio / Instructor" title="Instructor profile">Update your professional details and check approval status.</Heading>
+    <Heading label="Creator’s Studio / Instructor" title="Instructor profile">Update your professional details.</Heading>
     <RequestState resource={profile}>{profile.data && <ProfileForm initial={profile.data} />}</RequestState>
   </>
 }
@@ -26,11 +26,10 @@ function ProfileForm({ initial }) {
     if (updated) setProfile(updated)
   }
   return <>
-    <section className="panel spread">
-      <div><h2>Approval status</h2><p className="badge">{profile.approval_status}</p>
-        {profile.rejection_reason && <p>{profile.rejection_reason}</p>}</div>
-      {profile.approval_status === 'rejected' && <button type="button" onClick={submit} disabled={mutation.pending}>Resubmit for review</button>}
-    </section>
+    {profile.approval_status === 'rejected' && <section className="panel spread">
+      {profile.rejection_reason && <p>{profile.rejection_reason}</p>}
+      <button type="button" onClick={submit} disabled={mutation.pending}>Resubmit for review</button>
+    </section>}
     <form className="panel" onSubmit={save}>
       <h2>Professional details</h2>
       <label>Headline<input name="headline" defaultValue={profile.headline || ''} maxLength={255} /></label>

@@ -19,7 +19,7 @@ function CourseLessons({ courseId }) {
 export default function AdminCourseApprovals() {
   const [page, setPage] = useState(1)
   const [selectedId, setSelectedId] = useState(null)
-  const courses = useResource(`/admin/courses?status=pending_review&page=${page}`)
+  const courses = useResource(`/admin/courses?status=pending_review&per_page=9&page=${page}`)
   const mutation = useMutation()
   const confirm = useConfirmation()
 

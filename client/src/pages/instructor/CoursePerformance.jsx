@@ -63,8 +63,7 @@ export default function CoursePerformance() {
               <Link className="button secondary" to="/instructor/enrolled-students">View enrolled students</Link>
               <Link className="button secondary" to="/instructor/analytics">View teaching analytics</Link>
             </div>
-            <CoursePerformanceReport report={report.data} />
-            <DownloadCourseReport />
+            <CoursePerformanceReport report={report.data} exportPanel={<DownloadCourseReport />} />
           </>}
         </RequestState>}
     </section>

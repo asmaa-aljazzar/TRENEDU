@@ -64,23 +64,25 @@ function TeachingReport({ dashboard, courses }) {
         <div className={studio.sectionHeading}>
           <h2 id="studio-course-insights">Course insights</h2>
         </div>
-        {courses.length === 0 ? <p>No courses are available for reporting.</p> : (
-          <div className={styles.filter}>
-            <Dropdown label="Course" value={course?.id ?? ""} onChange={value => setSearch({ course: value })}>
-              {!course && <option value="" disabled>Select a course you own</option>}
-              {courses.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
-            </Dropdown>
-          </div>
-        )}
-        {!course && courses.length > 0 && <p role="alert">The requested course is unavailable for this account.</p>}
-        {course && (
-          <div className={styles.reportSections} key={course.id}>
-            <Link className={studio.textLink} to={`/instructor/enrolled-students?course=${course.id}`}>View selected course roster <DashboardIcon name="arrow" size={16} /></Link>
-            <EnrollmentReport coursePath={coursePath} />
-            <AssessmentReport coursePath={coursePath} />
-            <CourseReviews coursePath={coursePath} />
-          </div>
-        )}
+        <div className={studio.insights}>
+          {courses.length === 0 ? <p>No courses are available for reporting.</p> : (
+            <aside className={studio.insightsFilters} aria-label="Course insights filters">
+              <Dropdown label="Course" value={course?.id ?? ""} onChange={value => setSearch({ course: value })}>
+                {!course && <option value="" disabled>Select a course you own</option>}
+                {courses.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+              </Dropdown>
+              {course && <Link className={studio.textLink} to={`/instructor/enrolled-students?course=${course.id}`}>View selected course roster <DashboardIcon name="arrow" size={16} /></Link>}
+            </aside>
+          )}
+          {!course && courses.length > 0 && <p role="alert">The requested course is unavailable for this account.</p>}
+          {course && (
+            <div className={styles.reportSections} key={course.id}>
+              <EnrollmentReport coursePath={coursePath} />
+              <AssessmentReport coursePath={coursePath} />
+              <CourseReviews coursePath={coursePath} />
+            </div>
+          )}
+        </div>
       </section>
     </>
   );

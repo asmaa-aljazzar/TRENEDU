@@ -31,7 +31,7 @@ class SubmissionController extends Controller
         ]);
 
         return PendingDashboardSubmissionResource::collection(
-            Submission::pendingForInstructor($request->user()->id)->withPendingReviewDetails()
+            Submission::pendingForInstructor($request->user()->id)->withPendingReviewDetails()->with('student:id,name')
                 ->paginate($request->integer('per_page', 15), ['id', 'task_id', 'student_id', 'attempt_number', 'submitted_at'])
                 ->withQueryString()
         );
@@ -42,6 +42,8 @@ class SubmissionController extends Controller
         $query = $task->submissions()->with('task')->orderBy('id');
         if ($request->routeIs('student.*')) {
             $query->where('student_id', $request->user()->id);
+        } else {
+            $query->with('student:id,name');
         }
 
         return SubmissionResource::collection($query->paginate($request->integer('per_page', 15))->withQueryString());

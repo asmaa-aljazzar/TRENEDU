@@ -19,11 +19,12 @@ export function CourseEntry({ catalogPath = '/courses' }) {
   const coursePath = '/courses/' + encodeURIComponent(slug)
   const course = useResource(coursePath)
   const instructor = course.data?.instructor
+  const notFound = course.error?.response?.status === 404
   return <div className={studentView ? 'container student-course-entry' : 'container'}>
-    <Link className="button secondary" to={fromMyCourses ? '/student/my-courses' : catalogPath}>
-      {fromMyCourses ? '← My Courses' : '← All courses'}
+    <Link className="button secondary" to={!notFound && fromMyCourses ? '/student/my-courses' : catalogPath}>
+      {notFound ? 'Browse courses' : fromMyCourses ? '← My Courses' : '← All courses'}
     </Link>
-    <RequestState resource={course}>
+    {notFound ? <Heading title="Course not found">This course is unavailable in the catalog.</Heading> : <RequestState resource={course}>
       {course.data && <>
         <div className="course-entry__intro">
           <CourseCover course={course.data} className="course-entry__cover" />
@@ -57,7 +58,7 @@ export function CourseEntry({ catalogPath = '/courses' }) {
         </div>
         <CourseActions key={course.data.id} course={course.data} coursePath={catalogPath + '/' + encodeURIComponent(slug)} />
       </>}
-    </RequestState>
+    </RequestState>}
   </div>
 }
 

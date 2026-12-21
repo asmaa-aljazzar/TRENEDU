@@ -30,7 +30,7 @@ export default function InstructorPayouts() {
   const onboarding = search.get("onboarding");
   const { page } = orderQuery(search);
   const account = useResource("/instructor/payout-account");
-  const settlements = useResource(`/instructor/settlements?page=${page}`);
+  const settlements = useResource(`/instructor/settlements?per_page=15&page=${page}`);
   const stripe = useStripeRedirect();
 
   function startOnboarding() {

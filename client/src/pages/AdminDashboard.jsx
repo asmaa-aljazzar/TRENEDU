@@ -1,3 +1,4 @@
+import PagedRecords from "../components/shared/PagedRecords";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { RequestState } from "../components/shared/ui";
@@ -13,7 +14,7 @@ const monthName = new Intl.DateTimeFormat("en", { month: "short", timeZone: "UTC
 const fullMonth = new Intl.DateTimeFormat("en", { month: "long", year: "numeric", timeZone: "UTC" });
 
 export default function AdminDashboard() {
-  const dashboard = useResource("/admin/dashboard?order_limit=5");
+  const dashboard = useResource("/admin/dashboard?order_limit=50");
 
   return <section className={admin.dashboard} aria-labelledby="admin-dashboard-title">
     <header className={admin.hero}>
@@ -58,13 +59,13 @@ function DashboardSummary({ dashboard }) {
         <h2 id="recent-transactions-title">Recent transactions</h2>
         <Link className="button secondary" to="/admin/transactions">View all transactions</Link>
       </div>
-      {orders.length ? <div className={styles.tableScroll} tabIndex={0} role="region" aria-label="Recent transactions table">
+      {orders.length ? <PagedRecords items={orders} pageSize={10}>{rows => <div className={styles.tableScroll} tabIndex={0} role="region" aria-label="Recent transactions table">
         <table className={styles.table}>
           <thead><tr>
             <th scope="col">Order</th><th scope="col">Course</th><th scope="col">Date</th>
             <th scope="col">Total</th><th scope="col">Status</th>
           </tr></thead>
-          <tbody>{orders.map((order) => <tr key={order.id}>
+          <tbody>{rows.map((order) => <tr key={order.id}>
             <th scope="row"><Link className="button secondary" to={`/admin/transactions/${order.id}`}>#{order.id}</Link></th>
             <td>{order.course_title}{order.course_deleted && " (deleted)"}</td>
             <td>{formatOrderDate(order.created_at)}</td>
@@ -72,24 +73,24 @@ function DashboardSummary({ dashboard }) {
             <td>{orderStatuses[order.status] ?? order.status}</td>
           </tr>)}</tbody>
         </table>
-      </div> : <p>No course orders yet.</p>}
+      </div>}</PagedRecords> : <p>No course orders yet.</p>}
     </section>
     <section className={admin.panel} aria-labelledby="course-revenue-title">
       <h2 id="course-revenue-title">Recorded course revenue</h2>
-      {revenue.length ? <div className={styles.tableScroll} tabIndex={0} role="region" aria-label="Course revenue by currency">
+      {revenue.length ? <PagedRecords items={revenue} pageSize={10}>{rows => <div className={styles.tableScroll} tabIndex={0} role="region" aria-label="Course revenue by currency">
         <table className={styles.table}>
           <thead><tr>
             <th scope="col">Currency</th><th scope="col">Paid orders</th><th scope="col">Gross sales</th>
             <th scope="col">Platform fees</th><th scope="col">Instructor earnings</th>
           </tr></thead>
-          <tbody>{revenue.map((row) => <tr key={row.currency}>
+          <tbody>{rows.map((row) => <tr key={row.currency}>
             <th scope="row">{row.currency}</th><td>{row.paid_orders}</td>
             <td>{formatAmount(row.gross_sales, row.currency)}</td>
             <td>{formatAmount(row.platform_fees, row.currency)}</td>
             <td>{formatAmount(row.instructor_earnings, row.currency)}</td>
           </tr>)}</tbody>
         </table>
-      </div> : <p>No paid course orders contribute to revenue yet.</p>}
+      </div>}</PagedRecords> : <p>No paid course orders contribute to revenue yet.</p>}
     </section>
   </>;
 }

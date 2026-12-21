@@ -150,3 +150,5 @@
   flex: none;
   margin-block-start: .2rem;
 }
+
+.submitted-response :is(p, dd) { white-space: pre-wrap; overflow-wrap: anywhere; }

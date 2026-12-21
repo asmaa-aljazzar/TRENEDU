@@ -1,3 +1,4 @@
+import PagedRecords from "../../components/shared/PagedRecords";
 import { Link, useOutletContext } from "react-router-dom";
 import { RequestState } from "../../components/shared/ui";
 import StudentDataState from "../../components/student/StudentDataState";
@@ -9,9 +10,10 @@ import "./MyCourses.css";
 function EnrolledCourseCard({ course, progress }) {
   const total = progress?.total_lessons ?? 0;
   const completed = progress?.completed_lessons ?? 0;
-  const percent = total ? Math.floor(100 * completed / total) : 0;
-  const status = percent === 100 ? "Completed" : completed > 0 ? "In progress" : "Not started";
-  const action = percent === 100 ? "Revisit course" : completed > 0 ? "Continue course" : "Open course";
+  const percent = total ? Math.round(100 * completed / total) : 0;
+  const isComplete = total > 0 && completed >= total;
+  const status = isComplete ? "Completed" : completed > 0 ? "In progress" : "Not started";
+  const action = isComplete ? "Revisit course" : completed > 0 ? "Continue course" : "Open course";
 
   return (
     <article className="my-course-card">
@@ -26,7 +28,7 @@ function EnrolledCourseCard({ course, progress }) {
             {total > 0 ? (
               <>
                 <div className="my-course-card__progress-label">
-                  <span className="my-course-card__status" data-complete={percent === 100}>{status}</span>
+                  <span className="my-course-card__status" data-complete={isComplete}>{status}</span>
                   <strong aria-hidden="true">{percent}%</strong>
                 </div>
                 <progress value={completed} max={total} aria-label={`Progress in ${course.title}`} />
@@ -65,11 +67,11 @@ export default function MyCourses() {
       </header>
       <RequestState resource={resource} loadingVariant="cards" loadingLabel="Loading your courses…">
         {enrollments?.length ? (
-          <div className="my-courses-grid">
-            {enrollments.map(({ id, course, progress }) => (
+          <PagedRecords items={enrollments}>{rows => <div className="my-courses-grid">
+            {rows.map(({ id, course, progress }) => (
               <EnrolledCourseCard key={id} course={course} progress={progress} />
             ))}
-          </div>
+          </div>}</PagedRecords>
         ) : (
           <div className="panel my-courses-empty">
             <h2>Your library is empty</h2>

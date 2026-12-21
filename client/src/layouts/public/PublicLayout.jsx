@@ -3,7 +3,7 @@ import { Brand } from '../../components/shared/ui'
 import { useMutation, useResource } from '../../hooks/useApi'
 import { isVerificationRequired, leaveVerificationSession } from '../../features/student/studentVerification'
 import { errorText, getSessionSignal, subscribeToSessionChanges } from '../../services/api'
-import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import "./PublicLayout.css";
 
 const accountLinks = {
@@ -84,12 +84,16 @@ export function PublicLayout() {
   const account = accountLinks[session.data?.role] ?? guestAccount;
   const hasAccountActions = account || isLanding;
 
-  function dismissMenu(event) {
-    if (menuOpen && event.key === "Escape") {
-      setMenuOpen(false);
-      menuButton.current?.focus();
+  useEffect(() => {
+    if (!menuOpen) return
+    function dismissMenu(event) {
+      if (event.key !== 'Escape' || event.defaultPrevented) return
+      setMenuOpen(false)
+      menuButton.current?.focus()
     }
-  }
+    window.addEventListener('keydown', dismissMenu)
+    return () => window.removeEventListener('keydown', dismissMenu)
+  }, [menuOpen])
   // Sign out before opening a guest-only account page.
   async function switchAccount(destination) {
     const finished = await leaving.run(leaveVerificationSession);
@@ -111,7 +115,7 @@ export function PublicLayout() {
 
   return <>
     <a className="button skip-content" href="#site-content">Skip to content</a>
-    <header className="site-header public-site-header" onKeyDown={dismissMenu}>
+    <header className="site-header public-site-header">
       <Brand />
 
       <button
@@ -141,7 +145,7 @@ export function PublicLayout() {
       {leaving.error && <p role="alert" className="public-site-header__error">{errorText(leaving.error)}</p>}
     </header>
 
-    <main className="site-main" id="site-content" tabIndex={-1}><Outlet context={account} /></main>
+    <main className="site-main" id="site-content" tabIndex={-1}><Outlet context={{ ...account, profile: session.data, sessionChecked: !session.loading && Boolean(account) }} /></main>
 
     {isLanding ? <LandingFooter /> : <footer className="site-footer">
       <Brand />

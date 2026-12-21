@@ -117,8 +117,11 @@ function Checkout({ slug, catalogPath }) {
   if (resource.error) return (
     <div className={styles.panel}>
       <h1>Checkout</h1>
-      <PaymentRequestError resource={{ ...resource, retry }} />
-      <Link className="button secondary" to={coursePath}>Back to course</Link>
+      {resource.status === 404 ? <p role="alert">This course is unavailable for checkout.</p>
+        : <PaymentRequestError resource={{ ...resource, retry }} />}
+      <Link className="button secondary" to={resource.status === 404 ? catalogPath : coursePath}>
+        {resource.status === 404 ? "Browse courses" : "Back to course"}
+      </Link>
     </div>
   );
 

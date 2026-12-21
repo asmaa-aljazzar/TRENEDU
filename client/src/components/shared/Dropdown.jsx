@@ -1,10 +1,12 @@
-import { Children } from "react";
+import { Children, useContext } from "react";
+import { FormDialogPortal } from "./formDialogPortal";
 import { Button, FieldError, Label, ListBox, ListBoxItem, Popover, Select, SelectValue } from "react-aria-components";
 import "./Dropdown.css";
 
 export default function Dropdown({
   label, children, value, defaultValue, onChange, name, disabled, required, ...accessibility
 }) {
+  const portalContainer = useContext(FormDialogPortal);
   const options = Children.toArray(children).map(({ props }) => ({
     id: String(props.value),
     label: props.children,
@@ -27,7 +29,7 @@ export default function Dropdown({
         <span className="dropdown__chevron" aria-hidden="true" />
       </Button>
       <FieldError className="dropdown__error" />
-      <Popover className="dropdown__popover" placement="bottom start" offset={6}>
+      <Popover className="dropdown__popover" placement="bottom start" offset={6} UNSTABLE_portalContainer={portalContainer}>
         <ListBox className="dropdown__options" items={items}>
           {(option) => <ListBoxItem id={option.id} textValue={Array.isArray(option.label) ? option.label.join("") : String(option.label)}
             isDisabled={option.disabled} className="dropdown__option">

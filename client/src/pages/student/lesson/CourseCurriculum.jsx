@@ -6,7 +6,7 @@ export default function CourseCurriculum({ lessonId, lessons, isCompleted }) {
     return (
         <aside aria-labelledby="curriculum-heading">
             <h2 id="curriculum-heading">Course curriculum</h2>
-            <ol>
+            <ol tabIndex={0} aria-label="Lessons">
                 {lessons.map((item) => (
                     <li key={item.id} value={item.position}>
                         <Link to={item.path} aria-current={item.id === lessonId ? "page" : undefined}>

@@ -1,3 +1,4 @@
+import PagedRecords from "../../components/shared/PagedRecords";
 import { useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { RequestState } from '../../components/shared/ui'
@@ -76,7 +77,9 @@ export function PublicProfile() {
         <section id="instructor-courses" className="instructor-public__courses" aria-labelledby="instructor-courses-title">
           <h2 id="instructor-courses-title">Courses by {profile.name}</h2>
           <RequestState resource={courses} loadingVariant="cards" loadingLabel="Loading instructor courses…">
-            {courses.data?.length ? <div className="cards">{courses.data.map(course => <CourseCard key={course.id} course={course} heading="h3" />)}</div>
+            {courses.data?.length ? <PagedRecords key={id} items={courses.data}>{rows =>
+              <div className="cards">{rows.map(course => <CourseCard key={course.id} course={course} heading="h3" />)}</div>
+            }</PagedRecords>
               : <p>No published courses yet.</p>}
           </RequestState>
         </section>

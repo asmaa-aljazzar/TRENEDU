@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { Pagination } from "../../shared/ui";
 
 const dateTime = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" });
-const deadlinesPerPage = 2;
+const deadlinesPerPage = 10;
 
 export default function UpcomingClasses({ tasks }) {
   const [selectedPage, setPage] = useState(1);

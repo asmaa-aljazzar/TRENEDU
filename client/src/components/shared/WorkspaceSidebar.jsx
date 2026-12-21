@@ -40,9 +40,9 @@ export default function WorkspaceSidebar({ label, name, links, compact = false }
       <strong>{name}</strong>
       <button type="button" className="secondary" disabled={logout.pending} onClick={signOut}>
         {compact && <DashboardIcon name="logout" size={16} />}
-        Log out
+        {logout.pending ? "Logging out…" : "Log out"}
       </button>
-      <MutationState mutation={logout} />
+      <MutationState mutation={logout} showPending={false} />
     </div>
   </aside>
 }

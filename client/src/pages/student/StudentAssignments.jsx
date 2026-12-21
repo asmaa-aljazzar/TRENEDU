@@ -11,7 +11,7 @@ export default function StudentAssignments() {
   const { pathname } = useLocation();
   const course = readPositiveId(search, "course");
   const page = readPositiveId(search, "page") ?? 1;
-  const filters = new URLSearchParams({ page });
+  const filters = new URLSearchParams({ page, per_page: 9 });
   if (course) filters.set("course", course);
   const assignments = useResource(`/student/assignments?${filters}`);
 

@@ -35,7 +35,9 @@ function VerifyOrder({ orderId, cancelled }) {
   if (resource.loading) return <PaymentLoading label="Checking payment and enrollment…" />;
   if (resource.error) return (
     <><h1>Payment status unavailable</h1>
-      <PaymentRequestError resource={resource} retryLabel="Check again" /></>
+      <PaymentRequestError resource={resource} retryLabel="Check again" />
+      <Link className="button secondary" to="/student/payment-history">Payment history</Link>
+    </>
   );
 
   const { order, enrollment } = resource.data;
@@ -68,7 +70,12 @@ export default function CheckoutResult({ cancelled = false }) {
     <div className={styles.page}>
       <section className={`${styles.panel} ${styles.result}`}>
         {valid ? <VerifyOrder key={orderId} orderId={orderId} cancelled={cancelled} />
-          : <><h1>Invalid order reference</h1><p role="alert">Open the return link from your checkout session.</p></>}
+          : <><h1>Invalid order reference</h1><p role="alert">Open the return link from your checkout session.</p>
+            <div className={styles.actions}>
+              <Link className="button secondary" to="/student/payment-history">Payment history</Link>
+              <Link className="button secondary" to="/courses">Browse courses</Link>
+            </div>
+          </>}
       </section>
     </div>
   );

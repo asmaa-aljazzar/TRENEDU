@@ -105,11 +105,10 @@ function LessonPageContent() {
 }
 
 function LessonDetails({ endpoint, lesson, courseId, lessonId, lessonPath, lessons }) {
-  const [savedCompletion, setSavedCompletion] = useState(null);
   const [visitError, setVisitError] = useState(false);
   const [visitAttempt, setVisitAttempt] = useState(0);
   const lessonIndex = lessons.findIndex(item => item.id === lessonId);
-  const isCompleted = savedCompletion ?? Boolean(lessons[lessonIndex]?.is_completed);
+  const isCompleted = Boolean(lessons[lessonIndex]?.is_completed);
   const nextLesson = lessons[lessonIndex + 1];
   const videoId = lesson.youtube_id;
 
@@ -143,13 +142,7 @@ function LessonDetails({ endpoint, lesson, courseId, lessonId, lessonPath, lesso
               <p>No video is available for this lesson.</p>
             )}
           </div>
-          <LessonCompletion
-            courseId={courseId}
-            lessonId={lessonId}
-            isCompleted={isCompleted}
-            onCompletionChange={setSavedCompletion}
-            nextLesson={nextLesson}
-          />
+          <LessonCompletion isCompleted={isCompleted} nextLesson={nextLesson} />
           {visitError && <div className="actions">
             <span role="alert">Could not save where you stopped.</span>
             <button type="button" className="secondary" onClick={() => {

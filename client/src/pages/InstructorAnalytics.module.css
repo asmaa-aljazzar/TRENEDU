@@ -195,3 +195,7 @@
     border-top: 0;
   }
 }
+
+.insights { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.insightsFilters { display: grid; gap: .75rem; padding: 1rem; background: var(--paper); border: 1px solid var(--line); border-radius: var(--panel-radius); }
+@media (max-width: 60rem) { .insights { grid-template-columns: minmax(0, 1fr); } }

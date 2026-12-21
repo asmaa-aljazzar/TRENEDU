@@ -64,8 +64,8 @@ export function Login() {
             placeholder="name@example.com" required /></label>
           <PasswordField label="Password" name="password" autoComplete="current-password" />
           <Link className="auth-panel__forgot" to="/forgot-password">Forgot password?</Link>
-          <button className="auth-panel__submit" type="submit" disabled={mutation.pending}>Log in</button>
-          <MutationState mutation={mutation} />
+          <button className="auth-panel__submit" type="submit" disabled={mutation.pending}>{mutation.pending ? "Logging in…" : "Log in"}</button>
+          <MutationState mutation={mutation} showPending={false} />
         </form>
         <p className="auth-panel__links">New to TRENEDU? <Link to="/register" state={{ from }}>Create an account</Link></p>
       </> : <RequestState resource={session} />}

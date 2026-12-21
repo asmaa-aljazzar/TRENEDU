@@ -1,5 +1,7 @@
+import PagedRecords from "../../components/shared/PagedRecords";
 import Dropdown from "../../components/shared/Dropdown";
-import { useEffect, useState } from "react";
+import FormDialog from "../../components/shared/FormDialog";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { Heading, MutationState, RequestState } from "../../components/shared/ui";
 import { useConfirmation } from "../../components/shared/confirmation/confirmationContext";
@@ -130,6 +132,8 @@ function CourseLessons({ course, onStatusChanged }) {
   const lessons = useResource(path, true);
   const review = useMutation();
   const confirm = useConfirmation();
+  const [addingLesson, setAddingLesson] = useState(false);
+  const addLessonButton = useRef(null);
   const canSubmitForReview = ["draft", "rejected"].includes(course.status);
   const published = course.status === "published";
   const canAddLesson = canSubmitForReview || published;
@@ -158,13 +162,21 @@ function CourseLessons({ course, onStatusChanged }) {
     {course.status === "pending_review" && <p>Lesson additions are paused while this course is in review.</p>}
     {course.status === "archived" && <p>This course is archived. An administrator can reopen it for changes.</p>}
     <RequestState resource={lessons}>
-      {lessons.data?.length ? <ul className="record-list">
-        {lessons.data.map((lesson) => <li className="spread" key={lesson.id}>
+      {lessons.data?.length ? <PagedRecords items={lessons.data} pageSize={6}>{rows => <ul className="record-list">
+        {rows.map((lesson) => <li className="spread" key={lesson.id}>
           <span>{lesson.position}. {lesson.title}</span>
           <Link className="button secondary" to={`/instructor/quizzes?course=${course.id}&lesson=${lesson.id}`}>Open assessments</Link>
         </li>)}
-      </ul> : <p>No lessons yet.</p>}
-      {lessons.data && canAddLesson && <NewLesson path={path} published={published} onCreated={lessons.reload} />}
+      </ul>}</PagedRecords> : <p>No lessons yet.</p>}
+      {lessons.data && canAddLesson && <>
+        <button type="button" ref={addLessonButton} onClick={() => setAddingLesson(true)}>Add lesson</button>
+        <FormDialog open={addingLesson} onClose={() => setAddingLesson(false)} title="Add a lesson" triggerRef={addLessonButton}>
+          <NewLesson path={path} published={published} onCreated={() => {
+            setAddingLesson(false);
+            lessons.reload();
+          }} />
+        </FormDialog>
+      </>}
     </RequestState>
     {canSubmitForReview && <div className="instructor-course-review">
       <button type="button" className="secondary" onClick={submitForReview} disabled={review.pending}>Submit for review</button>
@@ -210,7 +222,6 @@ function NewLesson({ path, published, onCreated }) {
   const detectedVideoId = extractYoutubeVideoId(youtubeUrl);
 
   return <form onSubmit={create}>
-    <h3>Add a lesson</h3>
     {published && <p>New lessons are available to enrolled students as soon as you save them.</p>}
     <fieldset disabled={mutation.pending}>
       <label>Lesson title<input name="title" maxLength={255} required /></label>

@@ -114,3 +114,21 @@
     grid-template-areas: "summary" "billing";
   }
 }
+
+.transactionFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: .75rem;
+  margin: 1rem 0 0;
+}
+.transactionFields > div {
+  min-width: 0;
+  padding: .75rem 1rem;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+}
+.transactionFields dt { color: var(--muted); font-weight: 600; }
+.transactionFields dd { margin: .25rem 0 0; overflow-wrap: anywhere; }
+
+.progressColumns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1rem; align-items: start; }

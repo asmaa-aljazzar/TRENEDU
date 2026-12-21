@@ -50,6 +50,7 @@
 .lesson-page__player-row {
   display: grid;
   grid-template-columns: minmax(0, 612fr) minmax(0, 320fr);
+  container-type: inline-size;
   align-items: start;
   gap: 22px;
 }
@@ -138,8 +139,7 @@
 
 .lesson-curriculum__summary .lesson-metadata { font-size: .75rem; }
 
-.lesson-curriculum__title,
-.lesson-completion__actions {
+.lesson-curriculum__title {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -217,10 +217,6 @@
   margin-block-end: .5rem;
 }
 
-.lesson-completion__button {
-  min-width: min(100%, 12rem);
-}
-
 .lesson-course-review {
   margin-block-start: 1rem;
   padding: .85rem 1rem;
@@ -257,4 +253,19 @@
 
 .lesson-resources__item .lesson-resources__link {
   flex: 1 1 14rem;
+}
+
+.lesson-page__player-row > aside { display: flex; flex-direction: column; }
+.lesson-page__player-row > aside ol { min-block-size: 0; overflow-y: auto; }
+@media (min-width: 48.001rem) {
+  .lesson-page__player-row > aside {
+    box-sizing: border-box;
+    block-size: calc((100cqi - 22px) * 326 / 932);
+  }
+}
+@media (max-width: 48rem) {
+  .lesson-page__player-row > aside {
+    box-sizing: border-box;
+    block-size: calc(100cqi * 326 / 612);
+  }
 }

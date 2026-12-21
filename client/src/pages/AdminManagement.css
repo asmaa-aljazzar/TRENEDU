@@ -13,3 +13,14 @@
 .admin-manage__cards .panel { margin: 0; transition: transform var(--component-time), box-shadow var(--component-time); }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) { .admin-manage__cards .panel:hover { transform: translateY(-3px); box-shadow: var(--raised-shadow); } }
 .admin-manage__cards textarea { min-height: 5rem; }
+
+.admin-manage--approvals { margin-inline: auto; }
+.admin-manage__filters--users > :is(label, button) { margin: 0; }
+
+@media (max-width: 35rem) {
+  .admin-manage--categories table { min-width: 0; table-layout: fixed; }
+  .admin-manage--categories :is(th, td) { padding: .4rem; overflow-wrap: anywhere; }
+  .admin-manage--categories thead th:last-child { width: 5.5rem; }
+  .admin-manage--categories td .actions { display: grid; gap: .35rem; }
+  .admin-manage--categories td button { padding-inline: .35rem; }
+}
