@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Models\Course;
+use App\Models\Enrollment;
 use App\Models\Review;
 use App\Models\User;
 
@@ -18,7 +19,7 @@ class ReviewReportPolicy
             return $user->role === 'instructor' && $user->can('inspect', [Review::class, $course]);
         }
 
-        return $user->can('create', [Review::class, $course]);
+        return $user->can('accessContent', [Enrollment::class, $course]);
     }
 
     public function moderate(User $user): bool

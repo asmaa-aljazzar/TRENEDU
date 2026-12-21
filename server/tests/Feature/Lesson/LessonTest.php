@@ -94,7 +94,7 @@ class LessonTest extends TestCase
         $this->postJson($url, ['title' => 'Another lesson', 'position' => 2])->assertCreated();
     }
 
-    public function test_owner_can_append_a_published_lesson_and_enrolled_students_can_read_it(): void
+    public function test_owner_can_append_and_edit_published_lessons_and_enrolled_students_can_read_them(): void
     {
         $instructor = $this->instructor();
         $course = $this->course($instructor);
@@ -107,7 +107,10 @@ class LessonTest extends TestCase
         $created = $this->postJson($url, ['title' => 'New published lesson', 'content' => 'Student reading'])
             ->assertCreated()->assertJsonPath('data.position', 3);
         $id = $created->json('data.id');
-        $this->patchJson($url.'/'.$existing->id, ['title' => 'Attempt'])->assertForbidden();
+        $this->patchJson($url.'/'.$existing->id, [
+            'title' => 'Updated lesson', 'youtube_id' => '4RqR_OgjXc4', 'content' => 'Updated notes',
+        ])->assertOk()->assertJsonPath('data.position', 1);
+        $this->patchJson($url.'/'.$existing->id, ['position' => 4])->assertForbidden();
         $this->deleteJson($url.'/'.$existing->id)->assertForbidden();
         $this->assertSame('published', $course->fresh()->status);
 
@@ -119,6 +122,9 @@ class LessonTest extends TestCase
         $this->getJson($learnerUrl)->assertOk()->assertJsonCount(2, 'data')
             ->assertJsonPath('data.1.id', $id)->assertJsonPath('data.1.position', 3);
         $this->getJson($learnerUrl.'/'.$id)->assertOk()->assertJsonPath('data.content', 'Student reading');
+        $this->getJson($learnerUrl.'/'.$existing->id)->assertOk()
+            ->assertJsonPath('data.title', 'Updated lesson')->assertJsonPath('data.youtube_id', '4RqR_OgjXc4')
+            ->assertJsonPath('data.content', 'Updated notes');
         $this->postJson($url, ['title' => 'Student attempt'])->assertForbidden();
     }
 

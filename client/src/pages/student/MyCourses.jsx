@@ -38,6 +38,9 @@ function EnrolledCourseCard({ course, progress }) {
           state={{ fromMyCourses: true }} aria-label={`${action} – ${course.title}`}>
           {action}<span aria-hidden="true">→</span>
         </Link>
+        {percent === 100 && <Link className="button secondary mt-2" to={`/student/courses/${course.id}/certificate`}>
+          View certificate
+        </Link>}
       </div>
     </article>
   );

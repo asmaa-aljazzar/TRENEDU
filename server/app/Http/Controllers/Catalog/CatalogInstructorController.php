@@ -34,6 +34,7 @@ class CatalogInstructorController extends Controller
             ])
             ->withCount('publicCourseReviews as review_count')
             ->withAvg('publicCourseReviews as average_rating', 'rating')
+            ->withAvg('publicCourseReviews as instructor_rating', 'instructor_rating')
             ->findOrFail($instructor));
     }
 

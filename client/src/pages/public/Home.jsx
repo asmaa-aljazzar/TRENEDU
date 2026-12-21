@@ -6,10 +6,10 @@ import { InstructorCard } from '../../features/instructors/InstructorCard'
 import styles from './homeStyles'
 
 const courseArtwork = new Map([
-  ['photography', '/student-dashboard/photography.jpg'],
-  ['filmmaking', '/student-dashboard/filmmaking.jpg'],
-  ['editing', '/student-dashboard/editing.jpg'],
-  ['video-editing', '/student-dashboard/editing.jpg'],
+  ['photography', '/course-images/photography.jpg'],
+  ['filmmaking', '/course-images/filmmaking.jpg'],
+  ['editing', '/course-images/editing.jpg'],
+  ['video-editing', '/course-images/editing.jpg'],
   ['storytelling', '/landing/storytelling.jpg'],
   ['content-creation', '/landing/content-creation.jpg'],
 ])
@@ -99,8 +99,8 @@ function HeroVideo() {
   }
 
   return <>
-    <video ref={videoRef} className="hero-video" src="/trenedu-ivory-hero.mp4"
-      poster="/trenedu-ivory-hero-poster.png" muted loop playsInline preload="metadata" aria-hidden="true"
+    <video ref={videoRef} className="hero-video" src="/landing/trenedu-ivory-hero.mp4"
+      poster="/landing/trenedu-ivory-hero-poster.png" muted loop playsInline preload="metadata" aria-hidden="true"
       onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => setFailed(true)} />
     {!failed && <button className="secondary hero-video-toggle" type="button" onClick={togglePlayback}
       aria-label={playing ? 'Pause background video' : 'Play background video'}>

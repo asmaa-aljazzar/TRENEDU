@@ -164,6 +164,7 @@ export const router = createBrowserRouter([
           { path: "browse/:slug", element: <main><CourseEntry catalogPath="/student/browse" /></main> },
           { path: "browse/:slug/checkout", element: <main><Payment catalogPath="/student/browse" /></main> },
           { path: "my-courses", element: <MyCourses /> },
+          { path: "courses/:courseId/certificate", lazy: async () => ({ Component: (await import("../pages/student/Certificate")).default }) },
           { path: "assignments", element: <StudentAssignments /> },
           { path: "my-reviews", element: <StudentReviews /> },
           { path: "course-materials", element: <Navigate to="/student/my-courses" replace /> },

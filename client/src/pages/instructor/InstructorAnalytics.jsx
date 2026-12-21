@@ -1,5 +1,6 @@
 import Dropdown from "../../components/shared/Dropdown";
 import DashboardIcon from "../../components/student/StudentDashboard/DashboardIcon";
+import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { usePaymentResource as useResource } from "../../features/payments/paymentView.js";
 import styles from "../../features/payments/paymentStyles.js";
@@ -13,8 +14,17 @@ const shortcuts = [
   { title: "Review submissions", description: "Grade work and share feedback", icon: "feedback", to: "/instructor/submissions" },
 ];
 
+const reports = [
+  ["Learner progress", EnrollmentReport],
+  ["Assessment performance", AssessmentReport],
+  ["Course ratings", CourseReviews],
+];
+
+// Present studio totals and the selected report for an instructor-owned course.
 function TeachingReport({ dashboard, courses }) {
   const [search, setSearch] = useSearchParams();
+  const [selectedReport, setSelectedReport] = useState(0);
+  const Report = reports[selectedReport][1];
   const course = ownedCourse(courses, search.get("course"));
   const coursePath = course && `/instructor/courses/${course.id}`;
   const courseStatuses = [
@@ -30,6 +40,7 @@ function TeachingReport({ dashboard, courses }) {
     ["Revoked", dashboard.totals.enrollments.revoked],
   ];
   const courseEnrollments = [...dashboard.courses]
+    .filter((item) => item.enrollments_count > 0)
     .sort((left, right) => right.enrollments_count - left.enrollments_count)
     .slice(0, 5)
     .map((item) => [item.title, item.enrollments_count]);
@@ -75,10 +86,15 @@ function TeachingReport({ dashboard, courses }) {
         {!course && courses.length > 0 && <p role="alert">The requested course is unavailable for this account.</p>}
         {course && (
           <div className={styles.reportSections} key={course.id}>
-            <Link className={studio.textLink} to={`/instructor/enrolled-students?course=${course.id}`}>View selected course roster <DashboardIcon name="arrow" size={16} /></Link>
-            <EnrollmentReport coursePath={coursePath} />
-            <AssessmentReport coursePath={coursePath} />
-            <CourseReviews coursePath={coursePath} />
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap gap-1 rounded-lg border border-[var(--line)] bg-[var(--sand)] p-1" role="group" aria-label="Course reports">
+                {reports.map(([label], index) => <button type="button" key={label}
+                  className="secondary px-3 py-1.5 text-xs aria-pressed:bg-[var(--paper)] aria-pressed:text-[var(--wine)]"
+                  aria-pressed={selectedReport === index} onClick={() => setSelectedReport(index)}>{label}</button>)}
+              </div>
+              <Link className={studio.textLink} to={`/instructor/enrolled-students?course=${course.id}`}>View selected course roster <DashboardIcon name="arrow" size={16} /></Link>
+            </div>
+            <Report coursePath={coursePath} />
           </div>
         )}
       </section>

@@ -1,7 +1,7 @@
 import { createSlice } from "@reduxjs/toolkit";
 
-const uiSlice = createSlice({
-    name: "ui",
+const toastSlice = createSlice({
+    name: "toast",
     initialState: { toasts: [] },
     reducers: {
         showToast(state, action) {
@@ -19,5 +19,5 @@ const uiSlice = createSlice({
     },
 });
 
-export const { showToast, dismissToast, clearToasts } = uiSlice.actions;
-export default uiSlice.reducer;
+export const { showToast, dismissToast, clearToasts } = toastSlice.actions;
+export default toastSlice.reducer;

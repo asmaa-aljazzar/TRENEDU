@@ -12,6 +12,7 @@
   "dependencies": {
     "@reduxjs/toolkit": "^2.16.0",
     "axios": "^1.22.0",
+    "pdf-lib": "^1.17.1",
     "react": "^19.3.1",
     "react-aria-components": "^1.23.0",
     "react-dom": "^19.3.1",

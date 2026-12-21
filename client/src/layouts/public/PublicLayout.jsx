@@ -7,7 +7,7 @@ import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import styles from "./publicLayoutStyles";
 
 const accountLinks = {
-  student: { path: '/student/dashboard', label: 'Student dashboard' },
+  student: { path: '/student/dashboard', label: 'My Studio' },
   instructor: { path: '/instructor/analytics', label: 'My Studio' },
   admin: { path: '/admin/dashboard', label: 'Admin dashboard' },
 };

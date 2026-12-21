@@ -26,6 +26,8 @@ class SaveReviewRequest extends FormRequest
 
         return [
             'rating' => $ratingRules,
+            'instructor_rating' => ['sometimes', 'integer', 'between:1,5'],
+            'instructor_comment' => ['sometimes', 'nullable', 'string', 'max:2000'],
             'comment' => ['sometimes', 'nullable', 'string', 'max:2000'],
             'student_id' => ['missing'],
             'course_id' => ['missing'],

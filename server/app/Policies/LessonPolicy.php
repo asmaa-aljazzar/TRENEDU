@@ -33,4 +33,9 @@ class LessonPolicy
     {
         return $this->update($user, $lesson);
     }
+
+    public function editDetails(User $user, Lesson $lesson): bool
+    {
+        return ! $lesson->course->trashed() && $user->can('editDetails', $lesson->course);
+    }
 }

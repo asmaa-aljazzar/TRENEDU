@@ -22,6 +22,7 @@ class SubmissionTest extends TestCase
             ->assertJsonPath('data.passed', true)->assertJsonPath('data.attempt_number', 1)
             ->assertJsonMissingPath('data.task')->assertJsonMissingPath('data.questions');
         $id = $response->json('data.id');
+        $this->assertNotNull($task->lesson->lessonProgress()->sole()->completed_at);
         $response->assertHeader('Location', route(
             'student.courses.lessons.tasks.submissions.show',
             [$task->lesson->course, $task->lesson, $task, $id]
@@ -44,6 +45,7 @@ class SubmissionTest extends TestCase
             'file_url' => 'https://example.com/assignment.pdf'])->assertCreated()
             ->assertJsonPath('data.grade', null)->assertJsonPath('data.status', 'submitted')->assertJsonPath('data.passed', null);
         $id = $response->json('data.id');
+        $this->assertNotNull($task->lesson->lessonProgress()->sole()->completed_at);
         $this->patchJson($url.'/'.$id, ['grade' => 100])->assertStatus(405);
         $this->app['auth']->forgetGuards();
         $this->actingAs($owner, 'web')->patchJson($this->url($task, 'instructor').'/'.$id, ['grade' => 85])

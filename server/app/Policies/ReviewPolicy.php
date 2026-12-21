@@ -18,12 +18,13 @@ class ReviewPolicy
 
     public function create(User $user, Course $course): bool
     {
-        return $this->viewAny($user, $course)
-            && $course->instructor_id !== $user->id
-            && $course->enrollments()->where('student_id', $user->id)->allowsContent()
-                ->whereHas('lessonProgress', fn ($progress) => $progress->whereNotNull('completed_at')
-                    ->whereHas('lesson', fn ($lesson) => $lesson->where('course_id', $course->id)->withoutTrashed()))
-                ->exists();
+        if (! $this->viewAny($user, $course) || $course->instructor_id === $user->id) {
+            return false;
+        }
+        $enrollment = $course->enrollments()->where('student_id', $user->id)->allowsContent()
+            ->withLessonProgressCounts()->first();
+
+        return $enrollment?->total_lessons > 0 && $enrollment->completed_lessons == $enrollment->total_lessons;
     }
 
     public function view(User $user, Review $review, Course $course): bool

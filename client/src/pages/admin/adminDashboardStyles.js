@@ -8,7 +8,7 @@ const adminDashboardStyles = {
   kicker: 'mb-4 flex items-center gap-[.55rem] font-mono text-[.72rem] leading-[1.3] uppercase tracking-[.13em] text-[#f7c3d6]!',
   heroActions: 'flex flex-wrap items-center gap-x-4 gap-y-[.65rem]',
   heroLink: 'inline-flex items-center gap-[.35rem] py-2 text-sm font-bold text-[var(--paper)] hover:text-[#f7c3d6]',
-  shot: "relative bg-[url('/student-dashboard/editing.jpg')] bg-[position:66%_center] bg-cover before:absolute before:inset-0 before:bg-[linear-gradient(90deg,#281923,transparent_44%)] before:content-[''] after:absolute after:inset-[1.1rem] after:border after:border-[rgb(255_249_241_/_85%)] after:opacity-85 after:content-[''] max-[38rem]:min-h-28 max-[38rem]:before:bg-[linear-gradient(180deg,#281923,transparent_55%)]",
+  shot: "relative bg-[url('/course-images/editing.jpg')] bg-[position:66%_center] bg-cover before:absolute before:inset-0 before:bg-[linear-gradient(90deg,#281923,transparent_44%)] before:content-[''] after:absolute after:inset-[1.1rem] after:border after:border-[rgb(255_249_241_/_85%)] after:opacity-85 after:content-[''] max-[38rem]:min-h-28 max-[38rem]:before:bg-[linear-gradient(180deg,#281923,transparent_55%)]",
   metrics: 'my-4 grid grid-cols-4 gap-3 max-[62rem]:grid-cols-2',
   metric: `min-w-0 rounded-[var(--panel-radius)] border border-[var(--line)] bg-[var(--paper)] p-[clamp(.75rem,1.8vw,1.15rem)] shadow-[var(--panel-shadow)] [&_dt]:flex [&_dt]:items-center [&_dt]:gap-2 [&_dt]:text-[.825rem] [&_dt]:leading-[1.2] [&_dt]:font-bold [&_dd]:mt-[.65rem] [&_dd]:mb-0 [&_dd]:grid [&_dd]:gap-1 [&_dd]:text-[.78rem] [&_dd]:text-[var(--muted)] ${statStrong}`,
   icon: 'grid h-8 w-8 shrink-0 place-items-center rounded-[var(--control-radius)] bg-[var(--selected)] text-[var(--wine)]',

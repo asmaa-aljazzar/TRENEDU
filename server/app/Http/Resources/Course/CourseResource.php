@@ -14,6 +14,7 @@ class CourseResource extends JsonResource
             'instructor_id' => $this->instructor_id,
             'category_id' => $this->category_id,
             'title' => $this->title,
+            'cover_url' => $this->cover_image ? asset($this->cover_image) : null,
             'slug' => $this->slug,
             'description' => $this->description,
             'language' => $this->language,

@@ -1,10 +1,10 @@
 import { useEffect, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "sonner";
-import { dismissToast } from "../../../app/store/slices/uiSlice";
+import { dismissToast } from "../../../app/store/slices/toastSlice";
 
 export default function ToastBridge() {
-    const toasts = useSelector((state) => state.ui.toasts);
+    const toasts = useSelector((state) => state.toast.toasts);
     const dispatch = useDispatch();
     const shownIds = useRef(new Set());
 

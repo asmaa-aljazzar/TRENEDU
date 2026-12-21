@@ -1,20 +1,20 @@
 @font-face {
   font-family: Manrope;
-  src: url("/student-dashboard/manrope-latin-400-normal.woff2") format("woff2");
+  src: url("/fonts/manrope-latin-400-normal.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
 }
 
 @font-face {
   font-family: Manrope;
-  src: url("/student-dashboard/manrope-latin-700-normal.woff2") format("woff2");
+  src: url("/fonts/manrope-latin-700-normal.woff2") format("woff2");
   font-weight: 700;
   font-display: swap;
 }
 
 @font-face {
   font-family: "Space Grotesk";
-  src: url("/student-dashboard/space-grotesk-latin-700-normal.woff2") format("woff2");
+  src: url("/fonts/space-grotesk-latin-700-normal.woff2") format("woff2");
   font-weight: 700;
   font-display: swap;
 }

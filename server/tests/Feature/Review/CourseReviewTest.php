@@ -11,6 +11,20 @@ class CourseReviewTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_both_ratings_unlock_only_after_the_final_lesson(): void
+    {
+        [$course, , $student] = $this->scenario();
+        $lesson = $course->lessons()->create(['title' => 'Final', 'position' => 2]);
+        $url = "/api/student/courses/{$course->id}/reviews";
+        $values = ['rating' => 4, 'instructor_rating' => 5, 'instructor_comment' => 'Clear examples'];
+        $this->actingAs($student, 'web')->postJson($url, $values)->assertForbidden();
+        $course->enrollments()->where('student_id', $student->id)->sole()->lessonProgress()
+            ->create(['lesson_id' => $lesson->id, 'completed_at' => now()]);
+        $this->postJson($url, ['rating' => 4, 'instructor_rating' => 6])->assertUnprocessable();
+        $this->postJson($url, $values)->assertCreated()->assertJsonPath('data.rating', 4)
+            ->assertJsonPath('data.instructor_rating', 5)->assertJsonPath('data.instructor_comment', 'Clear examples');
+    }
+
     public function test_enrolled_student_can_create_read_update_and_delete_one_review(): void
     {
         [$course, , $student] = $this->scenario();

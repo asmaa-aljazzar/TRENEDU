@@ -21,9 +21,11 @@ export default function StudentReviews() {
             <h2>{review.course?.title ?? "Course review"}</h2>
             <p className="m-0 flex flex-wrap items-baseline gap-2 text-[var(--wine)]">
               <span className="tracking-[.1em]" aria-hidden="true">{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</span>
-              <strong>{review.rating} / 5</strong>
+              <strong>Course {review.rating} / 5</strong>
             </p>
             {review.comment && <p className="whitespace-pre-wrap">{review.comment}</p>}
+            {review.instructor_rating && <p className="font-bold">Instructor ★ {review.instructor_rating} / 5</p>}
+            {review.instructor_comment && <p className="whitespace-pre-wrap">{review.instructor_comment}</p>}
             <div className="actions">
               {review.updated_at && <time className="text-sm text-[var(--muted)]" dateTime={review.updated_at}>{reviewDate.format(new Date(review.updated_at))}</time>}
               {review.is_hidden && <span>Hidden from public view</span>}
