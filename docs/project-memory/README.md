@@ -13,6 +13,7 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Repository handoff notes
 
+- [Public asset folders](../public-asset-folders.md) records the grouped media, fonts, brand files, path updates, and verification.
 - [Frontend action spacing](../frontend-action-spacing.md) records checkout and recovery button spacing, verification, and the public asset choice.
 - [Dania and Tailwind integration](../dania-tailwind-integration.md) records the resolved merge, preserved features, and verified role flows.
 - [Student component folders](../frontend-student-component-structure.md) records the lesson and data-state component grouping and import checks.
