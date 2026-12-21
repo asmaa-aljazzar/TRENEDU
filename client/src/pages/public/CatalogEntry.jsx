@@ -16,6 +16,7 @@ export function CatalogEntry({ catalogPath = '/courses' }) {
   const hasFilters = [...params.keys()].some(key => key !== 'page')
   const rolePath = account?.path?.split('/')[1]
   const canOpenRecommendations = !['admin', 'instructor'].includes(account?.profile?.role ?? rolePath)
+  const guest = account?.profile?.role !== 'student' && rolePath !== 'student'
 
   function setFilter(name, value) {
     const updated = new URLSearchParams(params)
@@ -98,7 +99,10 @@ export function CatalogEntry({ catalogPath = '/courses' }) {
         <h2 id="catalog-recommendations-title">Find a course for your goal</h2>
         <p>Explore recommendations based on what you’ve been learning.</p>
       </div>
-      <Link className="button" to="/student/course-recommendations">Try recommendations</Link>
+      <Link className="button" to={guest ? '/login' : '/student/course-recommendations'}
+        state={guest ? { from: '/student/course-recommendations' } : undefined}>
+        {guest ? 'Log in for recommendations' : 'Try recommendations'}
+      </Link>
     </aside>}
   </section>
 }

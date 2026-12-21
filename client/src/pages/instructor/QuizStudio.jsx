@@ -2,7 +2,7 @@ import Dropdown from "../../components/shared/Dropdown";
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, learningAiRequestOptions } from '../../services/api'
-import { useMutation, useResource } from '../../hooks/useApi'
+import { useAsyncAction, useResource } from '../../hooks/useApi'
 import { Heading, MutationState, RequestState } from '../../components/shared/ui'
 import { assessmentUrl, canEdit, coursePath, tasksPath } from '../../features/assessments/routes'
 import { submissionsUrl } from '../../features/submissions/routes'
@@ -74,7 +74,7 @@ function LessonTasks({ path, course, lessonId }) {
 }
 
 function GenerateQuiz({ path, onGenerated }) {
-  const mutation = useMutation()
+  const mutation = useAsyncAction()
   const premium = useResource('/instructor/premium')
   const access = premium.data
   const remaining = access ? Math.max(0, access.monthly_limit - access.used) : 0

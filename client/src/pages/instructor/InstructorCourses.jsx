@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { Heading, MutationState, RequestState } from "../../components/shared/ui";
 import { useConfirmation } from "../../components/shared/confirmation/confirmationContext";
-import { useMutation, useResource } from "../../hooks/useApi";
+import { useAsyncAction, useResource } from "../../hooks/useApi";
 import { api, authApi } from "../../services/api";
 import { extractYoutubeVideoId } from "../../features/courses/youtubeVideoId";
 import { courseLanguages, courseLevels } from "../../features/courses/coursePresentation";
@@ -72,7 +72,7 @@ export default function InstructorCourses() {
 // Use one form for new drafts and editable existing courses.
 function CourseForm({ course, onSaved, onCancel }) {
   const categories = useResource("/instructor/course-categories");
-  const mutation = useMutation();
+  const mutation = useAsyncAction();
   const [title, setTitle] = useState(course?.title ?? "");
   const [customSlug, setCustomSlug] = useState(course?.slug ?? null);
   const showDraftFields = course?.status !== "published";
@@ -171,7 +171,7 @@ function CourseLessons({ course, onStatusChanged }) {
   const coursePath = `${coursesPath}/${course.id}`;
   const path = `${coursePath}/lessons`;
   const lessons = useResource(path, true);
-  const review = useMutation();
+  const review = useAsyncAction();
   const confirm = useConfirmation();
   const [editing, setEditing] = useState(false);
   const [editingLessonId, setEditingLessonId] = useState(null);
@@ -247,7 +247,7 @@ function CourseLessons({ course, onStatusChanged }) {
 
 // Add or edit a lesson with a validated YouTube link.
 function LessonForm({ path, published, lesson, onSaved, onCancel }) {
-  const mutation = useMutation();
+  const mutation = useAsyncAction();
   const [youtubeUrl, setYoutubeUrl] = useState(lesson?.youtube_id ? `https://youtu.be/${lesson.youtube_id}` : "");
   const [youtubeUrlError, setYoutubeUrlError] = useState("");
   const titleInput = useRef(null);

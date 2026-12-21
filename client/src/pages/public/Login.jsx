@@ -1,6 +1,6 @@
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { authApi } from '../../services/api'
-import { useMutation, useResource } from '../../hooks/useApi'
+import { useAsyncAction, useResource } from '../../hooks/useApi'
 import { Heading, MutationState, RequestState } from '../../components/shared/ui'
 import LoadingState from '../../components/shared/loading/LoadingState'
 import PasswordField from '../../components/shared/PasswordField'
@@ -32,7 +32,7 @@ function loginDestination(role, requestedPath) {
 }
 
 export function Login() {
-  const mutation = useMutation()
+  const mutation = useAsyncAction()
   const session = useResource('/user')
   const location = useLocation()
   const from = location.state?.from

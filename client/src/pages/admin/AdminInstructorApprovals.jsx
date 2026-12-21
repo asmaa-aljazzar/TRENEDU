@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Heading, MutationState, Pagination, RequestState } from '../../components/shared/ui'
 import { useConfirmation } from '../../components/shared/confirmation/confirmationContext'
-import { useMutation, useResource } from '../../hooks/useApi'
+import { useAsyncAction, useResource } from '../../hooks/useApi'
 import api from '../../services/api'
 import { adminStyles } from './adminStyles'
 
@@ -12,7 +12,7 @@ export default function AdminInstructorApprovals() {
   const [reasons, setReasons] = useState({})
   const query = new URLSearchParams({ page: String(page), ...(status ? { approval_status: status } : {}) })
   const profiles = useResource(`/admin/instructor-profiles?${query}`)
-  const mutation = useMutation()
+  const mutation = useAsyncAction()
   const confirm = useConfirmation()
 
   // Confirm the decision and refresh the queue after Laravel accepts it.

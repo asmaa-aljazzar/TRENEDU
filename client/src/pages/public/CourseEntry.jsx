@@ -1,5 +1,5 @@
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { useMutation, useResource } from '../../hooks/useApi'
+import { useAsyncAction, useResource } from '../../hooks/useApi'
 import { Heading, MutationState, RequestState } from '../../components/shared/ui'
 import { api, authApi } from '../../services/api'
 import { isVerificationRequired } from '../../features/student/studentVerification'
@@ -22,7 +22,11 @@ export function CourseEntry({ catalogPath = '/courses' }) {
     <Link className="button secondary" to={fromMyCourses ? '/student/my-courses' : catalogPath}>
       {fromMyCourses ? '← My Courses' : '← All courses'}
     </Link>
-    <RequestState resource={course}>
+    {course.error?.response?.status === 404 ? <section className="panel mt-5" role="status">
+      <h1>Course not found</h1>
+      <p>Check the course link or browse the catalog for another course.</p>
+      <Link className="button secondary" to={catalogPath}>Browse courses</Link>
+    </section> : <RequestState resource={course}>
       {course.data && <>
         <div className="mt-5 grid items-center gap-[clamp(1rem,3vw,2.5rem)] min-[48rem]:has-[.course-entry__cover]:grid-cols-[42%_minmax(0,1fr)]">
           <CourseCover course={course.data} className="course-entry__cover min-[48rem]:aspect-[3/2] min-[48rem]:rounded-[var(--panel-radius)]" />
@@ -56,7 +60,7 @@ export function CourseEntry({ catalogPath = '/courses' }) {
         </div>
         <CourseActions key={course.data.id} course={course.data} coursePath={catalogPath + '/' + encodeURIComponent(slug)} />
       </>}
-    </RequestState>
+    </RequestState>}
   </div>
 }
 
@@ -89,7 +93,7 @@ function CourseActions({ course, coursePath }) {
 }
 
 function EnrollmentAction({ course, coursePath, session, eligible, lessons }) {
-  const enrollment = useMutation()
+  const enrollment = useAsyncAction()
 
   async function enroll() {
     if (enrollment.pending) return

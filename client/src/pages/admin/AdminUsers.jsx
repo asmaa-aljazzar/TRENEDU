@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import { Heading, MutationState, Pagination, RequestState } from '../../components/shared/ui'
-import { useMutation, useResource } from '../../hooks/useApi'
+import { useAsyncAction, useResource } from '../../hooks/useApi'
 import { useConfirmation } from '../../components/shared/confirmation/confirmationContext'
 import api from '../../services/api'
 import { adminStyles } from './adminStyles'
@@ -14,7 +14,7 @@ export default function AdminUsers() {
   const [page, setPage] = useState(1)
   const query = new URLSearchParams({ page: String(page), ...Object.fromEntries(Object.entries(filters).filter(([, value]) => value)) })
   const users = useResource(`/admin/users?${query}`)
-  const mutation = useMutation()
+  const mutation = useAsyncAction()
   const confirm = useConfirmation()
 
   // Apply search after submission so typing does not issue a request per key.

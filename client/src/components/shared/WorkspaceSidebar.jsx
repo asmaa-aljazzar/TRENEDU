@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { useMutation } from '../../hooks/useApi'
+import { useAsyncAction } from '../../hooks/useApi'
 import { authApi } from '../../services/api'
 import DashboardIcon from '../student/StudentDashboard/DashboardIcon'
 import { Brand, MutationState } from './ui'
@@ -11,7 +11,7 @@ function isCurrentWorkspaceLink(pathname, { to, activeWithin }) {
 
 // Render navigation and account controls shared by admin and instructor workspaces.
 export default function WorkspaceSidebar({ label, name, links, compact = false }) {
-  const logout = useMutation()
+  const logout = useAsyncAction()
   const navigate = useNavigate()
   const { pathname } = useLocation()
 

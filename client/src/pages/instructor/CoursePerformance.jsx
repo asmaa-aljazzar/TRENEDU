@@ -2,7 +2,7 @@ import { Link, Navigate, useLocation } from "react-router-dom";
 import { useState } from "react";
 import { MutationState, RequestState } from "../../components/shared/ui";
 import CoursePerformanceReport from "../../components/instructor/CoursePerformance/CoursePerformanceReport";
-import { useMutation, useResource } from "../../hooks/useApi";
+import { useAsyncAction, useResource } from "../../hooks/useApi";
 import Dropdown from "../../components/shared/Dropdown";
 import api from "../../services/api";
 
@@ -10,7 +10,7 @@ function DownloadCourseReport() {
   const premium = useResource("/instructor/premium");
   const courses = useResource(premium.data?.active ? "/instructor/courses" : null, true);
   const [courseId, setCourseId] = useState("");
-  const download = useMutation();
+  const download = useAsyncAction();
 
   async function exportReport() {
     const blob = await download.run(async () => {

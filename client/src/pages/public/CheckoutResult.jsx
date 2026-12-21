@@ -68,7 +68,14 @@ export default function CheckoutResult({ cancelled = false }) {
     <div className={styles.page}>
       <section className={`${styles.panel} ${styles.result}`}>
         {valid ? <VerifyOrder key={orderId} orderId={orderId} cancelled={cancelled} />
-          : <><h1>Invalid order reference</h1><p role="alert">Open the return link from your checkout session.</p></>}
+          : <>
+            <h1>Invalid order reference</h1>
+            <p role="alert">Open the return link from your checkout session.</p>
+            <div className={styles.actions}>
+              <Link className="button" to="/courses">Browse courses</Link>
+              <Link className="button secondary" to="/student/payment-history">Payment history</Link>
+            </div>
+          </>}
       </section>
     </div>
   );

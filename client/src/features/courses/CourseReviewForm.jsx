@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { MutationState, RequestState } from '../../components/shared/ui'
-import { useMutation, useResource } from '../../hooks/useApi'
+import { useAsyncAction, useResource } from '../../hooks/useApi'
 import { api, authApi } from '../../services/api'
 
 // Let learners score the course and instructor with the same accessible star control.
@@ -27,7 +27,7 @@ export function CourseReviewForm({ courseId, refreshKey, inline = false, onSaved
   const coursePath = `/student/courses/${courseId}`
   const status = useResource(`${coursePath}/review-status`, false, refreshKey)
   const { can_review: canReview, review } = status.data ?? {}
-  const mutation = useMutation()
+  const mutation = useAsyncAction()
 
   // Save both ratings and optional comments in one review record.
   async function save(event) {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Heading, MutationState, RequestState } from '../../components/shared/ui'
-import { useMutation, useResource } from '../../hooks/useApi'
+import { useAsyncAction, useResource } from '../../hooks/useApi'
 import { authApi } from '../../services/api'
 import { isVerificationRequired, leaveVerificationSession } from '../../features/student/studentVerification'
 import PasswordField from '../../components/shared/PasswordField'
@@ -18,7 +18,7 @@ export function StudentAccount({ action }) {
   const location = useLocation()
   const navigate = useNavigate()
   const [search] = useSearchParams()
-  const mutation = useMutation()
+  const mutation = useAsyncAction()
   const [message, setMessage] = useState('')
   const register = action === 'register'
   const reset = action === 'reset-password'
@@ -84,7 +84,7 @@ export function VerifyStudentEmail() {
   const session = useResource('/user')
   const { state } = useLocation()
   const navigate = useNavigate()
-  const mutation = useMutation()
+  const mutation = useAsyncAction()
   const [message, setMessage] = useState('')
   const from = state?.from
   const pending = isVerificationRequired(session.error)
