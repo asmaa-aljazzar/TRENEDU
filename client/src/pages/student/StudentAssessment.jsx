@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Link, useLocation, useOutletContext, useParams } from "react-router-dom";
 import { Heading, MutationState, RequestState } from "../../components/shared/ui";
 import { isVerificationRequired } from "../../features/student/studentVerification";
@@ -92,17 +92,41 @@ export default function StudentAssessment() {
   </main>;
 }
 
+function SubmittedResponse({ task, attempt }) {
+  const answers = attempt.answers ?? {};
+  return <section className="assessment-card [&_p]:whitespace-pre-wrap [&_dd]:whitespace-pre-wrap [overflow-wrap:anywhere]">
+    <h3>Submitted response</h3>
+    {task.type === "quiz" ? <dl>{task.questions.map(question => {
+      const answer = answers[question.id];
+      const display = question.options?.find(option => option.id === answer)?.text ?? answer;
+      return <div key={question.id}><dt>{question.prompt}</dt><dd>{display || "—"}</dd></div>;
+    })}</dl> : answers.text && <p>{answers.text}</p>}
+    {/^https?:\/\//i.test(attempt.file_url ?? "") && <a href={attempt.file_url} target="_blank" rel="noreferrer">Open submitted file</a>}
+  </section>;
+}
+
 function Assessment({ task, path }) {
   const submissions = useResource(path + "/submissions", true);
   const mutation = useAsyncAction();
-  const [openedAt] = useState(() => Date.now());
+  const [now, setNow] = useState(() => Date.now());
   const quiz = task.type === "quiz";
   const attempts = submissions.data?.toReversed() ?? [];
   const [latest, ...older] = attempts;
-  const closed = task.due_at && new Date(task.due_at).getTime() <= openedAt;
+  const deadline = new Date(task.due_at ?? "").getTime();
+  const closed = deadline <= now;
+
+  useEffect(() => {
+    if (!Number.isFinite(deadline) || closed) return;
+    const timer = setTimeout(() => setNow(Date.now()), Math.min(2147483647, Math.max(0, deadline - Date.now())));
+    return () => clearTimeout(timer);
+  }, [closed, deadline, now]);
+
+  const canSubmit = Boolean(submissions.data) && !submissions.loading && !submissions.error &&
+    !closed && (latest?.attempt_number ?? 0) < 4294967295;
 
   async function submit(event) {
     event.preventDefault();
+    if (!canSubmit || deadline <= Date.now()) return;
     const form = event.currentTarget;
     const fields = new FormData(form);
     const answers = quiz
@@ -139,11 +163,13 @@ function Assessment({ task, path }) {
               {attemptLabel(latest, quiz)}
             </strong>
           </div>
+          <SubmittedResponse task={task} attempt={latest} />
           {quiz && <AttemptFeedback key={latest.id} task={task} attempt={latest} path={path} />}
           {older.length > 0 && <details className={`${styles.card} [&_summary]:cursor-pointer [&_summary]:text-[.9rem] [&_summary]:font-bold [&_summary]:text-[var(--wine)]`}>
             <summary>View attempt history ({older.length})</summary>
             <ol className="mt-3 grid list-none gap-[.65rem] p-0">{older.map(attempt => <li className={`${styles.card} bg-[var(--canvas)] [&>p]:m-0 [&_.assessment-review]:mt-3`} key={attempt.id}>
               <p>Attempt {attempt.attempt_number} · {attemptLabel(attempt, quiz)}</p>
+              <SubmittedResponse task={task} attempt={attempt} />
               {quiz && <AttemptFeedback task={task} attempt={attempt} path={path} />}
             </li>)}</ol>
           </details>}
@@ -153,8 +179,8 @@ function Assessment({ task, path }) {
         </div>}
       </RequestState>
     </section>
-    {closed ? <p>The submission deadline has passed.</p> : quiz && task.questions.length === 0 ? <p>This quiz has no questions.</p> :
-      <form className={quiz ? "mt-5" : "panel mt-5"} onSubmit={submit}>
+    {closed ? <p>The submission deadline has passed.</p> : latest?.attempt_number >= 4294967295 ? <p>No further attempts are available.</p> : quiz && task.questions.length === 0 ? <p>This quiz has no questions.</p> :
+      canSubmit && <form className={quiz ? "mt-5" : "panel mt-5"} onSubmit={submit}>
         <fieldset className="[&_legend]:px-0" disabled={mutation.pending}>
           <legend>{quiz ? "Answer every question" : "Provide a written response or a file URL"}</legend>
           {quiz ? <div className={`${styles.grid} mt-[.65rem] mb-[.85rem]`}>
@@ -173,7 +199,7 @@ function Assessment({ task, path }) {
             <label>File URL<input name="file_url" type="url" maxLength={2048} /></label>
           </>}
         </fieldset>
-        <button disabled={mutation.pending}>Submit {task.type}</button>
+        <button disabled={mutation.pending}>{latest ? "Resubmit" : "Submit"} {task.type}</button>
         <MutationState mutation={mutation} />
       </form>}
   </>;

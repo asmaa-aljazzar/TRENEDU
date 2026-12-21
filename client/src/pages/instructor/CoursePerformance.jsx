@@ -51,7 +51,7 @@ export default function CoursePerformance() {
 
   return (
     <section className="mx-auto max-w-[1120px] [&>section]:mt-7" aria-labelledby="course-performance-title">
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      <header className="performance-header flex flex-wrap items-center justify-between gap-3">
         <h1 className="m-0 text-[clamp(1.8rem,5vw,2.8rem)]" id="course-performance-title">Course performance reports</h1>
       </header>
       {report.error?.response?.status === 403
@@ -62,8 +62,7 @@ export default function CoursePerformance() {
               <Link className="button secondary" to="/instructor/enrolled-students">View enrolled students</Link>
               <Link className="button secondary" to="/instructor/analytics">View teaching analytics</Link>
             </div>
-            <CoursePerformanceReport report={report.data} />
-            <DownloadCourseReport />
+            <CoursePerformanceReport report={report.data} exportPanel={<DownloadCourseReport />} />
           </>}
         </RequestState>}
     </section>

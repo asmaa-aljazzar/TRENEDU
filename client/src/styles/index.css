@@ -855,9 +855,52 @@ legend {
 }
 
 .confirmation-dialog .actions { justify-content: flex-end; }
-dialog:is(.confirmation-dialog, .course-dialog)[open] {
-  animation: tre-enter var(--component-time) var(--ease-out) both;
+dialog:is(.confirmation-dialog, .course-dialog, .form-dialog) {
+  opacity: 0;
+  translate: 0 .375rem;
+  transition: opacity var(--component-time) var(--ease-out),
+    translate var(--component-time) var(--ease-out),
+    display var(--component-time) allow-discrete, overlay var(--component-time) allow-discrete;
 }
+dialog:is(.confirmation-dialog, .course-dialog, .form-dialog)[open] {
+  opacity: 1;
+  translate: 0;
+}
+@starting-style {
+  dialog:is(.confirmation-dialog, .course-dialog, .form-dialog)[open] {
+    opacity: 0;
+    translate: 0 .375rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog:is(.confirmation-dialog, .course-dialog, .form-dialog) { transition: none; translate: none; }
+}
+.form-dialog {
+  box-sizing: border-box;
+  width: min(44rem, calc(100% - 2rem));
+  overflow: visible;
+  padding: 0;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--raised-shadow);
+}
+.form-dialog::backdrop { background: rgb(41 24 33 / 56%); }
+.form-dialog__body {
+  box-sizing: border-box;
+  max-block-size: calc(100dvh - 2rem - 2px);
+  overflow: auto;
+  padding: clamp(1rem, 4vw, 1.75rem);
+}
+.form-dialog__body > header { gap: .75rem; margin-bottom: 1rem; }
+.form-dialog__body > header h2 { margin: 0; }
+:is(.admin-studio, .instructor-studio) .workspace :is(.heading, .performance-header) {
+  border-inline-start: 3px solid var(--wine);
+  padding-inline-start: 1rem;
+}
+.instructor-studio > .studio-sidebar-compact nav a[href="/instructor/analytics"] { border-radius: 0; }
+
 .confirmation-dialog::backdrop { background: rgb(41 24 33 / 56%); }
 
 progress { accent-color: var(--wine); }

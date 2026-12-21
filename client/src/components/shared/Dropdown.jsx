@@ -1,9 +1,11 @@
-import { Children } from "react";
+import { Children, useContext } from "react";
+import { FormDialogPortal } from "./formDialogPortal";
 import { Button, FieldError, Label, ListBox, ListBoxItem, Popover, Select, SelectValue } from "react-aria-components";
 
 export default function Dropdown({
   label, children, value, defaultValue, onChange, name, disabled, required, ...accessibility
 }) {
+  const portalContainer = useContext(FormDialogPortal);
   const options = Children.toArray(children).map(({ props }) => ({
     id: String(props.value),
     label: props.children,
@@ -26,7 +28,7 @@ export default function Dropdown({
         <span className="h-2 w-2 shrink-0 rotate-45 border-r-2 border-b-2 border-[var(--wine)] group-aria-expanded/trigger:rotate-[225deg]" aria-hidden="true" />
       </Button>
       <FieldError className="mt-[.35rem] block text-[.85rem] text-[var(--danger)]" />
-      <Popover className="dropdown__popover z-10 box-border w-[var(--trigger-width)] max-w-[calc(100vw-1rem)] overflow-auto rounded-[var(--panel-radius)] border border-[var(--line)] bg-[var(--paper)] p-[.3rem] text-[var(--ink)] shadow-[var(--raised-shadow)]" placement="bottom start" offset={6}>
+      <Popover className="dropdown__popover z-10 box-border w-[var(--trigger-width)] max-w-[calc(100vw-1rem)] overflow-auto rounded-[var(--panel-radius)] border border-[var(--line)] bg-[var(--paper)] p-[.3rem] text-[var(--ink)] shadow-[var(--raised-shadow)]" placement="bottom start" offset={6} UNSTABLE_portalContainer={portalContainer}>
         <ListBox className="outline-none" items={items}>
           {(option) => <ListBoxItem id={option.id} textValue={Array.isArray(option.label) ? option.label.join("") : String(option.label)}
             isDisabled={option.disabled} className="group/option flex min-h-10 cursor-pointer items-center justify-between gap-[.7rem] rounded-[var(--control-radius)] px-[.65rem] py-2 break-words data-[hovered]:bg-[var(--sand)] data-[focused]:bg-[var(--sand)] data-[selected]:bg-[var(--selected)] data-[selected]:font-semibold data-[selected]:text-[var(--wine-dark)] data-[focus-visible]:outline-2 data-[focus-visible]:outline-offset-[-2px] data-[focus-visible]:outline-[var(--wine)] data-[disabled]:cursor-default data-[disabled]:opacity-50">

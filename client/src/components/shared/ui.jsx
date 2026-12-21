@@ -24,13 +24,14 @@ export function RequestState({ resource, children, loadingVariant, loadingLabel,
     : children
 }
 
-export function MutationState({ mutation }) {
+export function MutationState({ mutation, showPending = true }) {
   if (mutation.error) return <p role="alert" className="error">{errorText(mutation.error)}</p>
-  if (mutation.pending) return <LoadingState label="Working…" compact />
+  if (mutation.pending && showPending) return <LoadingState label="Working…" compact />
   return null
 }
 
 export function Pagination({ page, pageCount, setPage }) {
+  if (page > pageCount) return <button type="button" className="secondary" onClick={() => setPage(pageCount)}>Back to last page</button>
   if (pageCount < 2) return null
   return <nav className="actions" aria-label="Pagination">
     <button type="button" className="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</button>

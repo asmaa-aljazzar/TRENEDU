@@ -1,9 +1,8 @@
 import { dashboardClass } from "../../../pages/student/dashboardStyles";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { sessionRequest } from "../../../services/api";
 import DashboardIcon from "./DashboardIcon";
-import LoadingState from "../../shared/loading/LoadingState";
 
 const exploreLinks = [
   { label: "Browse courses", to: "/student/browse", icon: "courses" },
@@ -56,6 +55,17 @@ export default function StudentNavbar({ studentName, role = "student" }) {
   const initials = studentName?.trim().split(/\s+/).slice(0, 2)
     .map((name) => Array.from(name)[0]).join("").toUpperCase();
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    function closeOnEscape(event) {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      setMenuOpen(false);
+      menuButton.current?.focus();
+    }
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [menuOpen]);
+
   // Close the mobile navigation and restore focus to its toggle.
   function closeMenu() {
     if (!menuOpen) return;
@@ -74,8 +84,6 @@ export default function StudentNavbar({ studentName, role = "student" }) {
       disclosure.open = false;
       disclosure.querySelector("summary")?.focus();
       event.preventDefault();
-    } else if (event.target.closest("#student-workspace-navigation, .dashboard-menu-toggle")) {
-      closeMenu();
     }
   }
 
@@ -159,7 +167,6 @@ export default function StudentNavbar({ studentName, role = "student" }) {
                 <DashboardIcon name="logout" />
                 <span>{loggingOut ? "Logging out…" : "Log out"}</span>
               </button>
-              {loggingOut && <LoadingState label="Logging out…" compact />}
               {logoutError && <p role="alert" className={dashboardClass("dashboard-logout-error")}>{logoutError}</p>}
             </div>
           </details>

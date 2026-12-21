@@ -1,3 +1,4 @@
+import PagedRecords from "../../components/shared/PagedRecords";
 import { Link, useOutletContext } from "react-router-dom";
 import { RequestState } from "../../components/shared/ui";
 import StudentDataState from "../../components/student/StudentDataState/StudentDataState";
@@ -8,9 +9,10 @@ import { readActiveEnrollments } from "./studentCourseData";
 function EnrolledCourseCard({ course, progress }) {
   const total = progress?.total_lessons ?? 0;
   const completed = progress?.completed_lessons ?? 0;
-  const percent = total ? Math.floor(100 * completed / total) : 0;
-  const status = percent === 100 ? "Completed" : completed > 0 ? "In progress" : "Not started";
-  const action = percent === 100 ? "Revisit course" : completed > 0 ? "Continue course" : "Open course";
+  const percent = total ? Math.round(100 * completed / total) : 0;
+  const isComplete = total > 0 && completed >= total;
+  const status = isComplete ? "Completed" : completed > 0 ? "In progress" : "Not started";
+  const action = isComplete ? "Revisit course" : completed > 0 ? "Continue course" : "Open course";
 
   return (
     <article className="grid min-w-0 grid-rows-[auto_1fr] rounded-2xl border border-[var(--line)] bg-[var(--paper)] shadow-[0_3px_12px_rgb(45_18_32_/_5%)]">
@@ -25,7 +27,7 @@ function EnrolledCourseCard({ course, progress }) {
             {total > 0 ? (
               <>
                 <div className="flex items-center justify-between gap-2 text-[.82rem]">
-                  <span className="rounded-full bg-[var(--canvas)] px-[.6rem] py-[.2rem] font-bold text-[var(--wine)] data-[complete=true]:bg-[var(--success-surface)] data-[complete=true]:text-[var(--success)]" data-complete={percent === 100}>{status}</span>
+                  <span className="rounded-full bg-[var(--canvas)] px-[.6rem] py-[.2rem] font-bold text-[var(--wine)] data-[complete=true]:bg-[var(--success-surface)] data-[complete=true]:text-[var(--success)]" data-complete={isComplete}>{status}</span>
                   <strong aria-hidden="true">{percent}%</strong>
                 </div>
                 <progress value={completed} max={total} aria-label={`Progress in ${course.title}`} />
@@ -67,11 +69,11 @@ export default function MyCourses() {
       </header>
       <RequestState resource={resource} loadingVariant="cards" loadingLabel="Loading your courses…">
         {enrollments?.length ? (
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-5 min-[1000px]:grid-cols-3">
-            {enrollments.map(({ id, course, progress }) => (
+          <PagedRecords items={enrollments}>{rows => <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-5 min-[1000px]:grid-cols-3">
+            {rows.map(({ id, course, progress }) => (
               <EnrolledCourseCard key={id} course={course} progress={progress} />
             ))}
-          </div>
+          </div>}</PagedRecords>
         ) : (
           <div className="panel p-[clamp(1.5rem,5vw,3.25rem)]">
             <h2 className="mb-[.35rem]">Your library is empty</h2>

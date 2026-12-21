@@ -12,7 +12,7 @@ export default function AdminUsers() {
   const [filters, setFilters] = useState({ search: '', role: '', status: '' })
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
-  const query = new URLSearchParams({ page: String(page), ...Object.fromEntries(Object.entries(filters).filter(([, value]) => value)) })
+  const query = new URLSearchParams({ per_page: '15', page: String(page), ...Object.fromEntries(Object.entries(filters).filter(([, value]) => value)) })
   const users = useResource(`/admin/users?${query}`)
   const mutation = useAsyncAction()
   const confirm = useConfirmation()
@@ -34,7 +34,7 @@ export default function AdminUsers() {
 
   return <section className={adminStyles.page}>
     <Heading label="Admin workspace" title="Users">Find accounts and manage access.</Heading>
-    <form className={`panel ${adminStyles.filters}`} onSubmit={submitSearch}>
+    <form className={`panel ${adminStyles.filters} [&>label]:mb-0`} onSubmit={submitSearch}>
       <label>Search name or email<input value={search} onChange={event => setSearch(event.target.value)} maxLength={100} /></label>
       <label>Role<select value={filters.role} onChange={event => { setFilters(current => ({ ...current, role: event.target.value })); setPage(1) }}><option value="">All roles</option><option value="student">Student</option><option value="instructor">Instructor</option><option value="admin">Admin</option></select></label>
       <label>Status<select value={filters.status} onChange={event => { setFilters(current => ({ ...current, status: event.target.value })); setPage(1) }}><option value="">All statuses</option><option value="active">Active</option><option value="suspended">Suspended</option></select></label>

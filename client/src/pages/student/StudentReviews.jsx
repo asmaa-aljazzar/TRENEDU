@@ -9,7 +9,7 @@ const reviewDate = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
 export default function StudentReviews() {
   const [query, setQuery] = useSearchParams();
   const page = readPositiveId(query, "page") ?? 1;
-  const reviews = useResource(`/student/reviews?page=${page}`);
+  const reviews = useResource(`/student/reviews?per_page=9&page=${page}`);
   const setPage = next => setQuery(next > 1 ? { page: next } : {});
 
   return <main className="container mx-auto w-[min(1180px,92%)]! py-[clamp(1.5rem,4vw,3.5rem)] student-reviews">
@@ -26,13 +26,11 @@ export default function StudentReviews() {
             {review.comment && <p className="whitespace-pre-wrap">{review.comment}</p>}
             {review.instructor_rating && <p className="font-bold">Instructor ★ {review.instructor_rating} / 5</p>}
             {review.instructor_comment && <p className="whitespace-pre-wrap">{review.instructor_comment}</p>}
-            <div className="actions">
-              {review.updated_at && <time className="text-sm text-[var(--muted)]" dateTime={review.updated_at}>{reviewDate.format(new Date(review.updated_at))}</time>}
-              {review.is_hidden && <span>Hidden from public view</span>}
+            {review.is_hidden && <p>Hidden from public view</p>}
+            <div className="actions mt-auto">
+              {review.course?.slug && <Link className="button secondary" to={`/student/browse/${encodeURIComponent(review.course.slug)}`}>View course</Link>}
+              {review.updated_at && <time className="ms-auto text-sm text-[var(--muted)]" dateTime={review.updated_at}>{reviewDate.format(new Date(review.updated_at))}</time>}
             </div>
-            {review.course?.slug && <div className="actions">
-              <Link className="button secondary" to={`/student/browse/${encodeURIComponent(review.course.slug)}`}>View course</Link>
-            </div>}
           </article>)}
         </div>}
         {reviews.meta && (page > reviews.meta.last_page

@@ -35,7 +35,9 @@ function VerifyOrder({ orderId, cancelled }) {
   if (resource.loading) return <PaymentLoading label="Checking payment and enrollment…" />;
   if (resource.error) return (
     <><h1>Payment status unavailable</h1>
-      <PaymentRequestError resource={resource} retryLabel="Check again" /></>
+      <PaymentRequestError resource={resource} retryLabel="Check again" />
+      <Link className="button secondary" to="/student/payment-history">Payment history</Link>
+    </>
   );
 
   const { order, enrollment } = resource.data;

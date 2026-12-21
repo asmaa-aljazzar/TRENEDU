@@ -11,6 +11,8 @@ const paymentStyles = {
   total: 'flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-4 [&_strong]:text-[1.55rem]',
   pageHeading: 'flex flex-wrap items-center justify-between gap-3',
   notice: 'border-s-4 border-[var(--wine)] bg-[var(--selected)] px-4 py-3',
+  transactionFields: 'mt-4 mb-0 grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-3 [&>div]:min-w-0 [&>div]:rounded-[var(--control-radius)] [&>div]:border [&>div]:border-[var(--line)] [&>div]:bg-[var(--canvas)] [&>div]:px-4 [&>div]:py-3 [&_dt]:font-semibold [&_dt]:text-[var(--muted)] [&_dd]:m-0 [&_dd]:mt-1 [&_dd]:[overflow-wrap:anywhere]',
+  progressColumns: 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] items-start gap-4',
   identity: '[&_dt]:font-semibold [&_dd]:mt-0 [&_dd]:mb-4',
   result: 'mx-auto my-[clamp(0rem,8vh,5rem)] max-w-[36rem]',
   listPanel: 'mt-6',
