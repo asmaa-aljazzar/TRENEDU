@@ -13,6 +13,8 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Repository handoff notes
 
+- [Public page recovery pass](../public-pass-recovery.md) records guest recommendations, missing-course and checkout recovery, and mobile Escape verification.
+- [Creative demo after fresh migration](../creative-demo-after-fresh-migrate.md) records the local reseed after the user's migration and its verification.
 - [Async action hook rename](../async-action-hook-rename.md) records the `useMutation` to `useAsyncAction` rename and checks.
 - [Redux toast slice review](../redux-toast-slice-review.md) records the user's slice rename, repaired imports and selector, and verification.
 - [Public asset folders](../public-asset-folders.md) records the grouped media, fonts, brand files, path updates, and verification.

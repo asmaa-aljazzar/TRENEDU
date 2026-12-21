@@ -3,7 +3,7 @@ import { Brand } from '../../components/shared/ui'
 import { useAsyncAction, useResource } from '../../hooks/useApi'
 import { isVerificationRequired, leaveVerificationSession } from '../../features/student/studentVerification'
 import { errorText, getSessionSignal, subscribeToSessionChanges } from '../../services/api'
-import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import styles from "./publicLayoutStyles";
 
 const accountLinks = {
@@ -84,12 +84,17 @@ export function PublicLayout() {
   const account = accountLinks[session.data?.role] ?? guestAccount;
   const hasAccountActions = account || isLanding;
 
-  function dismissMenu(event) {
-    if (menuOpen && event.key === "Escape") {
+  useEffect(() => {
+    if (!menuOpen) return;
+    // Close the mobile navigation from any focused element and restore button focus.
+    function dismissMenu(event) {
+      if (event.key !== "Escape") return;
       setMenuOpen(false);
       menuButton.current?.focus();
     }
-  }
+    document.addEventListener("keydown", dismissMenu);
+    return () => document.removeEventListener("keydown", dismissMenu);
+  }, [menuOpen]);
   // Sign out before opening a guest-only account page.
   async function switchAccount(destination) {
     const finished = await leaving.run(leaveVerificationSession);
@@ -111,7 +116,7 @@ export function PublicLayout() {
 
   return <>
     <a className="button skip-content" href="#site-content">Skip to content</a>
-    <header className={styles.header} onKeyDown={dismissMenu}>
+    <header className={styles.header}>
       <Brand />
 
       <button
