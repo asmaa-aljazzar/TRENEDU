@@ -19,6 +19,7 @@ class StoreCourseRequest extends FormRequest
     {
         return [
             ...$this->contentRules(['required'], ['sometimes', 'required']),
+            'cover_image' => [Rule::requiredIf($this->user()->role === 'instructor'), ...$this->coverRules()],
             'instructor_id' => $this->user()->role === 'admin'
                 ? ['required', 'integer', Rule::exists('users', 'id')->where('role', 'instructor')
                     ->where('status', 'active')->whereNull('deleted_at')]
@@ -27,6 +28,11 @@ class StoreCourseRequest extends FormRequest
             'published_at' => ['prohibited'],
             'ai_review_note' => ['prohibited'],
         ];
+    }
+
+    protected function coverRules(): array
+    {
+        return ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'];
     }
 
     protected function contentRules(array $required, array $optional): array

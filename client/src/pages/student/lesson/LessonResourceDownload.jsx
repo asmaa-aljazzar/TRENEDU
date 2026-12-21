@@ -1,7 +1,7 @@
 import Skeleton from "../../../components/shared/loading/Skeleton";
 import { useState } from "react";
 import { useDispatch } from "react-redux";
-import { showToast } from "../../../features/ui/uiSlice";
+import { showToast } from "../../../app/store/slices/toastSlice";
 
 const fileExtension = /\.(pdf|zip|txt|docx?|xlsx?|pptx?|png|jpe?g)$/i;
 

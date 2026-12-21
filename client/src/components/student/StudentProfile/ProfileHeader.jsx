@@ -1,10 +1,11 @@
+import { dashboardClass } from "../../../pages/student/dashboardStyles";
 import { Link } from "react-router-dom";
 import DashboardIcon from "../StudentDashboard/DashboardIcon";
 
 export default function ProfileHeader() {
   return (
-    <header className="student-profile-heading dashboard-welcome">
-      <Link className="button secondary profile-back" to="/student/dashboard">
+    <header className={dashboardClass("dashboard-welcome border-b border-[var(--dashboard-line)] pt-2 pb-5 max-[720px]:pb-[15px]")}>
+      <Link className="button secondary mb-[18px] max-[720px]:mb-3 [&_svg]:rotate-180" to="/student/dashboard">
         <DashboardIcon name="arrow" size={16} />
         Back to dashboard
       </Link>

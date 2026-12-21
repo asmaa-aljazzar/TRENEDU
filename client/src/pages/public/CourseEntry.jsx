@@ -1,15 +1,14 @@
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { useMutation, useResource } from '../../hooks/useApi'
+import { useAsyncAction, useResource } from '../../hooks/useApi'
 import { Heading, MutationState, RequestState } from '../../components/shared/ui'
 import { api, authApi } from '../../services/api'
 import { isVerificationRequired } from '../../features/student/studentVerification'
-import CourseLessonLinks from '../../components/student/CourseLessonLinks'
-import { formatStudyTime } from '../../components/student/LessonMetadata'
+import CourseLessonLinks from '../../components/student/CourseLessons/CourseLessonLinks'
+import { formatStudyTime } from '../../components/student/CourseLessons/formatStudyTime'
 import { courseLanguages, courseLevels } from '../../features/courses/coursePresentation'
 import { CourseCover } from '../../features/courses/CourseCover'
 import { formatAmount } from '../../features/payments/paymentView'
 import { studentLessonLinks } from '../student/studentLessonPaths'
-import './CourseEntry.css'
 
 export function CourseEntry({ catalogPath = '/courses' }) {
   const { slug } = useParams()
@@ -19,28 +18,31 @@ export function CourseEntry({ catalogPath = '/courses' }) {
   const coursePath = '/courses/' + encodeURIComponent(slug)
   const course = useResource(coursePath)
   const instructor = course.data?.instructor
-  const notFound = course.error?.response?.status === 404
-  return <div className={studentView ? 'container student-course-entry' : 'container'}>
-    <Link className="button secondary" to={!notFound && fromMyCourses ? '/student/my-courses' : catalogPath}>
-      {notFound ? 'Browse courses' : fromMyCourses ? '← My Courses' : '← All courses'}
+  return <div className={studentView ? 'container w-[92%] pt-[1.35rem]' : 'container'}>
+    <Link className="button secondary" to={fromMyCourses ? '/student/my-courses' : catalogPath}>
+      {fromMyCourses ? '← My Courses' : '← All courses'}
     </Link>
-    {notFound ? <Heading title="Course not found">This course is unavailable in the catalog.</Heading> : <RequestState resource={course}>
+    {course.error?.response?.status === 404 ? <section className="panel mt-5" role="status">
+      <h1>Course not found</h1>
+      <p>Check the course link or browse the catalog for another course.</p>
+      <Link className="button secondary" to={catalogPath}>Browse courses</Link>
+    </section> : <RequestState resource={course}>
       {course.data && <>
-        <div className="course-entry__intro">
-          <CourseCover course={course.data} className="course-entry__cover" />
-          <div className="course-entry__overview">
+        <div className="mt-5 grid items-center gap-[clamp(1rem,3vw,2.5rem)] min-[48rem]:has-[.course-entry__cover]:grid-cols-[42%_minmax(0,1fr)]">
+          <CourseCover course={course.data} className="course-entry__cover min-[48rem]:aspect-[3/2] min-[48rem]:rounded-[var(--panel-radius)]" />
+          <div className="min-w-0 break-words [&>.heading]:mb-[.9rem] [&>.heading]:border-0 [&>.heading]:p-0 [&_h1]:text-[clamp(1.85rem,3vw,2.5rem)]">
             <Heading label={course.data.category?.name} title={course.data.title}>{course.data.description}</Heading>
             {instructor && (instructor.has_public_profile
-              ? <Link className="button secondary course-entry__instructor" to={'/instructors/' + instructor.id}>
-                  <span className="course-entry__instructor-role">Course instructor</span>
+              ? <Link className="button secondary group inline-flex max-w-full min-w-0 flex-wrap items-center justify-start gap-x-[.55rem] gap-y-1 whitespace-normal text-start break-words" to={'/instructors/' + instructor.id}>
+                  <span className="text-xs font-semibold text-[var(--muted)]">Course instructor</span>
                   <strong>{instructor.name}</strong>
-                  <span className="course-entry__profile-action">View instructor profile <span aria-hidden="true">→</span></span>
+                  <span className="text-[.8rem] text-[var(--wine)] group-hover:underline">View instructor profile <span aria-hidden="true">→</span></span>
                 </Link>
-              : <div className="course-entry__instructor">
-                  <span className="course-entry__instructor-role">Course instructor</span>
+              : <div className="inline-grid max-w-full min-w-0 justify-items-start gap-[.2rem] text-start break-words">
+                  <span className="text-xs font-semibold text-[var(--muted)]">Course instructor</span>
                   <strong>{instructor.name}</strong>
                 </div>)}
-            <dl className="course-entry__facts" aria-label="Course details">
+            <dl className="mt-[.85rem] flex flex-wrap gap-[.55rem] [&>div]:grid [&>div]:min-w-[min(7rem,100%)] [&>div]:gap-[.2rem] [&>div]:rounded-[var(--control-radius)] [&>div]:border [&>div]:border-[var(--line)] [&>div]:bg-[var(--paper)] [&>div]:px-3 [&>div]:py-[.55rem] [&_dt]:text-xs [&_dt]:font-bold [&_dt]:text-[var(--muted)] [&_dd]:m-0 [&_dd]:break-words [&_dd]:font-bold" aria-label="Course details">
               <div>
                 <dt>Language</dt>
                 <dd>{courseLanguages[course.data.language] ?? course.data.language}</dd>
@@ -63,8 +65,8 @@ export function CourseEntry({ catalogPath = '/courses' }) {
 }
 
 function CourseAccessPanel({ title, children, feedback }) {
-  return <section className="panel course-entry__access" aria-labelledby="course-access-title">
-    <div className="course-entry__access-content">
+  return <section className="panel mt-[clamp(1.25rem,3vw,2rem)]" aria-labelledby="course-access-title">
+    <div className="flex flex-wrap items-center justify-between gap-3 [&_h2]:m-0 [&_p]:mt-[.3rem] [&_p]:mb-0 [&_p]:text-[var(--muted)]">
       <div>
         <h2 id="course-access-title">{title}</h2>
         <p>Enroll to unlock the lessons and course resources.</p>
@@ -86,12 +88,12 @@ function CourseActions({ course, coursePath }) {
   return <>
     {!hasAccess && <EnrollmentAction course={course} coursePath={coursePath}
       session={session} eligible={eligible} lessons={lessons} />}
-    <CourseCurriculum lessons={curriculum} hasAccess={hasAccess} />
+    <CourseCurriculum lessons={curriculum} hasAccess={hasAccess} courseId={course.id} />
   </>
 }
 
 function EnrollmentAction({ course, coursePath, session, eligible, lessons }) {
-  const enrollment = useMutation()
+  const enrollment = useAsyncAction()
 
   async function enroll() {
     if (enrollment.pending) return
@@ -134,7 +136,7 @@ function EnrollmentAction({ course, coursePath, session, eligible, lessons }) {
   </CourseAccessPanel>
 }
 
-function CourseCurriculum({ lessons, hasAccess }) {
+function CourseCurriculum({ lessons, hasAccess, courseId }) {
   const minutes = lessons.reduce((total, lesson) => total + (lesson.study_minutes ?? 0), 0)
   const firstLesson = lessons[0]
   const completedCount = lessons.filter(lesson => lesson.is_completed).length
@@ -145,28 +147,33 @@ function CourseCurriculum({ lessons, hasAccess }) {
   const actionLabel = !resumeLesson ? 'Review lessons'
     : completedCount > 0 || lastViewedIndex >= 0 ? 'Continue lesson' : 'Open first lesson'
 
-  return <section className="panel course-entry__lessons" aria-labelledby="course-lessons-title">
-    <div className="course-entry__lessons-heading">
+  return <section className="panel mt-[clamp(1.25rem,3vw,2rem)]" aria-labelledby="course-lessons-title">
+    <div className="flex flex-wrap items-center justify-between gap-3 [&_h2]:m-0">
       <div>
-        <div className="course-entry__curriculum-title">
+        <div className="flex flex-wrap items-center gap-x-[.7rem] gap-y-2">
           <h2 id="course-lessons-title">Course lessons</h2>
-          <span className={hasAccess ? 'course-entry__enrolled' : 'course-entry__preview'}>
+          <span className={hasAccess ? 'rounded-[var(--control-radius)] bg-[var(--success-surface)] px-[.55rem] py-[.2rem] text-[.8rem] font-bold text-[var(--success)]' : 'rounded-[var(--control-radius)] bg-[var(--canvas)] px-[.55rem] py-[.2rem] text-[.8rem] font-bold text-[var(--muted)]'}>
             {hasAccess ? 'Enrolled' : 'Preview'}
           </span>
         </div>
-        <p className="course-entry__curriculum-summary">
+        <p className="mt-[.3rem] mb-0 text-sm text-[var(--muted)]">
           {lessons.length} {lessons.length === 1 ? 'lesson' : 'lessons'}
           {minutes > 0 && <> · {formatStudyTime(minutes)} estimated study time</>}
         </p>
         {hasAccess && firstLesson && (
-          <p className="course-entry__curriculum-summary">{completedCount} of {lessons.length} lessons completed</p>
+          <p className="mt-[.3rem] mb-0 text-sm text-[var(--muted)]">{completedCount} of {lessons.length} lessons completed</p>
         )}
       </div>
-      {actionLesson?.path && <Link className="button" to={actionLesson.path}>
-        {actionLabel} <span aria-hidden="true">→</span>
-      </Link>}
+      {actionLesson?.path && <div className="actions m-0 gap-[.65rem] max-[48rem]:w-full max-[48rem]:[&_.button]:flex-[1_1_10rem]">
+        {hasAccess && !resumeLesson && (
+          <Link className="button secondary" to={`/student/courses/${courseId}/certificate`}>View certificate</Link>
+        )}
+        <Link className="button" to={actionLesson.path}>
+          {actionLabel} <span aria-hidden="true">→</span>
+        </Link>
+      </div>}
     </div>
-    {firstLesson ? <CourseLessonLinks lessons={lessons} />
+    {firstLesson ? <CourseLessonLinks lessons={lessons} className="mt-4" />
       : <p>Lessons will appear here when they’re available.</p>}
   </section>
 }

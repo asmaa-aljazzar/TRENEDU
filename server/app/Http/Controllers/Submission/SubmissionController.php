@@ -12,6 +12,7 @@ use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Submission;
 use App\Models\Task;
+use App\Services\LessonCompletion;
 use App\Services\LearningAi\GradingAssistant;
 use App\Services\LearningAi\QuizFeedback;
 use Illuminate\Http\JsonResponse;
@@ -53,7 +54,7 @@ class SubmissionController extends Controller
     {
         $submission = DB::transaction(function () use ($request, $course, $lesson, $task): Submission {
             $locked = $this->lockTask($course, $lesson, $task);
-            $locked->lesson->course->enrollments()->where('student_id', $request->user()->id)->lockForUpdate()->first();
+            $enrollment = $locked->lesson->course->enrollments()->where('student_id', $request->user()->id)->lockForUpdate()->first();
             Gate::authorize('participate', [Submission::class, $locked]);
 
             if ($locked->due_at !== null && $locked->due_at->isPast()) {
@@ -77,7 +78,7 @@ class SubmissionController extends Controller
                 $grade = (int) round(100 * $earned / $total);
             }
 
-            return $locked->submissions()->create([
+            $submission = $locked->submissions()->create([
                 ...$data,
                 'student_id' => $request->user()->id,
                 'attempt_number' => $attempt,
@@ -86,6 +87,9 @@ class SubmissionController extends Controller
                 'submitted_at' => now(),
                 'graded_at' => $grade === null ? null : now(),
             ]);
+            app(LessonCompletion::class)->sync($enrollment, $locked->lesson);
+
+            return $submission;
         });
 
         return (new SubmissionResource($submission->refresh()->load('task')))->response()->setStatusCode(201)
@@ -144,6 +148,13 @@ class SubmissionController extends Controller
             $locked->status = 'graded';
             $locked->graded_at = now();
             $locked->save();
+            if ($parent->type === 'quiz') {
+                $enrollment = $course->enrollments()->allowsContent()->where('student_id', $locked->student_id)
+                    ->lockForUpdate()->first();
+                if ($enrollment) {
+                    app(LessonCompletion::class)->sync($enrollment, $parent->lesson);
+                }
+            }
 
             return $locked;
         });

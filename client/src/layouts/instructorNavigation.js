@@ -8,4 +8,5 @@ export const instructorLinks = [
   { to: '/instructor/submissions', text: 'Project feedback', icon: 'feedback' },
   { to: '/instructor/billing', text: 'Billing', icon: 'payments' },
   { to: '/instructor/payouts', text: 'Payouts', icon: 'payouts' },
+  { to: '/student/my-courses', text: 'My learning', icon: 'courses', activeWithin: '/student/' },
 ]

@@ -1,4 +1,8 @@
+@import "tailwindcss/theme";
+@import "tailwindcss/utilities";
 @import "./foundations.css";
+
+@layer components {
 
 :root {
   font-family: var(--body-font);
@@ -918,4 +922,6 @@ progress::-webkit-progress-value {
 @media (prefers-reduced-motion: reduce) {
   [data-sonner-toast] { transition-duration: 0ms !important; }
   :is(.button, button):active { transform: none; }
+}
+
 }

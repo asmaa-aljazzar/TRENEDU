@@ -1,3 +1,4 @@
+import { dashboardClass } from "../../../pages/student/dashboardStyles";
 import StatCard from "./StatCard";
 
 export default function DashboardStats({ meta }) {
@@ -17,7 +18,7 @@ export default function DashboardStats({ meta }) {
   ];
 
   return (
-    <section className="dashboard-stats" aria-label="Learning statistics">
+    <section className={dashboardClass("dashboard-stats")} aria-label="Learning statistics">
       {stats.map((stat) => <StatCard key={stat.id} {...stat} />)}
     </section>
   );

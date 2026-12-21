@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { api } from '../../services/api'
-import { useMutation, useResource } from '../../hooks/useApi'
+import { useAsyncAction, useResource } from '../../hooks/useApi'
 import { Heading, MutationState, RequestState } from '../../components/shared/ui'
 
 const path = '/instructor/profile'
@@ -14,7 +14,7 @@ export function InstructorProfile() {
 
 function ProfileForm({ initial }) {
   const [profile, setProfile] = useState(initial)
-  const mutation = useMutation()
+  const mutation = useAsyncAction()
   async function save(event) {
     event.preventDefault()
     const payload = Object.fromEntries([...new FormData(event.currentTarget)].map(([key, value]) => [key, value.trim() || null]))

@@ -1,20 +1,20 @@
 @font-face {
   font-family: Manrope;
-  src: url("/student-dashboard/manrope-latin-400-normal.woff2") format("woff2");
+  src: url("/fonts/manrope-latin-400-normal.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
 }
 
 @font-face {
   font-family: Manrope;
-  src: url("/student-dashboard/manrope-latin-700-normal.woff2") format("woff2");
+  src: url("/fonts/manrope-latin-700-normal.woff2") format("woff2");
   font-weight: 700;
   font-display: swap;
 }
 
 @font-face {
   font-family: "Space Grotesk";
-  src: url("/student-dashboard/space-grotesk-latin-700-normal.woff2") format("woff2");
+  src: url("/fonts/space-grotesk-latin-700-normal.woff2") format("woff2");
   font-weight: 700;
   font-display: swap;
 }
@@ -44,6 +44,24 @@
   --component-time: 210ms;
   --entrance-time: 320ms;
   --ease-out: cubic-bezier(.2, .65, .3, 1);
+  --landing-header-height: 68px;
+  --discipline-frame-height: clamp(3rem, 4.4vw, 4rem);
+  --discipline-strip-height: calc(var(--discipline-frame-height) + 1.75rem + 2px);
+  --landing-hero-budget: calc(100svh - var(--landing-header-height) - var(--discipline-strip-height));
+  --film-base: #2c1a21;
+  --film-edge: #a37761;
+  --film-hole: #ebdfcf;
+  --film-pitch: 1.5625rem;
+  --film-perforations: repeating-linear-gradient(90deg, transparent 0 .4rem, var(--film-hole) .4rem 1.065rem, transparent 1.065rem var(--film-pitch));
+}
+
+@media (max-width: 1024px) {
+  :root { --landing-header-height: 62px; }
+}
+
+@keyframes discipline-loop {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
 }
 
 @keyframes tre-enter {

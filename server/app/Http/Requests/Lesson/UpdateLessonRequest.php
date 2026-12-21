@@ -6,7 +6,7 @@ class UpdateLessonRequest extends StoreLessonRequest
 {
     public function authorize(): bool
     {
-        return $this->user()->can('update', $this->route('lesson'));
+        return $this->user()->can('editDetails', $this->route('lesson'));
     }
 
     public function rules(): array

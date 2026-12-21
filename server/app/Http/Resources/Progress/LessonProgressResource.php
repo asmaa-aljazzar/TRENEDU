@@ -14,6 +14,8 @@ class LessonProgressResource extends JsonResource
             'enrollment_id' => $this->enrollment_id,
             'lesson_id' => $this->lesson_id,
             'is_completed' => $this->completed_at !== null,
+            'watched_percent' => $this->playback['percent'] ?? 0,
+            'pending_tasks' => $this->whenHas('pending_tasks'),
             'completed_at' => $this->completed_at?->toISOString(),
             'created_at' => $this->created_at?->toISOString(),
             'updated_at' => $this->updated_at?->toISOString(),

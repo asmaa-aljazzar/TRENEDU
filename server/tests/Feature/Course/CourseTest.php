@@ -6,6 +6,8 @@ use App\Models\Category;
 use App\Models\Course;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class CourseTest extends TestCase
@@ -16,11 +18,18 @@ class CourseTest extends TestCase
     {
         $instructor = $this->instructor();
         $this->actingAs($instructor, 'web');
-        $response = $this->postJson('/api/instructor/courses', $this->body())->assertCreated()
+        Storage::fake('public');
+        $this->postJson('/api/instructor/courses', $this->body())->assertUnprocessable()->assertJsonValidationErrors('cover_image');
+        $this->postJson('/api/instructor/courses', [...$this->body(), 'cover_image' => UploadedFile::fake()->create('invalid.txt')])
+            ->assertUnprocessable()->assertJsonValidationErrors('cover_image');
+        $response = $this->postJson('/api/instructor/courses', [...$this->body(), 'cover_image' => $this->cover()])->assertCreated()
             ->assertJsonPath('data.status', 'draft')->assertJsonPath('data.price', '0.00')
             ->assertJsonPath('data.instructor_id', $instructor->id)->assertJsonPath('data.language', 'en')
             ->assertJsonMissingPath('data.ai_review_note')->assertJsonMissingPath('data.instructor.email');
         $id = $response->json('data.id');
+        $path = Course::findOrFail($id)->cover_image;
+        Storage::disk('public')->assertExists(substr($path, strlen('storage/')));
+        $response->assertJsonPath('data.cover_url', asset($path));
         $response->assertHeader('Location', route('instructor.courses.show', $id));
         $this->getJson('/api/instructor/courses/'.$id)->assertOk()->assertJsonPath('data.category.slug', 'development');
         $this->patchJson('/api/instructor/courses/'.$id, ['title' => 'Updated', 'price' => '19.95'])
@@ -48,7 +57,7 @@ class CourseTest extends TestCase
         $course = $this->course($instructor);
         $this->actingAs($instructor, 'web');
         $this->patchJson('/api/instructor/courses/'.$course->id, ['status' => 'pending_review'])->assertOk();
-        foreach (['pending_review', 'published', 'archived'] as $status) {
+        foreach (['pending_review', 'archived'] as $status) {
             $course->update(['status' => $status]);
             $this->getJson('/api/instructor/courses/'.$course->id)->assertOk();
             $this->patchJson('/api/instructor/courses/'.$course->id, ['title' => 'Attempt'])->assertForbidden();
@@ -59,6 +68,27 @@ class CourseTest extends TestCase
             ->assertOk()->assertJsonPath('data.status', 'draft');
         $this->patchJson('/api/instructor/courses/'.$course->id, ['status' => 'published'])
             ->assertUnprocessable()->assertJsonValidationErrors('status');
+    }
+
+    public function test_instructor_can_edit_published_details_and_replace_the_cover(): void
+    {
+        Storage::fake('public');
+        $instructor = $this->instructor();
+        $course = $this->course($instructor);
+        $course->update(['status' => 'published']);
+        $url = '/api/instructor/courses/'.$course->id;
+        $this->actingAs($instructor, 'web')->patchJson($url, ['price' => '19.95'])->assertForbidden();
+        $this->patchJson($url, ['slug' => 'new-slug'])->assertForbidden();
+        $this->patchJson($url, ['status' => 'draft'])->assertForbidden();
+        $this->deleteJson($url)->assertForbidden();
+        $this->post($url, ['_method' => 'PATCH', 'title' => 'Updated title', 'cover_image' => $this->cover()])
+            ->assertOk()->assertJsonPath('data.status', 'published');
+        $oldPath = substr($course->fresh()->cover_image, strlen('storage/'));
+        Storage::disk('public')->assertExists($oldPath);
+        $this->post($url, ['_method' => 'PATCH', 'cover_image' => $this->cover()])->assertOk();
+        Storage::disk('public')->assertMissing($oldPath);
+        $this->getJson('/api/courses/'.$course->slug)->assertOk()->assertJsonPath('data.title', 'Updated title')
+            ->assertJsonPath('data.cover_url', asset($course->fresh()->cover_image));
     }
 
     public function test_admin_can_create_for_an_approved_instructor_and_manage_all_courses(): void
@@ -232,10 +262,27 @@ class CourseTest extends TestCase
     {
         $this->app['env'] = 'local';
         $this->actingAs($this->instructor(), 'web')->withHeader('Origin', 'http://localhost:5173');
-        $body = $this->body();
+        Storage::fake('public');
+        $body = [...$this->body(), 'cover_image' => $this->cover()];
         $this->withSession(['_token' => 'known-csrf'])->postJson('/api/instructor/courses', $body)->assertStatus(419);
         $this->withSession(['_token' => 'known-csrf'])->withHeader('X-CSRF-TOKEN', 'known-csrf')
             ->postJson('/api/instructor/courses', $body)->assertCreated();
+    }
+
+    private function cover(): UploadedFile
+    {
+        return UploadedFile::fake()->createWithContent('cover.jpg', file_get_contents(public_path('catalog/courses/photography.jpg')));
+    }
+
+    public function test_published_course_displays_the_uploaded_cover(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->instructor(), 'web')->postJson('/api/instructor/courses', [
+            ...$this->body(), 'cover_image' => $this->cover(),
+        ])->assertCreated();
+        $course = Course::sole();
+        $course->update(['status' => 'published', 'published_at' => now()]);
+        $this->getJson('/api/courses/'.$course->slug)->assertOk()->assertJsonPath('data.cover_url', asset($course->cover_image));
     }
 
     private function instructor(string $approval = 'approved'): User

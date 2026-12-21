@@ -23,6 +23,8 @@ Route::prefix('student')->name('student.')->group(function () {
     Route::get('recommendations', [CatalogCourseController::class, 'recommend'])
         ->middleware('cache.headers:private;no_store')->name('recommendations.index');
     Route::middleware('cache.headers:private;no_store')->group(function () {
+        Route::get('courses/{course}/certificate', [LessonProgressController::class, 'certificate'])
+            ->name('courses.certificate');
         Route::get('assignments', [LearnerAssignmentController::class, 'index'])->name('assignments.index');
         Route::get('reviews', [LearnerReviewController::class, 'mine'])->name('reviews.mine');
         Route::get('courses/{course}/review-status', [LearnerReviewController::class, 'status'])->name('courses.review-status');

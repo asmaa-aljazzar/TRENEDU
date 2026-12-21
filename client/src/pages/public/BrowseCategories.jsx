@@ -2,7 +2,6 @@ import PagedRecords from "../../components/shared/PagedRecords";
 import LoadingState from "../../components/shared/loading/LoadingState";
 import { Link, useLoaderData, useRevalidator } from "react-router-dom";
 import CategoryList from "../../components/public/BrowseCategories/CategoryList";
-import "./BrowseCategories.css";
 
 export default function BrowseCategories() {
   const { categories, failed } = useLoaderData();
@@ -10,7 +9,7 @@ export default function BrowseCategories() {
   const loading = state !== "idle";
 
   return (
-    <section className="browse-categories" aria-busy={loading}>
+    <section className="mx-auto my-10 max-w-[1120px] px-[4%] text-[var(--ink)]" aria-busy={loading}>
       <h1>Browse categories</h1>
       {/* Placeholder for shared catalog navigation. */}
       <Link className="button secondary" to="/courses">Browse all courses</Link>

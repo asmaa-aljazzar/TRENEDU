@@ -10,6 +10,7 @@ use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Lesson;
 use App\Models\LessonProgress;
+use App\Services\LessonCompletion;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -19,6 +20,20 @@ use Illuminate\Support\Facades\Gate;
 
 class LessonProgressController extends Controller
 {
+    public function certificate(Request $request, Course $course): JsonResponse
+    {
+        Gate::authorize('learn', [LessonProgress::class, $course]);
+        $enrollment = $course->enrollments()->allowsContent()->where('student_id', $request->user()->id)
+            ->withLessonProgressCounts()->firstOrFail();
+        abort_unless($enrollment->total_lessons > 0 && $enrollment->completed_lessons == $enrollment->total_lessons,
+            403, 'Complete all lessons to unlock this certificate.');
+
+        return response()->json(['data' => [
+            'student' => $request->user()->name,
+            'course' => $course->title,
+        ]]);
+    }
+
     public function mine(IndexProgressRequest $request, Course $course): AnonymousResourceCollection
     {
         $enrollment = $course->enrollments()->where('student_id', $request->user()->id)->firstOrFail();
@@ -48,16 +63,12 @@ class LessonProgressController extends Controller
             $lockedLesson = $parent->lessons()->lockForUpdate()->findOrFail($lesson->id);
             $enrollment = $parent->enrollments()->where('student_id', $request->user()->id)->lockForUpdate()->first();
             Gate::authorize('learn', [LessonProgress::class, $parent]);
-            $progress = $enrollment->lessonProgress()->where('lesson_id', $lockedLesson->id)->lockForUpdate()->first()
-                ?? new LessonProgress(['enrollment_id' => $enrollment->id, 'lesson_id' => $lockedLesson->id]);
-            $created = ! $progress->exists;
-            $progress->completed_at = $request->boolean('is_completed') ? ($progress->completed_at ?? now()) : null;
-            $progress->save();
+            $progress = app(LessonCompletion::class)->sync($enrollment, $lockedLesson, $request->validated());
 
-            return [$progress, $created];
+            return [$progress, $progress->wasRecentlyCreated];
         });
 
-        return (new LessonProgressResource($progress->refresh()))->response()->setStatusCode($created ? 201 : 200)
+        return (new LessonProgressResource($progress))->response()->setStatusCode($created ? 201 : 200)
             ->header('Location', route('student.courses.lessons.progress.show', [$course, $lesson]));
     }
 

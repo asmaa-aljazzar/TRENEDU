@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Heading, MutationState, RequestState } from '../../components/shared/ui'
-import { useMutation, useResource } from '../../hooks/useApi'
+import { useAsyncAction, useResource } from '../../hooks/useApi'
 import { authApi } from '../../services/api'
 import { isVerificationRequired, leaveVerificationSession } from '../../features/student/studentVerification'
 import PasswordField from '../../components/shared/PasswordField'
+import { authStyles } from '../../layouts/public/authStyles'
 
 const titles = {
   'forgot-password': 'Forgot password',
@@ -17,7 +18,7 @@ export function StudentAccount({ action }) {
   const location = useLocation()
   const navigate = useNavigate()
   const [search] = useSearchParams()
-  const mutation = useMutation()
+  const mutation = useAsyncAction()
   const [message, setMessage] = useState('')
   const register = action === 'register'
   const reset = action === 'reset-password'
@@ -41,28 +42,27 @@ export function StudentAccount({ action }) {
     else setMessage(result.message)
   }
 
-  if (register) return <section className="auth-panel">
+  if (register) return <section className={authStyles.panel}>
     <Heading label="New account" title="Create your account." />
-    <form className="auth-panel__form" onSubmit={submit}>
+    <form className={authStyles.form} onSubmit={submit}>
       <label>Full name<input name="name" autoComplete="name" placeholder="Your name" maxLength={255} required /></label>
       <label>Email<input name="email" type="email" autoComplete="email" placeholder="name@example.com" required /></label>
-      <div className="auth-panel__passwords">
+      <div className={authStyles.passwords}>
         <PasswordField label="Password" name="password" autoComplete="new-password" minLength={8}
           placeholder="At least 8 characters" />
         <PasswordField label="Confirm password" name="password_confirmation" autoComplete="new-password" minLength={8} />
       </div>
-      <button className="auth-panel__submit" type="submit" disabled={mutation.pending}>Create account</button>
+      <button className={authStyles.submit} type="submit" disabled={mutation.pending}>Create account</button>
       <MutationState mutation={mutation} />
     </form>
-    <p className="auth-panel__links">Already have an account? <Link to="/login" state={location.state}>Log in</Link></p>
+    <p className={authStyles.links}>Already have an account? <Link to="/login" state={location.state}>Log in</Link></p>
   </section>
 
-  return <div className="container narrow">
+  return <div className="container mx-auto w-[min(1180px,92%)]! py-[clamp(1.5rem,4vw,3.5rem)] narrow">
     <Heading label="TRENEDU" title={title} />
     {message ? <p role="status">{message}</p> :
       reset && !token ? <>
         <p role="alert">Open the link in your reset email.</p>
-        <Link className="button secondary" to="/forgot-password">Request a new link</Link>
       </> :
       <form className="panel" onSubmit={submit}>
         <label>Email<input name="email" type="email" autoComplete="email" defaultValue={reset ? search.get('email') ?? '' : ''} required /></label>
@@ -73,7 +73,10 @@ export function StudentAccount({ action }) {
         <button disabled={mutation.pending}>{action === 'forgot-password' ? 'Send reset link' : title}</button>
         <MutationState mutation={mutation} />
       </form>}
-    <Link className="button secondary" to="/login" state={location.state}>Back to log in</Link>
+    <div className="mt-4 flex flex-wrap gap-3">
+      {reset && !token && !message && <Link className="button secondary" to="/forgot-password">Request a new link</Link>}
+      <Link className="button secondary" to="/login" state={location.state}>Back to log in</Link>
+    </div>
   </div>
 }
 
@@ -81,7 +84,7 @@ export function VerifyStudentEmail() {
   const session = useResource('/user')
   const { state } = useLocation()
   const navigate = useNavigate()
-  const mutation = useMutation()
+  const mutation = useAsyncAction()
   const [message, setMessage] = useState('')
   const from = state?.from
   const pending = isVerificationRequired(session.error)
@@ -108,7 +111,7 @@ export function VerifyStudentEmail() {
     const target = session.data.role === 'student' && studentDestination.test(requested ?? '') ? requested : '/student/dashboard'
     const label = target.startsWith('/courses/') ? 'Return to course'
       : target.startsWith('/instructors/') ? 'Return to instructor profile' : 'Continue to student workspace'
-    return <div className="container narrow">
+    return <div className="container mx-auto w-[min(1180px,92%)]! py-[clamp(1.5rem,4vw,3.5rem)] narrow">
       <Heading label="TRENEDU" title={session.data.role === 'student' ? 'Email verified' : 'Verification is not required'} />
       <Link className="button" to={session.data.role === 'student' ? target : '/'} onClick={() => localStorage.removeItem(returnKey)}>
         {session.data.role !== 'student' ? 'Back to home' : label}
@@ -116,7 +119,7 @@ export function VerifyStudentEmail() {
     </div>
   }
 
-  return <div className="container narrow">
+  return <div className="container mx-auto w-[min(1180px,92%)]! py-[clamp(1.5rem,4vw,3.5rem)] narrow">
     <Heading label="TRENEDU" title="Verify your email" />
     {pending ? <section className="panel">
       <p>Check your email for a verification link to start learning.</p>

@@ -1,10 +1,11 @@
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { authApi } from '../../services/api'
-import { useMutation, useResource } from '../../hooks/useApi'
+import { useAsyncAction, useResource } from '../../hooks/useApi'
 import { Heading, MutationState, RequestState } from '../../components/shared/ui'
 import LoadingState from '../../components/shared/loading/LoadingState'
 import PasswordField from '../../components/shared/PasswordField'
 import { isVerificationRequired } from '../../features/student/studentVerification'
+import { authStyles } from '../../layouts/public/authStyles'
 
 const landingPages = {
   instructor: '/instructor/analytics',
@@ -31,7 +32,7 @@ function loginDestination(role, requestedPath) {
 }
 
 export function Login() {
-  const mutation = useMutation()
+  const mutation = useAsyncAction()
   const session = useResource('/user')
   const location = useLocation()
   const from = location.state?.from
@@ -55,19 +56,19 @@ export function Login() {
     })
     if (loggedIn) session.reload()
   }
-  return <section className="auth-panel">
+  return <section className={authStyles.panel}>
     <Heading label="Creator access" title="Enter the studio." />
     {session.loading ? <LoadingState label="Checking your session…" variant="form" />
       : signedOut ? <>
-        <form className="auth-panel__form" onSubmit={signIn}>
+        <form className={authStyles.form} onSubmit={signIn}>
           <label>Email address<input name="email" type="email" autoComplete="username"
             placeholder="name@example.com" required /></label>
           <PasswordField label="Password" name="password" autoComplete="current-password" />
-          <Link className="auth-panel__forgot" to="/forgot-password">Forgot password?</Link>
-          <button className="auth-panel__submit" type="submit" disabled={mutation.pending}>{mutation.pending ? "Logging in…" : "Log in"}</button>
+          <Link className="justify-self-end text-sm" to="/forgot-password">Forgot password?</Link>
+          <button className={authStyles.submit} type="submit" disabled={mutation.pending}>{mutation.pending ? "Logging in…" : "Log in"}</button>
           <MutationState mutation={mutation} showPending={false} />
         </form>
-        <p className="auth-panel__links">New to TRENEDU? <Link to="/register" state={{ from }}>Create an account</Link></p>
+        <p className={authStyles.links}>New to TRENEDU? <Link to="/register" state={{ from }}>Create an account</Link></p>
       </> : <RequestState resource={session} />}
   </section>
 }

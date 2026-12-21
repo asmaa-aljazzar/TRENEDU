@@ -2,7 +2,6 @@ import Dropdown from "../../components/shared/Dropdown";
 import LoadingState from "../../components/shared/loading/LoadingState";
 import { Link, useLoaderData, useNavigation, useRevalidator, useSearchParams } from "react-router-dom";
 import EnrollmentTable from "../../components/instructor/EnrolledStudents/EnrollmentTable";
-import "./EnrolledStudents.css";
 
 export default function EnrolledStudents() {
   const { courses, roster, courseId, status, errorCode } = useLoaderData();
@@ -21,7 +20,7 @@ export default function EnrolledStudents() {
   }
 
   return (
-    <section className="enrolled-students" aria-labelledby="enrolled-students-title" aria-busy={loading}>
+    <section className="mx-auto max-w-[1100px]" aria-labelledby="enrolled-students-title" aria-busy={loading}>
       <h1 id="enrolled-students-title">Enrolled students</h1>
       {courseId && <Link className="button secondary" to={`/instructor/analytics?course=${courseId}`}>View selected course analytics</Link>}
       {loading && <LoadingState label="Loading enrollments…" variant="table" />}
@@ -37,8 +36,8 @@ export default function EnrolledStudents() {
       )}
       {courses && (
         <>
-          <div className="enrollment-controls">
-            <div className="enrollment-filter">
+          <div className="my-4 flex flex-wrap items-center gap-3 [&_button]:max-w-full [&_select]:max-w-full">
+            <div className="grid min-w-0 gap-1">
               <Dropdown label="Course" value={courseId ?? ""} disabled={loading || !courses.data.length}
                 onChange={value => changeQuery({ course: value, page: null })}>
                 {!courses.data.some(course => course.id === courseId) &&
@@ -47,7 +46,7 @@ export default function EnrolledStudents() {
               </Dropdown>
             </div>
             {roster && (
-              <div className="enrollment-filter">
+              <div className="grid min-w-0 gap-1">
                 <Dropdown label="Enrollment status" value={status} disabled={loading}
                   onChange={value => changeQuery({ status: value, page: null })}>
                   <option value="">All statuses</option>
@@ -59,7 +58,7 @@ export default function EnrolledStudents() {
             )}
           </div>
           {(courses.meta.last_page > 1 || courses.meta.current_page > 1) && (
-            <nav aria-label="Course pages">
+            <nav className="my-4 flex flex-wrap items-center gap-3" aria-label="Course pages">
               <button disabled={loading || courses.meta.current_page <= 1}
                 onClick={() => changeQuery({ coursePage: courses.meta.current_page - 1, course: null, page: null })}>
                 Previous courses
@@ -78,7 +77,7 @@ export default function EnrolledStudents() {
           <p>{roster.meta.total} enrollment{roster.meta.total === 1 ? "" : "s"}</p>
           <EnrollmentTable enrollments={roster.data} />
           {(roster.meta.last_page > 1 || roster.meta.current_page > 1) && (
-            <nav aria-label="Enrollment pages">
+            <nav className="my-4 flex flex-wrap items-center gap-3" aria-label="Enrollment pages">
               <button disabled={loading || roster.meta.current_page <= 1}
                 onClick={() => changeQuery({ page: roster.meta.current_page - 1 })}>Previous</button>
               <span>Page {roster.meta.current_page} of {roster.meta.last_page}</span>

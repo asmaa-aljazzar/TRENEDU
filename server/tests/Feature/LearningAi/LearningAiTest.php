@@ -5,6 +5,7 @@ namespace Tests\Feature\LearningAi;
 use App\Models\Course;
 use App\Models\Lesson;
 use App\Models\Submission;
+use App\Models\Subscription;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -34,6 +35,7 @@ class LearningAiTest extends TestCase
         ]]]);
 
         $this->signIn($lesson->course->instructor);
+        Subscription::factory()->premiumActive()->for($lesson->course->instructor, 'instructor')->create();
         $created = $this->postJson($this->tasks($lesson).'/generate-quiz', ['title' => 'Routing quiz', 'question_count' => 1])
             ->assertCreated()->assertJsonPath('data.is_ai_generated', true)->assertJsonPath('data.type', 'quiz')
             ->assertJsonPath('data.questions.0.correct_option_id', 'b');
@@ -42,7 +44,7 @@ class LearningAiTest extends TestCase
         Http::assertSent(fn (Request $request): bool => $request->url() === self::PROVIDER
             && $request->hasHeader('Authorization', 'Bearer test-key') && $request['store'] === false
             && $request['model'] === 'openai/gpt-5.4-mini'
-            && $request['provider'] === ['require_parameters' => true, 'data_collection' => 'deny']
+            && $request['provider'] === ['require_parameters' => true, 'data_collection' => 'deny', 'sort' => 'latency']
             && $request['text']['format']['strict'] === true
             && json_decode($request['input'], true)['source'] === $lesson->content);
 
@@ -143,13 +145,13 @@ class LearningAiTest extends TestCase
         $url = $this->submission($submission, 'admin').'/suggest-grade';
         $this->signIn(User::factory()->create(['role' => 'admin']));
         config(['services.openrouter.key' => '']);
-        $this->postJson($url)->assertServiceUnavailable();
+        $this->postJson($url)->assertConflict();
         Http::assertNothingSent();
         config(['services.openrouter.key' => 'test-key']);
         Http::fake([self::PROVIDER => Http::sequence()->pushStatus(429)
             ->push($this->providerOutput(['earned_points' => 101, 'feedback' => 'Invalid points']))
             ->push($this->providerOutput(['earned_points' => 74, 'feedback' => 'Explain the result.']))]);
-        $this->postJson($url)->assertServiceUnavailable();
+        $this->postJson($url)->assertStatus(429);
         $this->postJson($url)->assertStatus(502);
         $this->assertNull($submission->fresh()->ai_feedback);
         $this->postJson($url)->assertOk()->assertJsonPath('data.ai_suggested_grade', 74);

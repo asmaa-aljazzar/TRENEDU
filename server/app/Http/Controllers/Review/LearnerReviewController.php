@@ -52,6 +52,7 @@ class LearnerReviewController extends Controller
 
         return response()->json(['data' => [
             'can_review' => Gate::allows('create', [Review::class, $course]),
+            'instructor_name' => $course->instructor?->name,
             'review' => $review ? (new ReviewResource($review))->resolve($request) : null,
         ]]);
     }

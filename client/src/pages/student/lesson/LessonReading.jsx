@@ -13,7 +13,7 @@ export default function LessonReading({ content }) {
     <section aria-labelledby="reading-heading">
       <h2 id="reading-heading">Reading material</h2>
 
-      <div className="lesson-page__reading">
+      <div className="break-words text-[var(--muted)] [&>:last-child]:mb-0">
         <Markdown skipHtml components={readingComponents}>{content}</Markdown>
       </div>
     </section>

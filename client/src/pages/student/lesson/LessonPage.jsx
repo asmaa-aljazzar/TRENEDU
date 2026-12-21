@@ -1,10 +1,12 @@
-import "./LessonPage.css";
+import { lessonStyles } from "./lessonStyles";
 import CourseCurriculum from "./CourseCurriculum";
 import LessonPageSkeleton from "./LessonPageSkeleton";
 import LessonReading from "./LessonReading";
 import LessonResources from "./LessonResources";
 import LessonCompletion from "./LessonCompletion";
-import LessonMetadata from "../../../components/student/LessonMetadata";
+import TrackedVideo from "./TrackedVideo";
+import { updateLessonProgress } from "./lessonProgressApi";
+import LessonMetadata from "../../../components/student/CourseLessons/LessonMetadata";
 import { RequestState } from "../../../components/shared/ui";
 import { CourseReviewForm } from "../../../features/courses/CourseReviewForm";
 import { useResource } from "../../../hooks/useApi";
@@ -15,7 +17,7 @@ import api from "../../../services/api";
 
 export default function LessonPage() {
   return (
-    <div className="lesson-shell">
+    <div className={lessonStyles.shell}>
       <LessonPageContent />
     </div>
   );
@@ -83,7 +85,7 @@ function LessonPageContent() {
 
   if (result.needsLogin) {
     return (
-      <main className="lesson-page">
+      <main className={lessonStyles.page}>
         <h1>Sign in to view this lesson</h1>
         <Link className="button secondary" to="/login" state={{ from: location.pathname + location.search }}>
           Sign in
@@ -104,13 +106,35 @@ function LessonPageContent() {
     courseId={courseId} lessonId={lessonId} lessonPath={lessonPath} lessons={lessons} />;
 }
 
+// Combine tracked playback, lesson content, and course completion actions.
 function LessonDetails({ endpoint, lesson, courseId, lessonId, lessonPath, lessons }) {
+  const [progress, setProgress] = useState(null);
+  const [syncError, setSyncError] = useState(false);
   const [visitError, setVisitError] = useState(false);
   const [visitAttempt, setVisitAttempt] = useState(0);
   const lessonIndex = lessons.findIndex(item => item.id === lessonId);
-  const isCompleted = Boolean(lessons[lessonIndex]?.is_completed);
+  const isCompleted = progress?.is_completed ?? Boolean(lessons[lessonIndex]?.is_completed);
   const nextLesson = lessons[lessonIndex + 1];
+  const courseComplete = isCompleted && lessons.every(item => item.id === lessonId || item.is_completed);
+  const reviewLesson = lessons.findLast(item => item.has_video) ?? lessons.at(-1);
   const videoId = lesson.youtube_id;
+
+  useEffect(() => {
+    if (isCompleted) return;
+    let active = true;
+    // Refresh tracked progress after returning from a quiz or another tab.
+    const refresh = () => {
+      updateLessonProgress(courseId, lessonId, { event: "open" }).then(({ data }) => {
+        if (active) {
+          setProgress(previous => previous?.watched_percent > data.watched_percent && !data.is_completed ? previous : data);
+          setSyncError(false);
+        }
+      }).catch(() => { if (active) setSyncError(true); });
+    };
+    refresh();
+    window.addEventListener("focus", refresh);
+    return () => { active = false; window.removeEventListener("focus", refresh); };
+  }, [courseId, lessonId, isCompleted]);
 
   useEffect(() => {
     let active = true;
@@ -121,28 +145,32 @@ function LessonDetails({ endpoint, lesson, courseId, lessonId, lessonPath, lesso
   }, [endpoint, visitAttempt]);
 
   return (
-    <main className="lesson-page">
+    <main className={lessonStyles.page}>
       <header>
         {lesson.courseTitle && <p>{lesson.courseTitle}</p>}
         <h1>{lesson.title}</h1>
         <LessonMetadata lesson={lesson} />
       </header>
 
-      <div className="lesson-page__player-row">
+      <div className={lessonStyles.playerRow}>
         <div>
-          <div className="lesson-page__video">
+          <div className={lessonStyles.video}>
             {videoId ? (
-              <iframe
-                className="lesson-page__iframe"
-                src={`https://www.youtube.com/embed/${encodeURIComponent(videoId)}`}
-                title={lesson.title}
-                allowFullScreen
-              />
+              <TrackedVideo videoId={videoId} title={lesson.title} courseId={courseId} lessonId={lessonId}
+                completed={isCompleted} onProgress={setProgress} onError={setSyncError} />
             ) : (
               <p>No video is available for this lesson.</p>
             )}
           </div>
-          <LessonCompletion isCompleted={isCompleted} nextLesson={nextLesson} />
+          <LessonCompletion
+            courseId={courseId}
+            hasVideo={Boolean(videoId)}
+            progress={progress}
+            syncError={syncError}
+            isCompleted={isCompleted}
+            nextLesson={nextLesson}
+            courseComplete={courseComplete}
+          />
           {visitError && <div className="actions">
             <span role="alert">Could not save where you stopped.</span>
             <button type="button" className="secondary" onClick={() => {
@@ -159,10 +187,10 @@ function LessonDetails({ endpoint, lesson, courseId, lessonId, lessonPath, lesso
         />
       </div>
 
-      <section className="lesson-course-review" aria-labelledby="lesson-course-review-title">
-        <h2 id="lesson-course-review-title">Course rating & review</h2>
-        <CourseReviewForm courseId={courseId} refreshKey={isCompleted} inline />
-      </section>
+      {courseComplete && reviewLesson?.id === lessonId && <section className={lessonStyles.courseReview} aria-labelledby="lesson-course-review-title">
+        <h2 id="lesson-course-review-title">Course and instructor ratings</h2>
+        <CourseReviewForm courseId={courseId} inline />
+      </section>}
 
       <LessonReading content={lesson.content} />
       <LessonResources courseId={courseId} lessonId={lessonId} />

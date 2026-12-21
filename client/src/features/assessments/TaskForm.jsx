@@ -1,7 +1,7 @@
 import Dropdown from "../../components/shared/Dropdown";
 import { useState } from 'react'
 import { api } from '../../services/api'
-import { useMutation } from '../../hooks/useApi'
+import { useAsyncAction } from '../../hooks/useApi'
 import { MutationState } from '../../components/shared/ui'
 import { useConfirmation } from '../../components/shared/confirmation/confirmationContext'
 
@@ -17,8 +17,8 @@ export function TaskForm({ path, task, draft, readOnly, showHeading = true, onSa
   const [type, setType] = useState(task?.type || 'quiz')
   const [questions, setQuestions] = useState(() => draft?.questions ?? (task?.questions?.length ? task.questions : [newQuestion()]))
   const [formVersion, setFormVersion] = useState(0)
-  const mutation = useMutation()
-  const deletion = useMutation()
+  const mutation = useAsyncAction()
+  const deletion = useAsyncAction()
   const confirm = useConfirmation()
   const prefix = task ? 'edit-' + task.id : 'new-task'
   function updateQuestion(id, change) {
