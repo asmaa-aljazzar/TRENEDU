@@ -13,6 +13,7 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Repository handoff notes
 
+- [Maya demo login recovery](../maya-demo-login-recovery.md) records the local account status fix and browser sign-in verification.
 - [Public page recovery pass](../public-pass-recovery.md) records guest recommendations, missing-course and checkout recovery, and mobile Escape verification.
 - [Creative demo after fresh migration](../creative-demo-after-fresh-migrate.md) records the local reseed after the user's migration and its verification.
 - [Async action hook rename](../async-action-hook-rename.md) records the `useMutation` to `useAsyncAction` rename and checks.
