@@ -2,7 +2,7 @@ import { useId, useState } from "react";
 import { Link, useLocation, useOutletContext, useParams } from "react-router-dom";
 import { Heading, MutationState, RequestState } from "../../components/shared/ui";
 import { isVerificationRequired } from "../../features/student/studentVerification";
-import { useMutation, useResource } from "../../hooks/useApi";
+import { useAsyncAction, useResource } from "../../hooks/useApi";
 import { api, authApi, learningAiRequestOptions } from "../../services/api";
 import { assessmentStyles as styles } from "./assessmentStyles";
 
@@ -33,7 +33,7 @@ function QuizPractice({ practice }) {
 
 function MissedQuestion({ question, attempt, path }) {
   const [feedback, setFeedback] = useState(null);
-  const mutation = useMutation();
+  const mutation = useAsyncAction();
   const selected = question.options.find(option => option.id === attempt.answers?.[question.id]);
 
   async function explain() {
@@ -94,7 +94,7 @@ export default function StudentAssessment() {
 
 function Assessment({ task, path }) {
   const submissions = useResource(path + "/submissions", true);
-  const mutation = useMutation();
+  const mutation = useAsyncAction();
   const [openedAt] = useState(() => Date.now());
   const quiz = task.type === "quiz";
   const attempts = submissions.data?.toReversed() ?? [];

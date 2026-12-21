@@ -1,6 +1,6 @@
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Brand } from '../../components/shared/ui'
-import { useMutation, useResource } from '../../hooks/useApi'
+import { useAsyncAction, useResource } from '../../hooks/useApi'
 import { isVerificationRequired, leaveVerificationSession } from '../../features/student/studentVerification'
 import { errorText, getSessionSignal, subscribeToSessionChanges } from '../../services/api'
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -77,7 +77,7 @@ export function PublicLayout() {
   const sessionKey = useMemo(() => ({ sessionSignal, isVerificationPage }), [sessionSignal, isVerificationPage]);
   const session = useResource('/user', false, sessionKey);
   const pendingVerification = isVerificationRequired(session.error);
-  const leaving = useMutation();
+  const leaving = useAsyncAction();
   const guestAccount = pendingVerification
     ? { path: '/verify-email', label: 'Verify email' }
     : session.error?.response?.status === 401 ? { path: '/login', label: 'Log in' } : null;

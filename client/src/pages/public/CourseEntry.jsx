@@ -1,5 +1,5 @@
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { useMutation, useResource } from '../../hooks/useApi'
+import { useAsyncAction, useResource } from '../../hooks/useApi'
 import { Heading, MutationState, RequestState } from '../../components/shared/ui'
 import { api, authApi } from '../../services/api'
 import { isVerificationRequired } from '../../features/student/studentVerification'
@@ -89,7 +89,7 @@ function CourseActions({ course, coursePath }) {
 }
 
 function EnrollmentAction({ course, coursePath, session, eligible, lessons }) {
-  const enrollment = useMutation()
+  const enrollment = useAsyncAction()
 
   async function enroll() {
     if (enrollment.pending) return

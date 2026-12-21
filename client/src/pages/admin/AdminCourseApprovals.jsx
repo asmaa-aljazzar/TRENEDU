@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Heading, MutationState, Pagination, RequestState } from '../../components/shared/ui'
 import { useConfirmation } from '../../components/shared/confirmation/confirmationContext'
-import { useMutation, useResource } from '../../hooks/useApi'
+import { useAsyncAction, useResource } from '../../hooks/useApi'
 import api from '../../services/api'
 import { adminStyles } from './adminStyles'
 
@@ -20,7 +20,7 @@ export default function AdminCourseApprovals() {
   const [page, setPage] = useState(1)
   const [selectedId, setSelectedId] = useState(null)
   const courses = useResource(`/admin/courses?status=pending_review&page=${page}`)
-  const mutation = useMutation()
+  const mutation = useAsyncAction()
   const confirm = useConfirmation()
 
   async function decide(course, status) {

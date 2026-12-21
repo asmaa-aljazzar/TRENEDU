@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api, learningAiRequestOptions } from '../../services/api'
-import { useMutation, useResource } from '../../hooks/useApi'
+import { useAsyncAction, useResource } from '../../hooks/useApi'
 import { Heading, MutationState, RequestState } from '../../components/shared/ui'
 import { taskPath } from '../../features/assessments/routes'
 import { submissionsUrl } from '../../features/submissions/routes'
@@ -24,8 +24,8 @@ export function GradeSubmission() {
 function GradeForm({ initial, path, task }) {
   const [submission, setSubmission] = useState(initial)
   const [grade, setGrade] = useState(initial.grade ?? initial.ai_suggested_grade ?? '')
-  const mutation = useMutation()
-  const ai = useMutation()
+  const mutation = useAsyncAction()
+  const ai = useAsyncAction()
   const graded = submission.status === 'graded' || submission.grade != null
   const busy = mutation.pending || ai.pending
   const questions = task.questions ?? []

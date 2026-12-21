@@ -13,6 +13,7 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Repository handoff notes
 
+- [Async action hook rename](../async-action-hook-rename.md) records the `useMutation` to `useAsyncAction` rename and checks.
 - [Redux toast slice review](../redux-toast-slice-review.md) records the user's slice rename, repaired imports and selector, and verification.
 - [Public asset folders](../public-asset-folders.md) records the grouped media, fonts, brand files, path updates, and verification.
 - [Frontend action spacing](../frontend-action-spacing.md) records checkout and recovery button spacing, verification, and the public asset choice.

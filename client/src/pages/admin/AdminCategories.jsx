@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Heading, MutationState, Pagination, RequestState } from '../../components/shared/ui'
 import { useConfirmation } from '../../components/shared/confirmation/confirmationContext'
-import { useMutation, useResource } from '../../hooks/useApi'
+import { useAsyncAction, useResource } from '../../hooks/useApi'
 import api from '../../services/api'
 import { adminStyles } from './adminStyles'
 
@@ -13,7 +13,7 @@ export default function AdminCategories() {
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(emptyCategory)
   const categories = useResource(`/admin/categories?page=${page}`)
-  const mutation = useMutation()
+  const mutation = useAsyncAction()
   const confirm = useConfirmation()
 
   // Populate the form for an existing category, or clear it for creation.

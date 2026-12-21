@@ -1,10 +1,10 @@
 import { useEffect, useRef } from "react";
-import { useMutation } from "../../hooks/useApi";
+import { useAsyncAction } from "../../hooks/useApi";
 import { api, authApi, getSessionSignal } from "../../services/api";
 import { stripeHostedUrl } from "./checkoutQuote";
 
 export default function useStripeRedirect() {
-  const mutation = useMutation();
+  const mutation = useAsyncAction();
   const request = useRef(null);
 
   useEffect(() => () => request.current?.abort(), []);
