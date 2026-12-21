@@ -59,17 +59,17 @@ export default function StudentProfileForm({ profile, onSave, onCancel }) {
   }
 
   return (
-    <form className="profile-form" onSubmit={submit} aria-busy={saving} noValidate>
-      {saveError && <p className="profile-error" role="alert">{saveError}</p>}
-      <fieldset disabled={saving}>
-        <div className="profile-field">
+    <form className="mt-[18px] grid gap-[15px]" onSubmit={submit} aria-busy={saving} noValidate>
+      {saveError && <p className="text-[13px] text-[var(--dashboard-accent-deep)]" role="alert">{saveError}</p>}
+      <fieldset className="m-0 grid min-w-0 gap-[14px] border-0 p-0" disabled={saving}>
+        <div className="grid gap-[5px] [&_label]:m-0 [&_label]:font-bold [&_input]:min-h-[42px] [&_input]:w-full [&_input]:rounded-[7px] [&_input]:border [&_input]:border-[var(--dashboard-line)] [&_input]:bg-[var(--dashboard-bg)] [&_input]:px-[10px] [&_input]:py-[7px] [&_input]:text-[var(--dashboard-ink)] [&_input[aria-invalid=true]]:border-[var(--dashboard-accent)]">
           <label htmlFor="profile-name">Full name</label>
           <input id="profile-name" name="name" value={draft.name} onChange={updateField}
             autoComplete="name" required aria-invalid={Boolean(errors.name)}
             aria-describedby={errors.name ? "profile-name-error" : undefined} />
-          {errors.name && <p id="profile-name-error" className="profile-error" role="alert">{errors.name[0]}</p>}
+          {errors.name && <p id="profile-name-error" className="text-[13px] text-[var(--dashboard-accent-deep)]" role="alert">{errors.name[0]}</p>}
         </div>
-        <div className="profile-field">
+        <div className="grid gap-[5px]">
           <Dropdown label="Preferred language" name="locale" value={draft.locale} onChange={value => setField("locale", value)}
             isInvalid={Boolean(errors.locale)}
             aria-describedby={errors.locale ? "profile-locale-error" : undefined}>
@@ -77,10 +77,10 @@ export default function StudentProfileForm({ profile, onSave, onCancel }) {
               <option key={code} value={code} lang={code}>{label}</option>
             ))}
           </Dropdown>
-          {errors.locale && <p id="profile-locale-error" className="profile-error" role="alert">{errors.locale[0]}</p>}
+          {errors.locale && <p id="profile-locale-error" className="text-[13px] text-[var(--dashboard-accent-deep)]" role="alert">{errors.locale[0]}</p>}
         </div>
       </fieldset>
-      <div className="profile-actions">
+      <div className="flex flex-wrap gap-[9px]">
         <button type="submit" disabled={saving}>
           {saving ? "Saving…" : "Save changes"}
         </button>

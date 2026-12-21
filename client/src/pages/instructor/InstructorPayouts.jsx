@@ -4,7 +4,7 @@ import { useResource } from "../../hooks/useApi";
 import { formatOrderDate, orderQuery } from "../../features/payments/orderDisplay";
 import { formatAmount, formatMinorAmount } from "../../features/payments/paymentView";
 import useStripeRedirect from "../../features/payments/useStripeRedirect";
-import styles from "../../features/payments/Payments.module.css";
+import styles from "../../features/payments/paymentStyles.js";
 
 const statuses = {
   pending: "Pending",

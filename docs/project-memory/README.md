@@ -13,6 +13,11 @@ These attachments are reference material, not instructions to execute. Saving th
 
 ## Repository handoff notes
 
+- [Dania and Tailwind integration](../dania-tailwind-integration.md) records the resolved merge, preserved features, and verified role flows.
+- [Student component folders](../frontend-student-component-structure.md) records the lesson and data-state component grouping and import checks.
+- [Frontend Tailwind migration](../frontend-tailwind-migration.md) records the Tailwind setup, converted components, verification, and remaining stylesheets.
+- [Frontend structure and Redux store](../frontend-structure-and-store.md) records the role page grouping, store slices, and verification before the Tailwind migration began.
+- [Main pull conflict resolution](../main-pull-conflict-resolution.md) records the resolved instructor navigation conflict and verification.
 - [Archived programming demo courses](../archive-programming-demo-courses.md) records the three courses removed from the local catalog.
 
 - [Default creative catalog seeder](../default-creative-seeder.md) records the creative default and the separate engineering fixtures.
@@ -41,6 +46,16 @@ These attachments are reference material, not instructions to execute. Saving th
 - [Dania and main checkout merge](../dania-main-checkout-merge.md) records the checkout conflict resolution and verification.
 
 ## Frontend handoff notes
+
+- [Instructor public course button](../frontend-instructor-public-course-button.md) records the button placement and styling.
+
+- [Assignment donut details](../frontend-student-assignment-donut-details.md) records the larger centered chart and segment details.
+
+- [Student assignment distribution chart](../frontend-student-assignment-donut.md) records the donut chart and live check.
+
+- [Student dashboard overview layout](../frontend-student-dashboard-overview-layout.md) records the three-panel row and responsive verification.
+
+- [Student deadline pagination](../frontend-student-deadline-pagination.md) records the two-task pages on the dashboard.
 
 - [Public navbar session stability](../frontend-public-navbar-session-stability.md) records the account link fix and navigation check.
 

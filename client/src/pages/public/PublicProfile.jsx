@@ -3,7 +3,7 @@ import { RequestState } from '../../components/shared/ui'
 import { useResource } from '../../hooks/useApi'
 import { CourseCard } from '../../features/courses/CourseCard'
 import { initials } from '../../features/instructors/initials'
-import './PublicProfile.css'
+import styles from './publicProfileStyles'
 
 const dateFormat = new Intl.DateTimeFormat('en', { dateStyle: 'medium' })
 
@@ -13,53 +13,53 @@ export function PublicProfile() {
   const profile = instructor.data
   const courses = useResource(profile && '/courses?instructor_id=' + profile.id, true)
 
-  return <div className="container instructor-public">
+  return <div className={styles.page}>
     <Link className="button secondary" to="/instructors">← All instructors</Link>
     {instructor.error?.response?.status === 404 ? <h1>Instructor not found</h1> : <RequestState resource={instructor}>
       {profile ? <>
-        <section className="instructor-public__intro" aria-labelledby="instructor-name">
-          <div className="instructor-public__portrait" aria-hidden="true">
+        <section className={styles.intro} aria-labelledby="instructor-name">
+          <div className={styles.portrait} aria-hidden="true">
             {profile.avatar_url ? <img src={profile.avatar_url} alt="" /> : initials(profile.name)}
           </div>
-          <div className="instructor-public__bio">
+          <div className={styles.bio}>
             <p className="eyebrow">{profile.headline || 'Instructor'}</p>
             <h1 id="instructor-name">{profile.name}</h1>
-            {profile.bio && <p className="instructor-public__description">{profile.bio}</p>}
-            <p className="instructor-public__verified"><span aria-hidden="true">✓</span> Verified instructor</p>
-            {profile.review_count > 0 ? <a className="instructor-public__rating" href="#instructor-reviews">
+            {profile.bio && <p className={styles.description}>{profile.bio}</p>}
+            <p className={styles.verified}><span aria-hidden="true">✓</span> Verified instructor</p>
+            {profile.review_count > 0 ? <a className={styles.rating} href="#instructor-reviews">
               <strong>Courses {profile.average_rating.toFixed(1)} / 5</strong>
-              <span className="instructor-public__stars" aria-hidden="true">★★★★★<span
+              <span className={styles.stars} aria-hidden="true">★★★★★<span
                 style={{ inlineSize: `${profile.average_rating * 20}%` }}>★★★★★</span></span>
               {profile.instructor_rating != null && <strong>Instructor {profile.instructor_rating.toFixed(1)} / 5</strong>}
               <span>{profile.review_count} learner {profile.review_count === 1 ? 'review' : 'reviews'}</span>
-            </a> : <p className="instructor-public__no-rating">No learner reviews yet.</p>}
+            </a> : <p className="mb-4">No learner reviews yet.</p>}
             {profile.published_courses_count > 0 && <div className="actions">
               <a className="button" href="#instructor-courses">View courses</a>
             </div>}
           </div>
         </section>
-        <section className="instructor-public__reviews" id="instructor-reviews" aria-labelledby="instructor-reviews-title">
+        <section className={styles.reviews} id="instructor-reviews" aria-labelledby="instructor-reviews-title">
           <h2 id="instructor-reviews-title">Learner reviews</h2>
           {profile.recent_reviews?.length ? <ul>
             {profile.recent_reviews.map(review => <li key={review.id}>
-              <div className="instructor-public__review-avatar" aria-hidden="true">{initials(review.author)}</div>
-              <div className="instructor-public__review-body">
-                <div className="instructor-public__review-heading">
+              <div className={styles.reviewAvatar} aria-hidden="true">{initials(review.author)}</div>
+              <div className={styles.reviewBody}>
+                <div className={styles.reviewHeading}>
                   <strong>{review.author}</strong>
                   {review.created_at && <time dateTime={review.created_at}>{dateFormat.format(new Date(review.created_at))}</time>}
                 </div>
-                <Link className="instructor-public__review-course" to={`/courses/${review.course.slug}`}>{review.course.title}</Link>
+                <Link className="text-[.8125rem]" to={`/courses/${review.course.slug}`}>{review.course.title}</Link>
                 {review.comment && <p>{review.comment}</p>}
                 {review.instructor_rating && <p><strong>Instructor ★ {review.instructor_rating} / 5</strong> {review.instructor_comment}</p>}
               </div>
-              <span className="instructor-public__review-score">Course ★ {review.rating} / 5</span>
+              <span className={styles.reviewScore}>Course ★ {review.rating} / 5</span>
             </li>)}
           </ul> : <p>No published reviews yet.</p>}
-          {profile.review_count > profile.recent_reviews?.length && <p className="instructor-public__review-count">
+          {profile.review_count > profile.recent_reviews?.length && <p className="mt-[.35rem] text-[.8125rem]">
             Showing the latest {profile.recent_reviews.length} of {profile.review_count} reviews.
           </p>}
         </section>
-        <section id="instructor-courses" className="instructor-public__courses" aria-labelledby="instructor-courses-title">
+        <section id="instructor-courses" className={styles.courses} aria-labelledby="instructor-courses-title">
           <h2 id="instructor-courses-title">Courses by {profile.name}</h2>
           <RequestState resource={courses} loadingVariant="cards" loadingLabel="Loading instructor courses…">
             {courses.data?.length ? <div className="cards">{courses.data.map(course => <CourseCard key={course.id} course={course} heading="h3" />)}</div>

@@ -1,7 +1,6 @@
 import LoadingState from "../../components/shared/loading/LoadingState";
 import { Link, useLoaderData, useLocation, useRevalidator } from "react-router-dom";
 import CourseOverview from "../../components/public/CourseDetails/CourseOverview";
-import "./CourseDetails.css";
 
 export default function CourseDetails() {
   const { course, notFound, failed } = useLoaderData();
@@ -22,7 +21,7 @@ export default function CourseDetails() {
   }
 
   return (
-    <main className="course-details" aria-busy={loading}>
+    <main className="mx-auto my-10 max-w-[850px] break-words px-[4%] text-[var(--ink)] [&_h1]:text-[clamp(2rem,5vw,3rem)] [&_h1]:leading-[1.15]" aria-busy={loading}>
       {/* Placeholder for shared catalog navigation. */}
       <Link className="button secondary" to={{ pathname: backPath, search: catalogSearch }}>
         {backLabel}

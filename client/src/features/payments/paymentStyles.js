@@ -1,0 +1,30 @@
+// Shared Tailwind classes for checkout, transactions, payouts, and reporting.
+const paymentStyles = {
+  page: 'box-border min-h-dvh bg-[var(--canvas)] p-[clamp(1rem,4vw,3rem)] font-[var(--body-font)] leading-normal text-[var(--ink)] [&_h1]:mb-2 [&_h1]:text-[clamp(1.9rem,5vw,2.6875rem)] [&_h1]:leading-[1.25] [&_h2]:mt-0 [&_h2]:text-[1.2rem] [&_h1]:font-[var(--heading-font)] [&_h2]:font-[var(--heading-font)] [&_:focus-visible]:outline-2 [&_:focus-visible]:outline-offset-[3px] [&_:focus-visible]:outline-[var(--wine)]',
+  content: 'mx-auto max-w-[72rem]',
+  muted: 'text-[var(--muted)]',
+  columns: 'my-7 grid grid-cols-1 items-start gap-5 min-[769px]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]',
+  billing: 'order-2 min-[769px]:order-1',
+  summary: 'order-1 min-[769px]:order-2',
+  panel: 'min-w-0 rounded-[var(--panel-radius)] border border-[var(--line)] bg-[var(--paper)] p-[clamp(1rem,3vw,1.5rem)] break-words shadow-[var(--panel-shadow)]',
+  actions: 'mt-4 flex flex-wrap items-center gap-3',
+  total: 'flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-4 [&_strong]:text-[1.55rem]',
+  pageHeading: 'flex flex-wrap items-center justify-between gap-3',
+  notice: 'border-s-4 border-[var(--wine)] bg-[var(--selected)] px-4 py-3',
+  identity: '[&_dt]:font-semibold [&_dd]:mt-0 [&_dd]:mb-4',
+  result: 'mx-auto my-[clamp(0rem,8vh,5rem)] max-w-[36rem]',
+  listPanel: 'mt-6',
+  filter: 'mb-4 max-w-[16rem] [&_.dropdown]:mb-0',
+  tableScroll: 'min-w-0 max-w-full overflow-x-auto',
+  table: 'w-full min-w-[36rem] border-collapse text-start [&_th]:border-b [&_th]:border-[var(--line)] [&_th]:p-[.65rem] [&_th]:text-start [&_th]:whitespace-nowrap [&_td]:border-b [&_td]:border-[var(--line)] [&_td]:p-[.65rem] [&_td]:text-start [&_td]:whitespace-nowrap [&_thead]:bg-[var(--sand)] [&_tbody_tr:nth-child(even)]:bg-[var(--canvas)]',
+  reference: 'min-w-[9rem] max-w-[15rem] whitespace-normal break-words',
+  metrics: 'my-6 grid grid-cols-[repeat(auto-fit,minmax(min(100%,12rem),1fr))] gap-4 [&_strong]:text-[1.7rem]',
+  reportSections: 'my-6 grid gap-4',
+  charts: 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-4',
+  chart: '[&_h2]:mb-4 [&_ul]:m-0 [&_ul]:grid [&_ul]:list-none [&_ul]:gap-[.9rem] [&_ul]:p-0 [&_li]:grid [&_li]:grid-cols-[minmax(5rem,1fr)_minmax(4rem,2fr)_2rem] [&_li]:items-center [&_li]:gap-3 [&_li_strong]:text-end',
+  chartLabel: 'break-words',
+  chartTrack: 'h-[.65rem] overflow-hidden rounded-full bg-[var(--sand)]',
+  chartBar: 'block h-full rounded-[inherit] bg-[var(--wine)]',
+};
+
+export default paymentStyles;

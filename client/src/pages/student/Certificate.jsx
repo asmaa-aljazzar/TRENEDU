@@ -4,6 +4,7 @@ import { useResource } from "../../hooks/useApi";
 import { RequestState } from "../../components/shared/ui";
 import { renderCertificate } from "./renderCertificate";
 
+// Render a completed course certificate and provide both download formats.
 function CertificatePreview({ data }) {
   const [image, setImage] = useState("");
   const [failed, setFailed] = useState(false);
@@ -56,16 +57,17 @@ function CertificatePreview({ data }) {
       </div>
     </div>
     {pdfStatus === "error" && <p role="alert">Could not prepare the PDF. Please try again.</p>}
-    <img src={image} alt={`TRENEDU certificate of completion awarded to ${data.student} for ${data.course}`}
-      style={{ display: "block", width: "100%", margin: "1rem auto", maxWidth: "960px" }} />
+    <img className="mx-auto my-4 block w-full max-w-[960px]" src={image}
+      alt={`TRENEDU certificate of completion awarded to ${data.student} for ${data.course}`} />
   </>;
 }
 
+// Restrict the certificate route to a completed learner enrollment.
 export default function Certificate() {
   const { courseId } = useParams();
   const { state } = useLocation();
   const resource = useResource(`/student/courses/${courseId}/certificate`);
-  return <main className="container">
+  return <main className="container mx-auto w-[min(1180px,92%)]! py-[clamp(1.5rem,4vw,3.5rem)]">
     {state?.fromProfile
       ? <Link className="button secondary" to="/student/profile">← My Profile</Link>
       : <Link className="button secondary" to="/student/my-courses">← My Courses</Link>}

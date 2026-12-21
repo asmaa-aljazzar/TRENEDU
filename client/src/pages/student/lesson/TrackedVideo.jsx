@@ -1,8 +1,10 @@
 import { useEffect, useRef } from "react";
 import { updateLessonProgress } from "./lessonProgressApi";
+import { lessonStyles } from "./lessonStyles";
 
 let apiReady;
 
+// Load the YouTube player API once for all tracked lesson videos.
 function loadPlayer() {
   if (window.YT?.Player) return Promise.resolve(window.YT);
   if (!apiReady) {
@@ -17,6 +19,7 @@ function loadPlayer() {
   return apiReady;
 }
 
+// Report verified playback samples to the lesson progress endpoint.
 export default function TrackedVideo({ videoId, title, courseId, lessonId, completed, onProgress, onError }) {
   const container = useRef(null);
   const done = useRef(completed);
@@ -24,7 +27,7 @@ export default function TrackedVideo({ videoId, title, courseId, lessonId, compl
 
   useEffect(() => {
     const frame = document.createElement("iframe");
-    frame.className = "lesson-page__iframe";
+    frame.className = lessonStyles.iframe;
     frame.title = title;
     frame.allowFullscreen = true;
     frame.src = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`;
@@ -34,6 +37,7 @@ export default function TrackedVideo({ videoId, title, courseId, lessonId, compl
     let timer;
     let queue = Promise.resolve();
 
+    // Queue playback samples so server coverage updates stay ordered.
     function send(event) {
       if (done.current || !active) return;
       const duration = player.getDuration();
@@ -55,6 +59,7 @@ export default function TrackedVideo({ videoId, title, courseId, lessonId, compl
     let lastTick = 0;
     let lastSent = 0;
 
+    // Detect seeks and send periodic samples while playback continues.
     function tick(reset = false, flush = false) {
       if (!active || done.current) return;
       const now = performance.now();
@@ -68,6 +73,7 @@ export default function TrackedVideo({ videoId, title, courseId, lessonId, compl
       lastPosition = position;
     }
 
+    // Start or stop sampling with the YouTube player state.
     function stateChanged({ data }) {
       if (!active) return;
       const playing = timer !== undefined;

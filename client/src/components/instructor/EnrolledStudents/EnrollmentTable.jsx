@@ -6,10 +6,10 @@ export default function EnrollmentTable({ enrollments }) {
   if (!enrollments.length) return <p>No enrollments match this view.</p>;
 
   return (
-    <div className="enrollment-table" role="region" aria-label="Enrollment records" tabIndex={0}>
+    <div className="enrollment-table overflow-x-auto rounded-[var(--panel-radius)] border border-[var(--line)] bg-[var(--paper)]" role="region" aria-label="Enrollment records" tabIndex={0}>
       {/* Placeholder for the shared table. */}
-      <table aria-label="Enrolled students">
-        <thead>
+      <table className="w-full min-w-[32rem] border-collapse text-start [&_th]:border-b [&_th]:border-[var(--line)] [&_th]:p-3 [&_td]:border-b [&_td]:border-[var(--line)] [&_td]:p-3" aria-label="Enrolled students">
+        <thead className="bg-[var(--sand)]">
           <tr>
             <th scope="col">Student ID</th>
             <th scope="col">Status</th>

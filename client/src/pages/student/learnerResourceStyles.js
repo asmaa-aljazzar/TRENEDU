@@ -1,0 +1,2 @@
+// Keep the course progress page and its loading fallback aligned.
+export const learnerResourcePageClass = 'mx-auto w-full max-w-[66rem] p-[clamp(1rem,4vw,3rem)] animate-[tre-enter_var(--entrance-time)_var(--ease-out)_both] [&>section]:mt-4 [&>section]:rounded-[var(--panel-radius)] [&>section]:border [&>section]:border-[var(--line)] [&>section]:bg-[var(--paper)] [&>section]:p-[clamp(1rem,3vw,1.5rem)] [&_ol]:ps-6 [&_ul]:ps-6 [&_li]:break-words [&_li+li]:mt-[.55rem] [&_progress]:w-full [&_progress]:max-w-[32rem]';

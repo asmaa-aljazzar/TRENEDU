@@ -4,7 +4,7 @@ import { Heading, MutationState, RequestState } from "../../components/shared/ui
 import { isVerificationRequired } from "../../features/student/studentVerification";
 import { useMutation, useResource } from "../../hooks/useApi";
 import { api, authApi, learningAiRequestOptions } from "../../services/api";
-import "./StudentAssessment.css";
+import { assessmentStyles as styles } from "./assessmentStyles";
 
 function attemptLabel(attempt, quiz) {
   if (attempt.grade === null) return "Awaiting grading";
@@ -17,10 +17,10 @@ function QuizPractice({ practice }) {
   const name = useId();
   const correct = Number(practice.correct_index);
 
-  return <fieldset className="assessment-practice">
+  return <fieldset className={styles.practice}>
     <legend>Practice question · Not graded</legend>
     <p>{practice.prompt}</p>
-    {practice.options.map((option, index) => <label className="choice" key={option}>
+    {practice.options.map((option, index) => <label className={styles.choice} key={option}>
       <input type="radio" name={name} checked={choice === index} onChange={() => {
         setChoice(index);
         setChecked(false);
@@ -46,10 +46,10 @@ function MissedQuestion({ question, attempt, path }) {
     if (result) setFeedback(result);
   }
 
-  return <li className="assessment-card assessment-review-card">
-    <p className="assessment-card__prompt"><strong>{question.prompt}</strong></p>
-    {selected && <p className="assessment-card__meta">Your answer: {selected.text}</p>}
-    {feedback ? <div className="assessment-feedback">
+  return <li className={`${styles.card} [&>button]:mt-3`}>
+    <p className="m-0"><strong>{question.prompt}</strong></p>
+    {selected && <p className={styles.meta}>Your answer: {selected.text}</p>}
+    {feedback ? <div className={`${styles.stack} mt-3 [&>p]:m-0`}>
       <p><strong>AI explanation:</strong> {feedback.explanation}</p>
       <p><strong>Review tip:</strong> {feedback.review_tip}</p>
       <QuizPractice practice={feedback.practice} />
@@ -65,9 +65,9 @@ function AttemptFeedback({ task, attempt, path }) {
   const questions = task.questions.filter(question => missed.has(question.id));
   if (questions.length === 0) return null;
 
-  return <div className="assessment-review">
+  return <div className={`assessment-review ${styles.stack} [&_h3]:m-0 [&_h3]:text-[1.1rem]`}>
     <h3>Questions to review</h3>
-    <ul className="assessment-grid">{questions.map(question => <MissedQuestion key={question.id} question={question} attempt={attempt} path={path} />)}</ul>
+    <ul className={styles.grid}>{questions.map(question => <MissedQuestion key={question.id} question={question} attempt={attempt} path={path} />)}</ul>
   </div>;
 }
 
@@ -78,7 +78,7 @@ export default function StudentAssessment() {
   const task = useResource(path);
   const { pathname, state } = useLocation();
 
-  return <main className={`container narrow student-assessment${task.data?.type === "quiz" ? " student-assessment--quiz" : ""}`}>
+  return <main className={`container narrow break-words [&_.heading]:mt-5 ${task.data?.type === "quiz" ? "max-w-[56rem]" : "max-w-[39rem]"}`}>
     <div className="actions">
       <Link className="button secondary" to={lessonPath}>← Back to lesson</Link>
       {typeof state?.assignmentsSearch === "string" && <Link className="button secondary"
@@ -127,42 +127,42 @@ function Assessment({ task, path }) {
   return <>
     <Heading label={quiz ? "Quiz" : "Assignment"} title={task.title}>{task.instructions}</Heading>
     {task.due_at && <p>Due <time dateTime={task.due_at}>{new Date(task.due_at).toLocaleString()}</time></p>}
-    <section className="assessment-results" aria-label={quiz ? "Quiz results" : "Submission results"}>
+    <section className={styles.stack} aria-label={quiz ? "Quiz results" : "Submission results"}>
       <RequestState resource={submissions}>
         {latest ? <>
-          <div className="assessment-card assessment-result" aria-live="polite">
+          <div className={`${styles.card} ${styles.result}`} aria-live="polite">
             <div>
               <h2>{quiz ? "Latest quiz result" : "Latest submission"}</h2>
-              <p className="assessment-card__meta">Attempt {latest.attempt_number}</p>
+              <p className={styles.meta}>Attempt {latest.attempt_number}</p>
             </div>
-            <strong className="assessment-score" data-result={latest.grade === null ? "pending" : latest.passed ? "passed" : "review"}>
+            <strong className={styles.score} data-result={latest.grade === null ? "pending" : latest.passed ? "passed" : "review"}>
               {attemptLabel(latest, quiz)}
             </strong>
           </div>
           {quiz && <AttemptFeedback key={latest.id} task={task} attempt={latest} path={path} />}
-          {older.length > 0 && <details className="assessment-card assessment-history">
+          {older.length > 0 && <details className={`${styles.card} [&_summary]:cursor-pointer [&_summary]:text-[.9rem] [&_summary]:font-bold [&_summary]:text-[var(--wine)]`}>
             <summary>View attempt history ({older.length})</summary>
-            <ol className="assessment-history__list">{older.map(attempt => <li className="assessment-card" key={attempt.id}>
+            <ol className="mt-3 grid list-none gap-[.65rem] p-0">{older.map(attempt => <li className={`${styles.card} bg-[var(--canvas)] [&>p]:m-0 [&_.assessment-review]:mt-3`} key={attempt.id}>
               <p>Attempt {attempt.attempt_number} · {attemptLabel(attempt, quiz)}</p>
               {quiz && <AttemptFeedback task={task} attempt={attempt} path={path} />}
             </li>)}</ol>
           </details>}
-        </> : <div className="assessment-card assessment-result">
+        </> : <div className={`${styles.card} ${styles.result}`}>
           <h2>{quiz ? "Quiz results" : "Submission results"}</h2>
-          <p className="assessment-card__meta">No attempts yet.</p>
+          <p className={styles.meta}>No attempts yet.</p>
         </div>}
       </RequestState>
     </section>
     {closed ? <p>The submission deadline has passed.</p> : quiz && task.questions.length === 0 ? <p>This quiz has no questions.</p> :
-      <form className={quiz ? "assessment-form" : "panel assessment-form"} onSubmit={submit}>
-        <fieldset disabled={mutation.pending}>
+      <form className={quiz ? "mt-5" : "panel mt-5"} onSubmit={submit}>
+        <fieldset className="[&_legend]:px-0" disabled={mutation.pending}>
           <legend>{quiz ? "Answer every question" : "Provide a written response or a file URL"}</legend>
-          {quiz ? <div className="assessment-grid assessment-form__questions">
-            {task.questions.map(question => <div className="assessment-card assessment-question" key={question.id}>
-              <fieldset>
+          {quiz ? <div className={`${styles.grid} mt-[.65rem] mb-[.85rem]`}>
+            {task.questions.map(question => <div className={styles.card} key={question.id}>
+              <fieldset className="[&_legend]:px-0 [&_.choice:first-of-type]:mt-[.55rem]">
                 <legend>{question.prompt}</legend>
                 {question.type === "multiple_choice"
-                  ? question.options.map(option => <label className="choice" key={option.id}>
+                  ? question.options.map(option => <label className={styles.choice} key={option.id}>
                     <input type="radio" name={`answer-${question.id}`} value={option.id} required /> {option.text}
                   </label>)
                   : <label>Answer<textarea name={`answer-${question.id}`} maxLength={20000} required /></label>}

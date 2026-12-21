@@ -8,7 +8,7 @@ import { useMutation, useResource } from "../../hooks/useApi";
 import { api, authApi } from "../../services/api";
 import { extractYoutubeVideoId } from "../../features/courses/youtubeVideoId";
 import { courseLanguages, courseLevels } from "../../features/courses/coursePresentation";
-import "./InstructorCourses.css";
+import { instructorCourseStyles as courseStyle } from "./instructorCourseStyles";
 
 const coursesPath = "/instructor/courses";
 const courseStatuses = {
@@ -19,6 +19,7 @@ const courseStatuses = {
   archived: "Archived",
 };
 
+// Let instructors create courses and manage their selected course's lessons.
 export default function InstructorCourses() {
   const courses = useResource(coursesPath, true);
   const { hash } = useLocation();
@@ -35,6 +36,7 @@ export default function InstructorCourses() {
     section?.scrollIntoView({ block: "start" });
   }, [hash, courses.loading]);
 
+  // Select a newly created course after refreshing the owned course list.
   function showCourse(course) {
     courses.reload();
     setSearch({ course: course.id }, { replace: true });
@@ -43,7 +45,7 @@ export default function InstructorCourses() {
   return <>
     <Heading label="Creator’s Studio" title="My courses" />
     <RequestState resource={courses}>
-      <div className="instructor-course-builder">
+      <div className={courseStyle.builder}>
         <section className="panel" id="new-course" aria-labelledby="new-course-title" tabIndex={-1}>
           <h2 id="new-course-title">Create a course</h2>
           <p>Start with a draft, then add lessons and submit the course for review.</p>
@@ -67,6 +69,7 @@ export default function InstructorCourses() {
   </>;
 }
 
+// Use one form for new drafts and editable existing courses.
 function CourseForm({ course, onSaved, onCancel }) {
   const categories = useResource("/instructor/course-categories");
   const mutation = useMutation();
@@ -78,6 +81,7 @@ function CourseForm({ course, onSaved, onCancel }) {
     if (preview) URL.revokeObjectURL(preview);
   }, [preview]);
 
+  // Preview a valid image before uploading it with the course.
   function chooseCover(event) {
     const input = event.target;
     const file = input.files[0];
@@ -89,6 +93,7 @@ function CourseForm({ course, onSaved, onCancel }) {
   const slug = title.toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "")
     .replace(/[^a-z0-9]+/g, "-").slice(0, 255).replace(/^-|-$/g, "");
 
+  // Send the course fields and optional cover through the session API.
   async function save(event) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -120,7 +125,7 @@ function CourseForm({ course, onSaved, onCancel }) {
       {categories.data?.length ? <form onSubmit={save}>
         <fieldset disabled={mutation.pending}>
           <label>Course title<input name="title" value={title} onChange={(event) => setTitle(event.target.value)} maxLength={255} required /></label>
-          <div className="course-cover-upload">
+          <div className={courseStyle.coverUpload}>
             <label htmlFor={`${fieldId}-course-cover`}>{course ? "Replace cover image" : "Course cover image (required)"}</label>
             {(preview || course?.cover_url) && <img className="catalog-cover" src={preview || course.cover_url} alt="Course cover preview" />}
             <input id={`${fieldId}-course-cover`} type="file" name="cover_image" required={!course} onChange={chooseCover}
@@ -161,6 +166,7 @@ function CourseForm({ course, onSaved, onCancel }) {
     </RequestState>;
 }
 
+// Manage a course's publication state, details, and lesson rows.
 function CourseLessons({ course, onStatusChanged }) {
   const coursePath = `${coursesPath}/${course.id}`;
   const path = `${coursePath}/lessons`;
@@ -178,6 +184,7 @@ function CourseLessons({ course, onStatusChanged }) {
   const published = course.status === "published";
   const canManageLessons = canSubmitForReview || published;
 
+  // Confirm the course lock before submitting it for admin review.
   async function submitForReview() {
     if (!await confirm({
       title: "Submit this course for review?",
@@ -193,10 +200,10 @@ function CourseLessons({ course, onStatusChanged }) {
   }
 
   return <>
-    <div className="studio-course-summary">
-      <CourseCover course={course} className="studio-course-cover" />
+    <div className={courseStyle.summary}>
+      <CourseCover course={course} className={courseStyle.cover} />
       <div>
-        <span className="studio-course-status" data-status={course.status}>{courseStatuses[course.status] ?? course.status}</span>
+        <span className={courseStyle.status} data-status={course.status}>{courseStatuses[course.status] ?? course.status}</span>
         <h3>{course.title}</h3>
         <div className="actions">
           {(canSubmitForReview || published) && <button type="button" ref={editButton} aria-expanded={editing}
@@ -205,7 +212,7 @@ function CourseLessons({ course, onStatusChanged }) {
         </div>
       </div>
     </div>
-    {editing && (canSubmitForReview || published) && <section className="studio-course-editor" aria-labelledby="edit-course-heading">
+    {editing && (canSubmitForReview || published) && <section className={courseStyle.editor} aria-labelledby="edit-course-heading">
       <h3 id="edit-course-heading" ref={editHeading} tabIndex={-1}>Edit course details</h3>
       {published && <p>Changes appear on the public course as soon as you save. The course URL and price are locked after publishing.</p>}
       <CourseForm course={course} onSaved={() => { setEditing(false); onStatusChanged(); }}
@@ -213,11 +220,11 @@ function CourseLessons({ course, onStatusChanged }) {
     </section>}
     {course.status === "pending_review" && <p>Lesson changes are paused while this course is in review.</p>}
     {course.status === "archived" && <p>This course is archived. An administrator can reopen it for changes.</p>}
-    <h3 className="studio-lessons-heading">Course lessons</h3>
+    <h3 className="mt-5 mb-2">Course lessons</h3>
     <RequestState resource={lessons}>
       {lessons.data?.length ? <ul className="record-list">
         {lessons.data.map((lesson) => <li key={lesson.id}>
-          <div className="spread studio-lesson-row">
+          <div className={`spread ${courseStyle.lessonRow}`}>
             <span>{lesson.position}. {lesson.title}</span>
             <div className="actions">
               {canManageLessons && <button type="button" className="secondary" aria-expanded={editingLessonId === lesson.id}
@@ -231,13 +238,14 @@ function CourseLessons({ course, onStatusChanged }) {
       </ul> : <p>No lessons yet.</p>}
       {lessons.data && canManageLessons && <LessonForm path={path} published={published} onSaved={lessons.reload} />}
     </RequestState>
-    {canSubmitForReview && <div className="instructor-course-review">
+    {canSubmitForReview && <div className="mt-5">
       <button type="button" className="secondary" onClick={submitForReview} disabled={review.pending}>Submit for review</button>
       <MutationState mutation={review} />
     </div>}
   </>;
 }
 
+// Add or edit a lesson with a validated YouTube link.
 function LessonForm({ path, published, lesson, onSaved, onCancel }) {
   const mutation = useMutation();
   const [youtubeUrl, setYoutubeUrl] = useState(lesson?.youtube_id ? `https://youtu.be/${lesson.youtube_id}` : "");
@@ -247,6 +255,7 @@ function LessonForm({ path, published, lesson, onSaved, onCancel }) {
     if (lesson) titleInput.current?.focus();
   }, [lesson]);
 
+  // Save the lesson and notify the parent list when the API accepts it.
   async function save(event) {
     event.preventDefault();
     const form = event.currentTarget;
@@ -278,7 +287,7 @@ function LessonForm({ path, published, lesson, onSaved, onCancel }) {
 
   const detectedVideoId = extractYoutubeVideoId(youtubeUrl);
 
-  return <form onSubmit={save} className={lesson ? "studio-lesson-editor" : undefined}>
+  return <form onSubmit={save} className={lesson ? courseStyle.lessonEditor : undefined}>
     <h3>{lesson ? "Edit lesson details" : "Add a lesson"}</h3>
     {published && !lesson && <p>New lessons are available to enrolled students as soon as you save them.</p>}
     <fieldset disabled={mutation.pending}>

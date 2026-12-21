@@ -1,4 +1,4 @@
-import "./LessonPage.css";
+import { lessonStyles } from "./lessonStyles";
 import CourseCurriculum from "./CourseCurriculum";
 import LessonPageSkeleton from "./LessonPageSkeleton";
 import LessonReading from "./LessonReading";
@@ -6,7 +6,7 @@ import LessonResources from "./LessonResources";
 import LessonCompletion from "./LessonCompletion";
 import TrackedVideo from "./TrackedVideo";
 import { updateLessonProgress } from "./lessonProgressApi";
-import LessonMetadata from "../../../components/student/LessonMetadata";
+import LessonMetadata from "../../../components/student/CourseLessons/LessonMetadata";
 import { RequestState } from "../../../components/shared/ui";
 import { CourseReviewForm } from "../../../features/courses/CourseReviewForm";
 import { useResource } from "../../../hooks/useApi";
@@ -17,7 +17,7 @@ import api from "../../../services/api";
 
 export default function LessonPage() {
   return (
-    <div className="lesson-shell">
+    <div className={lessonStyles.shell}>
       <LessonPageContent />
     </div>
   );
@@ -85,7 +85,7 @@ function LessonPageContent() {
 
   if (result.needsLogin) {
     return (
-      <main className="lesson-page">
+      <main className={lessonStyles.page}>
         <h1>Sign in to view this lesson</h1>
         <Link className="button secondary" to="/login" state={{ from: location.pathname + location.search }}>
           Sign in
@@ -106,6 +106,7 @@ function LessonPageContent() {
     courseId={courseId} lessonId={lessonId} lessonPath={lessonPath} lessons={lessons} />;
 }
 
+// Combine tracked playback, lesson content, and course completion actions.
 function LessonDetails({ endpoint, lesson, courseId, lessonId, lessonPath, lessons }) {
   const [progress, setProgress] = useState(null);
   const [syncError, setSyncError] = useState(false);
@@ -121,6 +122,7 @@ function LessonDetails({ endpoint, lesson, courseId, lessonId, lessonPath, lesso
   useEffect(() => {
     if (isCompleted) return;
     let active = true;
+    // Refresh tracked progress after returning from a quiz or another tab.
     const refresh = () => {
       updateLessonProgress(courseId, lessonId, { event: "open" }).then(({ data }) => {
         if (active) {
@@ -131,10 +133,7 @@ function LessonDetails({ endpoint, lesson, courseId, lessonId, lessonPath, lesso
     };
     refresh();
     window.addEventListener("focus", refresh);
-    return () => {
-      active = false;
-      window.removeEventListener("focus", refresh);
-    };
+    return () => { active = false; window.removeEventListener("focus", refresh); };
   }, [courseId, lessonId, isCompleted]);
 
   useEffect(() => {
@@ -146,16 +145,16 @@ function LessonDetails({ endpoint, lesson, courseId, lessonId, lessonPath, lesso
   }, [endpoint, visitAttempt]);
 
   return (
-    <main className="lesson-page">
+    <main className={lessonStyles.page}>
       <header>
         {lesson.courseTitle && <p>{lesson.courseTitle}</p>}
         <h1>{lesson.title}</h1>
         <LessonMetadata lesson={lesson} />
       </header>
 
-      <div className="lesson-page__player-row">
+      <div className={lessonStyles.playerRow}>
         <div>
-          <div className="lesson-page__video">
+          <div className={lessonStyles.video}>
             {videoId ? (
               <TrackedVideo videoId={videoId} title={lesson.title} courseId={courseId} lessonId={lessonId}
                 completed={isCompleted} onProgress={setProgress} onError={setSyncError} />
@@ -188,7 +187,7 @@ function LessonDetails({ endpoint, lesson, courseId, lessonId, lessonPath, lesso
         />
       </div>
 
-      {courseComplete && reviewLesson?.id === lessonId && <section className="lesson-course-review" aria-labelledby="lesson-course-review-title">
+      {courseComplete && reviewLesson?.id === lessonId && <section className={lessonStyles.courseReview} aria-labelledby="lesson-course-review-title">
         <h2 id="lesson-course-review-title">Course and instructor ratings</h2>
         <CourseReviewForm courseId={courseId} inline />
       </section>}

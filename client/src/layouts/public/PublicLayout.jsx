@@ -4,7 +4,7 @@ import { useMutation, useResource } from '../../hooks/useApi'
 import { isVerificationRequired, leaveVerificationSession } from '../../features/student/studentVerification'
 import { errorText, getSessionSignal, subscribeToSessionChanges } from '../../services/api'
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
-import "./PublicLayout.css";
+import styles from "./publicLayoutStyles";
 
 const accountLinks = {
   student: { path: '/student/dashboard', label: 'My Studio' },
@@ -35,21 +35,21 @@ const socialLinks = [
 ];
 
 function LandingFooter() {
-  return <footer className="landing-footer">
-    <div className="landing-footer__grid">
-      <div className="landing-footer__intro">
+  return <footer className={styles.landingFooter}>
+    <div className={styles.footerGrid}>
+      <div className={styles.footerIntro}>
         <Brand />
         <p>A creative academy for photographers, filmmakers and visual storytellers.</p>
       </div>
-      <nav className="landing-footer__links" aria-labelledby="landing-footer-explore">
+      <nav className={styles.footerLinks} aria-labelledby="landing-footer-explore">
         <h2 id="landing-footer-explore">Explore</h2>
         <Link to="/courses">Courses</Link>
         <Link to="/categories">Categories</Link>
         <Link to="/instructors">Instructors</Link>
       </nav>
-      <section className="landing-footer__links" aria-labelledby="landing-footer-social">
+      <section className={styles.footerLinks} aria-labelledby="landing-footer-social">
         <h2 id="landing-footer-social">Social media</h2>
-        <div className="landing-footer__social-icons">
+        <div className={styles.socialIcons}>
           {socialLinks.map(({ label, icon, url }) => {
             const graphic = <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{icon}</svg>
             return url?.startsWith('https://')
@@ -59,7 +59,7 @@ function LandingFooter() {
         </div>
       </section>
     </div>
-    <div className="landing-footer__bottom">
+    <div className={styles.footerBottom}>
       <small>© {new Date().getFullYear()} TRENEDU</small>
       <a href="#site-content">Back to top <span aria-hidden="true">↑</span></a>
     </div>
@@ -101,8 +101,8 @@ export function PublicLayout() {
   const accountActions = <>
     {account && <Link className="button secondary" to={account.path} onClick={() => setMenuOpen(false)}>{account.label}</Link>}
     {pendingVerification && <>
-      <button type="button" className="public-site-header__switch" disabled={leaving.pending} onClick={() => switchAccount('/login')}>Log in</button>
-      <button type="button" className="public-site-header__switch" disabled={leaving.pending} onClick={() => switchAccount('/register')}>Sign up</button>
+      <button type="button" className={styles.switch} disabled={leaving.pending} onClick={() => switchAccount('/login')}>Log in</button>
+      <button type="button" className={styles.switch} disabled={leaving.pending} onClick={() => switchAccount('/register')}>Sign up</button>
     </>}
     {isLanding && <Link className="button public-site-header__create" to="/courses" onClick={() => setMenuOpen(false)}>
       Start creating <span aria-hidden="true">↗</span>
@@ -111,22 +111,23 @@ export function PublicLayout() {
 
   return <>
     <a className="button skip-content" href="#site-content">Skip to content</a>
-    <header className="site-header public-site-header" onKeyDown={dismissMenu}>
+    <header className={styles.header} onKeyDown={dismissMenu}>
       <Brand />
 
       <button
         ref={menuButton}
         type="button"
-        className="public-site-header__menu"
+        className={styles.menu}
         aria-expanded={menuOpen}
         aria-controls="public-navigation"
         aria-label={menuOpen ? "Close navigation" : "Open navigation"}
         onClick={() => setMenuOpen((open) => !open)}
       >
-        <span className="public-site-header__menu-icon" aria-hidden="true" />
+        <span className={styles.menuIcon} aria-hidden="true" />
       </button>
 
       <nav
+        className={styles.nav}
         id="public-navigation"
         aria-label="Main navigation"
         data-open={menuOpen}
@@ -134,16 +135,16 @@ export function PublicLayout() {
         <NavLink to="/" end onClick={() => setMenuOpen(false)}>Explore</NavLink>
         <NavLink to="/courses" onClick={() => setMenuOpen(false)}>Courses</NavLink>
         <NavLink to="/instructors" onClick={() => setMenuOpen(false)}>Instructors</NavLink>
-        {hasAccountActions && <div className="public-site-header__actions public-site-header__actions--mobile">{accountActions}</div>}
+        {hasAccountActions && <div className={styles.actionsMobile}>{accountActions}</div>}
       </nav>
 
-      {hasAccountActions && <div className="public-site-header__actions public-site-header__actions--desktop">{accountActions}</div>}
-      {leaving.error && <p role="alert" className="public-site-header__error">{errorText(leaving.error)}</p>}
+      {hasAccountActions && <div className={styles.actionsDesktop}>{accountActions}</div>}
+      {leaving.error && <p role="alert" className={styles.error}>{errorText(leaving.error)}</p>}
     </header>
 
     <main className="site-main" id="site-content" tabIndex={-1}><Outlet context={account} /></main>
 
-    {isLanding ? <LandingFooter /> : <footer className="site-footer">
+    {isLanding ? <LandingFooter /> : <footer className={styles.footer}>
       <Brand />
       <Link to="/instructors">Find an instructor</Link>
     </footer>}

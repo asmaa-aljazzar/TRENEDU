@@ -1,0 +1,20 @@
+// Tailwind classes shared by the public header and footers.
+const publicLayoutStyles = {
+  header: 'site-header flex flex-wrap gap-0 border-b border-[var(--line)] bg-[var(--sand)] px-4 py-2 min-h-[62px] min-[1025px]:grid min-[1025px]:min-h-[68px] min-[1025px]:grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] min-[1025px]:items-center min-[1025px]:gap-3 min-[1025px]:px-[max(20px,calc((100%-1184px)/2))] min-[1025px]:py-2 [&>.brand]:text-[1.375rem] [&>.brand]:font-bold min-[1025px]:[&>.brand]:justify-self-start [&_.button]:whitespace-nowrap',
+  nav: 'hidden w-full pt-[.65rem] max-[1024px]:data-[open=true]:grid max-[1024px]:data-[open=true]:gap-[.15rem] max-[1024px]:data-[open=true]:animate-[tre-disclose_var(--component-time)_var(--ease-out)_both] min-[1025px]:flex min-[1025px]:w-auto min-[1025px]:flex-nowrap min-[1025px]:items-center min-[1025px]:gap-[.2rem] min-[1025px]:pt-0 [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center [&>a]:rounded-[var(--control-radius)] [&>a]:px-[.8rem] [&>a]:py-[.45rem] [&>a]:whitespace-nowrap [&>a]:text-[var(--ink)] [&>a]:no-underline [&>a:hover]:bg-[rgb(255_249_241_/_65%)] [&>a:hover]:text-[var(--wine)] [&>a[aria-current=page]]:bg-[var(--paper)] [&>a[aria-current=page]]:font-bold [&>a[aria-current=page]]:text-[var(--wine)]',
+  menu: 'group hidden h-11 w-11 place-items-center border border-[var(--line)] bg-[var(--paper)] p-0 text-[var(--ink)] max-[1024px]:inline-grid hover:bg-[var(--sand)] hover:text-[var(--wine)] aria-expanded:bg-[var(--sand)] aria-expanded:text-[var(--wine)]',
+  menuIcon: "relative h-[2px] w-5 rounded-[2px] bg-current before:absolute before:inset-0 before:translate-y-[-6px] before:rounded-[inherit] before:bg-current before:content-[''] after:absolute after:inset-0 after:translate-y-[6px] after:rounded-[inherit] after:bg-current after:content-[''] group-aria-expanded:bg-transparent group-aria-expanded:before:rotate-45 group-aria-expanded:before:translate-y-0 group-aria-expanded:after:-rotate-45 group-aria-expanded:after:translate-y-0",
+  actionsMobile: 'mt-[.45rem] hidden flex-wrap items-center gap-2 border-t border-[var(--line)] pt-[.7rem] pb-1 max-[1024px]:flex',
+  actionsDesktop: 'hidden items-center justify-self-end gap-[.55rem] min-[1025px]:flex',
+  switch: 'min-h-11 border-0 bg-transparent px-[.35rem] text-[var(--ink)] shadow-none hover:bg-transparent hover:text-[var(--wine)] hover:underline',
+  error: 'col-span-full m-0 basis-full text-[var(--danger)]',
+  footer: 'mt-8 flex items-center justify-between gap-4 border-t border-[var(--line)] bg-[var(--sand)] px-[clamp(16px,3.45vw,44px)] py-4 max-[650px]:flex-col max-[650px]:items-start max-[650px]:gap-3',
+  landingFooter: 'border-t border-[var(--line)] bg-[var(--sand)] px-[clamp(20px,3.75vw,48px)] pt-[clamp(2rem,5vw,4rem)] text-[var(--ink)]',
+  footerGrid: 'mx-auto grid w-[min(1184px,100%)] grid-cols-[2fr_1fr_1fr] gap-8 pb-[clamp(1.5rem,4vw,3rem)] max-[650px]:grid-cols-2 max-[650px]:gap-x-4 max-[650px]:gap-y-[1.4rem]',
+  footerIntro: 'max-[650px]:col-span-full [&_.brand]:text-[clamp(1.5rem,2.75vw,2.125rem)] [&_.brand]:font-bold [&_p]:mt-4 [&_p]:mb-0 [&_p]:max-w-[19rem]',
+  footerLinks: 'grid content-start justify-items-start gap-[.45rem] [&_h2]:mb-[.4rem] [&_h2]:text-base',
+  socialIcons: 'flex flex-wrap gap-2 [&>a]:grid [&>a]:h-11 [&>a]:w-11 [&>a]:place-items-center [&>a]:rounded-full [&>a]:border [&>a]:border-[var(--line)] [&>a]:bg-[var(--paper)] [&>a]:text-[var(--wine)] [&>a:hover]:border-[var(--wine)] [&>a:hover]:bg-[var(--wine)] [&>a:hover]:text-[var(--paper)] [&>span]:grid [&>span]:h-11 [&>span]:w-11 [&>span]:place-items-center [&>span]:rounded-full [&>span]:border [&>span]:border-[var(--line)] [&>span]:bg-[var(--paper)] [&>span]:text-[var(--wine)] [&_svg]:h-5 [&_svg]:w-5',
+  footerBottom: 'mx-auto flex w-[min(1184px,100%)] flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-[var(--line)] py-[.8rem] text-sm [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_a]:gap-[.45rem]',
+};
+
+export default publicLayoutStyles;

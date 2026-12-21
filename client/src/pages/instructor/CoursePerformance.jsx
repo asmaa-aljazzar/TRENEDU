@@ -5,7 +5,6 @@ import CoursePerformanceReport from "../../components/instructor/CoursePerforman
 import { useMutation, useResource } from "../../hooks/useApi";
 import Dropdown from "../../components/shared/Dropdown";
 import api from "../../services/api";
-import "./CoursePerformance.css";
 
 function DownloadCourseReport() {
   const premium = useResource("/instructor/premium");
@@ -51,9 +50,9 @@ export default function CoursePerformance() {
   }
 
   return (
-    <section className="course-performance" aria-labelledby="course-performance-title">
-      <header className="performance-header">
-        <h1 id="course-performance-title">Course performance reports</h1>
+    <section className="mx-auto max-w-[1120px] [&>section]:mt-7" aria-labelledby="course-performance-title">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="m-0 text-[clamp(1.8rem,5vw,2.8rem)]" id="course-performance-title">Course performance reports</h1>
       </header>
       {report.error?.response?.status === 403
         ? <p role="alert">An active, approved instructor account is required.</p>

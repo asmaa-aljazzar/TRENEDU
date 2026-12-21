@@ -2,7 +2,8 @@ import Dropdown from "../../components/shared/Dropdown";
 import LoadingState from "../../components/shared/loading/LoadingState";
 import { Link, useLoaderData, useNavigation, useRevalidator, useSearchParams } from "react-router-dom";
 import ProgressOverview from "../../components/student/CourseProgress/ProgressOverview";
-import { StudentLoginRedirect } from "../../components/student/StudentDataState";
+import { StudentLoginRedirect } from "../../components/student/StudentDataState/StudentDataState";
+import { learnerResourcePageClass } from "./learnerResourceStyles";
 
 export default function CourseProgress() {
   const { courses, courseId, summary, lessons, errorCode } = useLoaderData();
@@ -14,9 +15,9 @@ export default function CourseProgress() {
   const unavailable = errorCode === 403 || errorCode === 404;
 
   return (
-    <main className="learner-resource-page" aria-busy={loading}>
+    <main className={learnerResourcePageClass} aria-busy={loading}>
       <h1>Course progress</h1>
-      <nav className="course-progress-actions" aria-label="Course progress shortcuts">
+      <nav className="mb-4 flex flex-wrap gap-3" aria-label="Course progress shortcuts">
         <Link className="button secondary" to="/student/my-courses">My Courses</Link>
         <Link className="button secondary" to="/student/course-recommendations">Course recommendations</Link>
       </nav>
@@ -35,7 +36,7 @@ export default function CourseProgress() {
       )}
       {!loading && courses?.length === 0 && <p>No enrolled courses with progress available.</p>}
       {courses?.length > 0 && (
-        <div className="panel learner-resource-filters">
+        <div className="panel max-w-[35rem] [&_label]:mb-[.35rem]">
           {/* Placeholder for the shared course selector. */}
           <Dropdown label="Course" value={courseId} disabled={loading}
             onChange={value => setQuery({ course: value })}>

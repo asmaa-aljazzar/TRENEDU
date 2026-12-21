@@ -2,7 +2,7 @@ import LoadingState from "../../components/shared/loading/LoadingState";
 import { Link, createSearchParams, useLoaderData, useNavigation, useRevalidator } from "react-router-dom";
 import CourseSearchForm from "../../components/public/CourseSearchResults/CourseSearchForm";
 import CourseCard from "../../components/student/ShowAllCourses/CourseCard";
-import "../student/ShowAllCourses.css";
+import { catalogGridClass, catalogPageClass } from "../../features/courses/catalogStyles";
 
 export default function CourseSearchResults() {
   const { term, result, invalidTerm, failed } = useLoaderData();
@@ -16,7 +16,7 @@ export default function CourseSearchResults() {
   }
 
   return (
-    <section className="course-catalog" aria-busy={loading}>
+    <section className={catalogPageClass} aria-busy={loading}>
       <h1>Course search results</h1>
       {/* Placeholder for shared catalog navigation. */}
       <p><Link className="button secondary" to="/courses">Browse all courses</Link></p>
@@ -40,7 +40,7 @@ export default function CourseSearchResults() {
           </p>
           {meta.total > 0 && result.data.length === 0 && <p>No results on this page.</p>}
           {result.data.length > 0 && (
-            <div className="course-grid">
+            <div className={catalogGridClass}>
               {result.data.map(course => <CourseCard key={course.id} course={course} />)}
             </div>
           )}

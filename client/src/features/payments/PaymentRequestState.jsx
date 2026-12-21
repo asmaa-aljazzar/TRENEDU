@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import LoadingState from "../../components/shared/loading/LoadingState.jsx";
-import styles from "./Payments.module.css";
+import styles from "./paymentStyles.js";
 
 export function PaymentRequestError({ resource, retryLabel = "Try again" }) {
   const { pathname, search } = useLocation();

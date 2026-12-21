@@ -1,6 +1,6 @@
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { Pagination, RequestState } from "../../components/shared/ui";
-import StudentDataState from "../../components/student/StudentDataState";
+import StudentDataState from "../../components/student/StudentDataState/StudentDataState";
 import { useResource } from "../../hooks/useApi";
 import { readPositiveId } from "./studentCourseData";
 
@@ -23,7 +23,7 @@ export default function StudentAssignments() {
   }
 
   return (
-    <main className="container" aria-labelledby="student-assignments-title">
+    <main className="container mx-auto w-[min(1180px,92%)]! py-[clamp(1.5rem,4vw,3.5rem)]" aria-labelledby="student-assignments-title">
       <div className="spread">
         <h1 id="student-assignments-title">Assignments</h1>
         {course && <Link className="button secondary" to={pathname}>View all assignments</Link>}

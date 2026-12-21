@@ -3,7 +3,7 @@ import { Link, useLoaderData, useNavigation, useRevalidator, useSearchParams } f
 import CourseCard from "../../components/student/ShowAllCourses/CourseCard";
 import CourseSearchForm from "../../components/public/CourseSearchResults/CourseSearchForm";
 import { courseFilters } from "./loadBrowseCourses";
-import "./ShowAllCourses.css";
+import { catalogGridClass, catalogPageClass } from "../../features/courses/catalogStyles";
 
 const filterLabels = { pricing: "Filter by price", level: "Filter by level", sort: "Sort by" };
 
@@ -24,7 +24,7 @@ export default function ShowAllCourses() {
 
   const meta = result?.meta;
   return (
-    <main className="course-catalog" aria-busy={loading}>
+    <main className={catalogPageClass} aria-busy={loading}>
       <header>
         <div>
           <h1>Browse courses</h1>
@@ -39,7 +39,7 @@ export default function ShowAllCourses() {
       </header>
       <CourseSearchForm />
       {/* Placeholder for shared filter controls. */}
-      <div className="catalog-filters">
+      <div className="my-5 flex flex-wrap gap-x-5 gap-y-3 [&>div]:grid [&>div]:gap-1">
         {Object.entries(courseFilters).map(([key, options]) => (
           <div key={key}>
             <Dropdown label={filterLabels[key]} value={filters[key]} disabled={loading}
@@ -64,7 +64,7 @@ export default function ShowAllCourses() {
           </p>
           {meta.total > 0 && result.data.length === 0 && <p>No courses on this page.</p>}
           {result.data.length > 0 && (
-            <div className="course-grid">
+            <div className={catalogGridClass}>
               {result.data.map(course => <CourseCard key={course.id} course={course} />)}
             </div>
           )}

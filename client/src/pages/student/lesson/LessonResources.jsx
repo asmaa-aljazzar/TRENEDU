@@ -17,14 +17,14 @@ export default function LessonResources({ courseId, lessonId }) {
             ) : result.resources.length === 0 ? (
                 <p>No resources are attached to this lesson.</p>
             ) : (
-                <ul className="lesson-resources__list" role="list">
+                <ul className="m-0 grid list-none gap-2 p-0" role="list">
                     {result.resources.map((resource) => {
                         const title = resource.title || "Open resource";
 
                         return (
-                            <li key={resource.id} className="lesson-resources__item">
+                            <li key={resource.id} className="flex flex-wrap gap-2">
                                 <a
-                                    className="button secondary lesson-resources__link"
+                                    className="button secondary flex flex-[1_1_14rem] justify-between break-words"
                                     href={resource.file_url}
                                     target="_blank"
                                     rel="noreferrer"
