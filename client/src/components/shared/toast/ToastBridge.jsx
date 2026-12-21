@@ -45,3 +45,9 @@ export default function ToastBridge() {
 
     return null;
 }
+
+//* A component calls dispatch(showToast({ id, type, message })),
+// Or passes a success message to useAsyncAction().run(...) in useApi.
+//* toastSlice adds it to state.toast.toasts.
+// ToastBridge maps each toast’s type to Sonner: success, warning, error, or the default plain toast.
+//* Sonner displays it through <Toaster> in main Closing or dismissing it removes it from Redux.
