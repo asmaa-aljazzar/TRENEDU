@@ -9,12 +9,16 @@ function isCurrentWorkspaceLink(pathname, { to, activeWithin }) {
   return pathname === to || pathname.startsWith(`${to}/`) || Boolean(activeWithin && pathname.startsWith(activeWithin))
 }
 
+// todo : the name of the compare in components in react
+// todo : read the last resources
+
 // Render navigation and account controls shared by admin and instructor workspaces.
 export default function WorkspaceSidebar({ label, name, links, compact = false }) {
   const logout = useAsyncAction()
   const navigate = useNavigate()
-  const { pathname } = useLocation()
+  const { pathname } = useLocation() //todo: learn
 
+  // Todo: remove the request: sondos
   // End the current Laravel session and return to shared sign-in.
   async function signOut() {
     const done = await logout.run(async () => {
